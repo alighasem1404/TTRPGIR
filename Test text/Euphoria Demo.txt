@@ -463,6 +463,10 @@ position: relative;
 \page
 
 
+# Party Hubs
+
+Explore Euphoria's party hubs, each with its own atmosphere, notable characters, services, and secrets.
+
 {{clubName
 ## The Fang
 
@@ -1760,6 +1764,8 @@ Playlists
 
 
 \page
+
+# Game Reference
 
 ## Stat block example
 

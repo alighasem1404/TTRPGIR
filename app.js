@@ -159,6 +159,7 @@ function loadDocument(source, fileName, config = {}) {
 function loadPackage(bookPackage, fileName, source = "", config = {}, images = new Map()) {
   let normalizedBreakFields = 0;
   normalizeBookText(bookPackage, () => { normalizedBreakFields += 1; });
+  bookPackage.entries = separateBookParts(bookPackage.entries, entryHeadingLevel(config), { artifactKey: sourceArtifact, headingKey: sourceHeadingKey }).entries;
   const bundledImages = new Map();
   try {
     for (const [path, blob] of images) bundledImages.set(path, { blob, url: URL.createObjectURL(blob) });
@@ -251,7 +252,7 @@ function openHeadingEditor() {
     Object.assign(group, { row, selected, title, level });
   }
   headingDraft = { headings, groups, columnSections, preview: null };
-  $("#headingEntryHint").textContent = `H${entryHeadingLevel(state.config)} headings start new entries. H1 headings label book parts. Bulk shifts stop at H1 and H6. Stat block headings are edited in the preview.`;
+  $("#headingEntryHint").textContent = `H${entryHeadingLevel(state.config)} headings start new entries. H1 parts have their own page if they contain content or have no child entries. Bulk shifts stop at H1 and H6. Stat block headings are edited in the preview.`;
   $("#headingSearch").value = "";
   $("#headingMessage").textContent = "";
   showHeadingPreview(false);
@@ -351,8 +352,8 @@ function renderHeadingPreview(preview) {
   headingDraft.preview = preview;
   const { entries, count } = preview;
   $("#headingPreviewSummary").textContent = `${count} heading changes. Entries before and after: ${state.entries.length} → ${entries.length}.`;
-  $("#headingPreviewContents").innerHTML = bookContentsRows(entries).map((row) => {
-    if (row.type === "part") return '<li class="heading-preview-part">H1 · ' + escapeHtml(row.title) + "</li>";
+  $("#headingPreviewContents").innerHTML = bookContentsRows(entries, "", () => true, entryHeadingLevel(state.config)).map((row) => {
+    if (row.type === "part") return '<li class="heading-preview-part">H1 · ' + escapeHtml(row.title) + (row.entry ? " (page)" : "") + "</li>";
     const { entry } = row;
     const sections = entry.blocks.filter((block) => !block.statBlock && block.type === "heading" && block.level === 3);
     const list = sections.map((block) => `<li>${escapeHtml(block.text)}</li>`).join("");
@@ -433,12 +434,14 @@ function regroupEditedHeadings(changes, currentEntries = state.entries) {
     next.blocks = [...intro.blocks, ...next.blocks];
     next[sourceArtifact] = [...(intro[sourceArtifact] || []), ...(next[sourceArtifact] || [])];
   }
-  return entries;
+  return separateBookParts(entries, level, { artifactKey: sourceArtifact, headingKey: sourceHeadingKey }).entries;
 }
 
 function applyEditedEntries(entries, { keepHeadingHistory = true, keepReplacementHistory = false, currentEntryId = state.entries[state.currentPage]?.id, preserveExistingData = false } = {}) {
   if (!keepReplacementHistory) window.bookEditing?.clearReplacementHistory();
-  const currentId = currentEntryId;
+  const separated = separateBookParts(entries, entryHeadingLevel(state.config), { artifactKey: sourceArtifact, headingKey: sourceHeadingKey });
+  entries = separated.entries;
+  const currentId = separated.mergedEntries.get(currentEntryId) || currentEntryId;
   if (!state.visualEdits || !keepHeadingHistory) state.headingHistory.length = 0;
   state.visualEdits = true;
   state.entries = preserveExistingData ? entries : entries.map((entry, order) => ({ ...entry, order }));
@@ -585,7 +588,8 @@ function entryHeadingLevel(config) {
 }
 
 function entryHeadingIndex(blocks, level = 2) {
-  return blocks.findIndex((block) => !block.statBlock && block.type === "heading" && block.level === level);
+  const entry = blocks.findIndex((block) => isBookHeading(block, level));
+  return entry >= 0 ? entry : blocks.findIndex((block) => isBookHeading(block, 1));
 }
 
 function buildEntries(body, config = {}) {
@@ -642,7 +646,7 @@ function buildBookPackage(source, fileName, parsed, config = {}) {
     conversion: { entryHeadingLevel: config.rules?.entryHeadingLevel || 2, pageBreaks: config.rules?.pageBreaks || "ignore", imagePolicy: { defaultPlacement: config.rules?.images?.defaultPlacement || "inline", ignoredRoles: ["background", "page-overlay", "menu", "decorative-banner"], ignorePositioning: config.rules?.images?.ignorePositioning !== false } },
     theme: themeFromCss(parsed.css),
     assets: [...assets.values()],
-    entries
+    entries: separateBookParts(entries, entryHeadingLevel(config), { artifactKey: sourceArtifact, headingKey: sourceHeadingKey }).entries
   });
 }
 
@@ -1115,7 +1119,7 @@ function renderPackageBlock(block, assets, entryIndex, blockIndex) {
 }
 
 function renderContents() {
-  renderBookContents(state.entries, state.currentPage, state.search, "data-page", goToPage, (block) => !block[sourceHidden]);
+  renderBookContents(state.entries, state.currentPage, state.search, "data-page", goToPage, (block) => !block[sourceHidden], entryHeadingLevel(state.config));
 }
 
 function renderPage() {
@@ -1131,8 +1135,9 @@ function renderPage() {
     renderContents();
     return;
   }
+  const partMarker = groupOnlyPart(entry.blocks, entryHeadingLevel(state.config));
   const html = renderStatBlocks(entry.blocks, (block, blockIndex) => {
-    if (block[sourceHidden]) return "";
+    if (block[sourceHidden] || block === partMarker) return "";
     const content = renderPackageBlock(block, state.bookPackage.assets, state.currentPage, blockIndex);
     return window.bookEditing?.active ? window.bookEditing.wrapBlock(block, blockIndex, content) : content;
   });

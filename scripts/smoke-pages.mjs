@@ -951,6 +951,26 @@ async function smokeDemoSampleAndVersion(maker, browser, width) {
   await maker.evaluate(() => goToPage(state.entries.findIndex((entry) => entry.title === "Stat block example")));
   const reader = await browser.page("index.html", width);
   await reader.until(() => readerState.bookPackage?.book.title === "Euphoria Demo", "Reader sample ready");
+  const checkDemoParts = () => {
+    const parts = [...document.querySelectorAll("#contents .contents-part")];
+    const labels = parts.map((part) => part.querySelector(".page-title").textContent);
+    const clickable = parts.map((part) => part.tagName === "BUTTON");
+    parts[0].click();
+    const intro = document.getElementById("pageViewport").textContent;
+    document.querySelector("#contents .contents-group .contents-entry > button").click();
+    const child = document.getElementById("pageViewport");
+    return { labels, clickable, intro, childHeading: child.querySelector("h2")?.textContent, childHasPart: Boolean(child.querySelector("h1")),
+      childHasIntro: child.textContent.includes("Explore Euphoria's party hubs") };
+  };
+  for (const page of [maker, reader]) {
+    const parts = await page.evaluate(checkDemoParts);
+    assert.deepEqual(parts.labels, ["Party Hubs", "Game Reference"]);
+    assert.deepEqual(parts.clickable, [true, false]);
+    assert.match(parts.intro, /Explore Euphoria's party hubs/);
+    assert.equal(parts.childHeading, "The Fang");
+    assert.ok(!parts.childHasPart && !parts.childHasIntro);
+  }
+  await maker.evaluate(() => goToPage(state.entries.findIndex((entry) => entry.title === "Stat block example")));
   const readerIndex = await reader.evaluate(() => readerState.entries.findIndex((entry) => entry.title === "Stat block example"));
   assert.ok(readerIndex >= 0, "Reader demo includes a stat block example");
   await reader.evaluate(() => goToEntry(readerState.entries.findIndex((entry) => entry.title === "Stat block example")));
@@ -1163,7 +1183,7 @@ async function smokePartsAndBreaks(browser, width) {
   assert.deepEqual(result.breaks, [3, 1, 1, 1]);
   assert.ok(result.alphaHasSection);
   assert.deepEqual(result.groups, [2, 1]);
-  assert.ok(result.partHeading && result.collapsed && result.searchExpanded && result.restoredCollapse && result.allCollapsed && result.navigatedExpanded);
+  assert.ok(!result.partHeading && result.collapsed && result.searchExpanded && result.restoredCollapse && result.allCollapsed && result.navigatedExpanded);
   assert.deepEqual(result.childSearch, ["Part One", "Beta"]);
   assert.deepEqual(result.partSearch, ["Part Two", "Gamma"]);
   assert.equal(result.active, 2);
@@ -1216,7 +1236,7 @@ async function smokePartsAndBreaks(browser, width) {
   result.book.entries[1].blocks.push(secondPart);
   result.book.entries.unshift({ id: "legacy-preamble", title: "Welcome", order: 0, blocks: [firstPart] });
   await reader.upload("jsonInput", "legacy-parts.json", JSON.stringify(result.book));
-  await reader.until(() => readerState.entries[0]?.title === "Welcome", "Legacy part blocks opened in Reader");
+  await reader.until(() => readerState.entries[0]?.title === "Alpha" && readerState.entries.length === 3, "Legacy empty part blocks normalized in Reader");
   const legacy = await reader.evaluate(() => ({
     rows: [...document.querySelectorAll("#contents .contents-part .page-title, #contents .contents-entry > button .page-title")].map((item) => item.textContent),
     count: document.getElementById("contentsCount").textContent
@@ -1236,11 +1256,12 @@ async function smokePartsAndBreaks(browser, width) {
   assert.ok(planned.unchanged);
   assert.ok(planned.results.filter((result) => ["line-breaks", "part-headings"].includes(result.id)).every((result) => result.changed));
   assert.equal(planned.results.find((result) => result.id === "link-blocks").changed, false);
-  assert.deepEqual(planned.ids, result.book.entries.slice(1).map(({ id }) => id));
+  assert.deepEqual(planned.ids, [result.book.entries[0].id, result.book.entries[1].id, result.book.entries[2].id,
+    result.book.entries[2].id + "-part", result.book.entries[3].id]);
   assert.equal(planned.repeated, false);
 
   await maker.upload("jsonInput", "legacy-reprocess.json", JSON.stringify(result.book));
-  await maker.until(() => state.entries[0]?.id === "legacy-preamble", "Legacy JSON available for manual reprocessing");
+  await maker.until(() => state.entries[0]?.title === "Part One" && state.entries.length === 5, "Legacy JSON chapter introductions separated");
   const staged = await maker.evaluate(() => {
     const before = JSON.stringify(state.bookPackage);
     document.getElementById("reprocessBook").click();
@@ -1252,29 +1273,35 @@ async function smokePartsAndBreaks(browser, width) {
     document.getElementById("bookReprocess").close();
     return { ...preview, unchanged: before === JSON.stringify(state.bookPackage) };
   });
-  assert.ok(staged.enable && staged.unchanged);
-  assert.match(staged.summary, /4.*3/);
+  assert.ok(!staged.enable && staged.unchanged);
+  assert.match(staged.summary, /up to date/);
   assert.match(staged.rules, /normalized when this book was opened/);
   const reprocessed = await maker.evaluate(() => {
-    const before = state.bookPackage;
-    const blocks = JSON.stringify(before.entries.flatMap((entry) => entry.blocks));
-    const palette = JSON.stringify(before.theme);
-    document.getElementById("reprocessBook").click();
-    document.getElementById("applyReprocess").click();
+    const book = window.bookEditing.exportPackage();
+    const chapter = document.querySelector("#contents button.contents-part-link");
+    chapter.click();
+    const intro = document.querySelector("#pageViewport").textContent;
+    const alpha = document.querySelector('#contents button[data-page="1"]');
+    alpha.click();
+    const child = document.querySelector("#pageViewport").textContent;
     return {
       ids: state.entries.map(({ id }) => id), orders: state.entries.map(({ order }) => order),
       first: state.entries.map((entry) => entry.blocks[0]?.text),
-      blocksPreserved: blocks === JSON.stringify(state.entries.flatMap((entry) => entry.blocks)),
-      palettePreserved: palette === JSON.stringify(state.bookPackage.theme),
-      selected: state.entries[state.currentPage]?.id, closed: !document.getElementById("bookReprocess").open,
-      book: window.bookEditing.exportPackage()
+      blocks: book.entries.flatMap((entry) => entry.blocks), theme: book.theme,
+      selected: state.entries[state.currentPage]?.id, intro, child, book
     };
   });
   assert.deepEqual(reprocessed.ids, planned.ids);
-  assert.deepEqual(reprocessed.orders, [0, 1, 2]);
-  assert.deepEqual(reprocessed.first, ["Part One", "Beta", "Part Two"]);
-  assert.ok(reprocessed.blocksPreserved && reprocessed.palettePreserved && reprocessed.closed);
-  assert.equal(reprocessed.selected, planned.ids[0]);
+  assert.deepEqual(reprocessed.orders, [0, 1, 2, 3, 4]);
+  assert.deepEqual(reprocessed.first, ["Part One", "Alpha", "Beta", "Part Two", "Gamma"]);
+  assert.deepEqual(reprocessed.blocks, result.book.entries.flatMap((entry) => entry.blocks).map((block) => block.text
+    ? { ...block, text: block.text.replace(/<br\s*\/?>/gi, "\n") } : block));
+  assert.deepEqual(reprocessed.theme, result.book.theme);
+  assert.equal(reprocessed.selected, planned.ids[1]);
+  assert.match(reprocessed.intro, /Part One introduction/);
+  assert.doesNotMatch(reprocessed.intro, /Alpha|First/);
+  assert.match(reprocessed.child, /Alpha/);
+  assert.doesNotMatch(reprocessed.child, /Part One/);
   assert.equal(reprocessed.book.entries[0].blocks[1].text, "Part One introduction\nMore text.");
   assert.equal(await maker.evaluate(() => {
     document.getElementById("reprocessBook").click();
@@ -1302,7 +1329,7 @@ async function smokePartsAndBreaks(browser, width) {
     return { bytes: [...await zip.generateAsync({ type: "uint8array" })], png: [...new Uint8Array(await png.arrayBuffer())] };
   }, result.book);
   await maker.upload("jsonInput", "legacy-reprocess.zip", zipFixture.bytes);
-  await maker.until(() => state.entries[0]?.id === "legacy-preamble" && state.bundledImages.has("images/part-art.png"), "Legacy ZIP ready to reprocess");
+  await maker.until(() => state.entries[0]?.title === "Part One" && state.bundledImages.has("images/part-art.png"), "Legacy ZIP normalized");
   const imageState = await maker.evaluate(async () => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 6;
@@ -1310,9 +1337,7 @@ async function smokePartsAndBreaks(browser, width) {
     updateImageRecovery(slot, { blob: await window.bookArchive.encodeWebp(canvas), fileName: "recovered-part.webp", caption: "Recovered part art" });
     const bundled = state.bundledImages.get("images/part-art.png");
     const recovered = state.recoveredImages.get(slot.key);
-    document.getElementById("reprocessBook").click();
-    document.getElementById("applyReprocess").click();
-    const moved = state.entries[2].blocks.filter((block) => block.type === "image");
+    const moved = state.entries.find(({ title }) => title === "Part Two").blocks.filter((block) => block.type === "image");
     return {
       moved: moved.map((block) => block.assetId),
       bundled: state.bundledImages.get("images/part-art.png") === bundled,
@@ -1336,9 +1361,49 @@ async function smokePartsAndBreaks(browser, width) {
   assert.ok(updatedZip.files.includes("images/recovered-part.webp"));
   assert.deepEqual(updatedZip.png, zipFixture.png);
   await reader.upload("jsonInput", "updated-parts.zip", updatedZip.bytes);
-  await reader.until(() => readerState.entries[0]?.title === "Alpha" && readerState.entries.length === 3, "Reader opens reprocessed ZIP");
+  await reader.until(() => readerState.entries[0]?.title === "Part One" && readerState.entries.length === 5, "Reader opens normalized ZIP");
   const finalRows = await reader.evaluate(() => [...document.querySelectorAll("#contents .contents-part .page-title, #contents .contents-entry > button .page-title")].map((item) => item.textContent));
   assert.deepEqual(finalRows, expected);
+
+  // A new Markdown import follows the same rules without requiring reprocessing.
+  await maker.upload("mdInput", "chapter-ownership.md", [
+    "# Empty part", "## First child", "First child text.",
+    "# Part with introduction", "Chapter introduction.", "### Overview", "Overview text.",
+    "## Second child", "Second child text.", "## Third child", "Third child text.",
+    "# Standalone chapter", "Standalone text.", "# Heading-only chapter"
+  ].join("\n\n"));
+  await maker.until(() => state.entries[0]?.title === "First child", "Fresh chapter fixture");
+  const ownership = await maker.evaluate(() => {
+    const parts = [...document.querySelectorAll("#contents .contents-part")];
+    const links = parts.map((part) => part.tagName === "BUTTON");
+    const pages = [];
+    for (let index = 0; index < state.entries.length; index += 1) {
+      goToPage(index);
+      const viewport = document.getElementById("pageViewport");
+      pages.push({ title: state.entries[index].title, headings: [...viewport.querySelectorAll("h1,h2,h3")].map((h) => h.textContent),
+        text: viewport.textContent });
+    }
+    goToPage(1);
+    const chapterSection = Boolean(document.querySelector("#contents a[data-section]"));
+    return { links, pages, chapterSection, count: document.getElementById("contentsCount").textContent,
+      book: window.bookEditing.exportPackage() };
+  });
+  assert.deepEqual(ownership.links, [false, true, true, true]);
+  assert.deepEqual(ownership.pages.map(({ title }) => title), ["First child", "Part with introduction", "Second child", "Third child", "Standalone chapter", "Heading-only chapter"]);
+  assert.deepEqual(ownership.pages.map(({ headings }) => headings), [
+    ["First child"], ["Part with introduction", "Overview"], ["Second child"], ["Third child"], ["Standalone chapter"], ["Heading-only chapter"]
+  ]);
+  assert.match(ownership.pages[1].text, /Chapter introduction\./);
+  assert.doesNotMatch(ownership.pages[0].text + ownership.pages[2].text + ownership.pages[3].text, /Chapter introduction\./);
+  assert.ok(ownership.chapterSection);
+  assert.equal(ownership.count, "6/6");
+  await reader.upload("jsonInput", "chapter-ownership.json", JSON.stringify(ownership.book));
+  await reader.until(() => readerState.entries[0]?.title === "First child", "Fresh chapter fixture in Reader");
+  assert.deepEqual(await reader.evaluate(() => readerState.entries.map((entry, index) => {
+    goToEntry(index);
+    return { title: entry.title, headings: [...document.querySelectorAll("#pageViewport h1,#pageViewport h2,#pageViewport h3")].map((h) => h.textContent),
+      text: document.getElementById("pageViewport").textContent };
+  })), ownership.pages);
 }
 
 async function smokeRestoreFromMarkdown(browser, width) {

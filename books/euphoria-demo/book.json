@@ -72,9 +72,25 @@
       ]
     },
     {
+      "id": "party-hubs",
+      "title": "Party Hubs",
+      "order": 1,
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Party Hubs"
+        },
+        {
+          "type": "paragraph",
+          "text": "Explore Euphoria's party hubs, each with its own atmosphere, notable characters, services, and secrets."
+        }
+      ]
+    },
+    {
       "id": "the-fang",
       "title": "The Fang",
-      "order": 1,
+      "order": 2,
       "blocks": [
         {
           "type": "heading",
@@ -116,8 +132,13 @@
     {
       "id": "stat-block-example-5",
       "title": "Stat block example",
-      "order": 2,
+      "order": 3,
       "blocks": [
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Game Reference"
+        },
         {
           "type": "heading",
           "level": 2,

@@ -31,6 +31,8 @@ The launcher first validates the original Cat Court source checksum and prepares
 
 During each review, the terminal points to the saved provider log. A review can take substantial time; use the indicated log if you need to see progress. On an interrupted connection or subscription limit, rerun exactly the same launcher command after the issue is resolved. The launcher reuses validated plans and any valid saved candidates. It retries a locally rejected candidate once by default (`-Attempts 2`), providing the validator's actual diagnostic; provider failures stop safely instead of repeatedly making provider calls. If a plan cannot be validated, no final output is accepted. `-PrepareOnly` builds the local source bundle with no provider call.
 
+If GPT explicitly returns `status: incomplete`, the launcher switches that GPT stage to a checkpointed source-coverage recovery: groups of four consecutive numbered chunks are reviewed separately, then the same model synthesizes the complete structural plan from all completed group findings. This avoids requiring a second oversized raw-book read in a single context. Incomplete provisional plans are not accepted. Each ready group is saved and reused after an interruption. The independent GPT group reviews still receive no Claude plan/draft; the final GPT stage retains both independent reviewers' validated results. This fallback makes additional GPT calls only when an incomplete GPT plan has been encountered.
+
 ## Result and inspection
 
 The successful pilot creates:

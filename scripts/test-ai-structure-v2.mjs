@@ -89,11 +89,12 @@ test('CT 6 actual source moves every pre-introduction line but retains metadata 
   assert.ok(fs.readFileSync(path.join(dir, 'source.md')).equals(bytes));
 });
 
-test('launcher runs isolated Claude/GPT/GPT stages, resumes saved work, and retries only rejected plans', t => {
+test('launcher resumes saved stages and checkpointed source groups, and retries only rejected plans', t => {
   const tmp = fs.realpathSync(os.tmpdir()), root = fs.mkdtempSync(path.join(tmp, 'ttrpgir-v2-test-'));
   t.after(() => { if (path.dirname(fs.realpathSync(root)) === tmp && path.basename(root).startsWith('ttrpgir-v2-test-')) fs.rmSync(root, { recursive: true, force: true }); });
   const base = path.join(root, 'ai-preprocess'), scripts = path.join(root, 'scripts'), bin = path.join(root, 'mock-bin');
-  const ctx = make(), original = path.join(base, 'jobs', ctx.job.id);
+  const bigSource = source + 'Additional fixture body line.\n'.repeat(1700);
+  const ctx = make(bigSource), original = path.join(base, 'jobs', ctx.job.id);
   for (const dir of [original, scripts, bin]) fs.mkdirSync(dir, { recursive: true });
   for (const file of ['scripts/ai-structure-v2.mjs','scripts/run-ai-structure.ps1','ai-preprocess/STRUCTURE-REVIEW-V2.md','ai-preprocess/STRUCTURE-PLAN-SCHEMA.json','MD_TO_WEB_POLICY.md','BOOK_FORMAT.md']) fs.copyFileSync(path.join(project, file), path.join(root, file));
   fs.writeFileSync(path.join(base, 'manifest.json'), JSON.stringify([ctx.job]));
@@ -117,20 +118,25 @@ exit 0
 if ($args[0] -eq 'login') { Write-Output 'Logged in using ChatGPT'; exit 0 }
 $input | Out-Null
 $final = Test-Path 'claude-plan.json'
-if ($final -and (!(Test-Path 'gpt-independent-plan.json') -or !(Test-Path 'claude-draft.md'))) { throw 'Final pass missing independent drafts' }
+$group = !(Test-Path 'source.md')
+$synthesis = Test-Path 'coverage-evidence'
+if ($final -and !$group -and (!(Test-Path 'gpt-independent-plan.json') -or !(Test-Path 'claude-draft.md'))) { throw 'Final pass missing independent drafts' }
 if (!$final -and (Test-Path 'gpt-independent-plan.json')) { throw 'Independent GPT was not isolated' }
-$stage = if ($final) { 'final' } else { 'independent' }
+$stage = if ($group) { 'coverage-' + (@(Get-Content 'chunks.json' -Raw | ConvertFrom-Json)[0].start) } elseif ($final) { 'final' } elseif ($synthesis) { 'independent-synthesis' } else { 'independent' }
 Add-Content -LiteralPath $env:TTRPGIR_V2_LOG -Value $stage
 if (!$final -and $env:TTRPGIR_V2_INTERRUPT -eq '1') { exit 9 }
+if ($group -and $stage -eq 'coverage-1601' -and $env:TTRPGIR_V2_COVERAGE_INTERRUPT -eq '1') { exit 9 }
+if ($synthesis -and @(Get-ChildItem 'coverage-evidence' -File).Count -ne 2) { throw 'Synthesis missing verified coverage evidence' }
 $target=$null
 for ($i=0;$i -lt $args.Count-1;$i++) { if ($args[$i] -eq '--output-last-message') { $target=$args[$i+1];break } }
 if (!$target) { throw 'No output argument' }
 ${common}
+if (!$group -and !$final -and !$synthesis) { $plan.status='incomplete' }
 if ($final -and !(Test-Path 'validation-feedback.txt')) { $plan.coverage=@() }
 $plan|ConvertTo-Json -Depth 20 -Compress|Set-Content -LiteralPath $target -Encoding utf8
 exit 0
 `);
-  const log = path.join(root, 'mock.log'), env = { ...process.env, OPENAI_API_KEY:'', ANTHROPIC_API_KEY:'', TTRPGIR_V2_LOG:log, TTRPGIR_V2_INTERRUPT:'1' };
+  const log = path.join(root, 'mock.log'), env = { ...process.env, OPENAI_API_KEY:'', ANTHROPIC_API_KEY:'', TTRPGIR_V2_LOG:log, TTRPGIR_V2_INTERRUPT:'1', TTRPGIR_V2_COVERAGE_INTERRUPT:'1' };
   const pathKey = Object.keys(env).find(k => k.toLowerCase() === 'path') || 'PATH';
   env[pathKey] = bin + path.delimiter + (env[pathKey] || '');
   const probe = spawnSync('pwsh', ['-NoProfile','-Command','(Get-Command claude).Source; (Get-Command codex).Source'], { cwd:root, encoding:'utf8', env });
@@ -143,19 +149,27 @@ exit 0
   assert.match(first.stderr, /provider stopped \(exit 9\)/);
   assert.deepEqual(fs.readFileSync(log,'utf8').trim().split(/\r?\n/), ['claude','independent']);
   env.TTRPGIR_V2_INTERRUPT = '0';
+  const partial = launch();
+  assert.equal(partial.status, 1, partial.stdout+partial.stderr);
+  assert.match(partial.stdout, /reviewing 2 smaller source groups/);
+  assert.match(partial.stderr, /coverage lines-1601-.*provider stopped \(exit 9\)/);
+  assert.deepEqual(fs.readFileSync(log,'utf8').trim().split(/\r?\n/), ['claude','independent','independent','coverage-1','coverage-1601']);
+  env.TTRPGIR_V2_COVERAGE_INTERRUPT = '0';
   const resumed = launch();
   assert.equal(resumed.status, 0, resumed.stdout+resumed.stderr);
   assert.match(resumed.stdout, /Valid checkpoint reused/);
+  assert.match(resumed.stdout, /Coverage 1\/2 .*checkpoint reused/);
   assert.match(resumed.stdout, /Missing full-source coverage/);
-  assert.deepEqual(fs.readFileSync(log,'utf8').trim().split(/\r?\n/), ['claude','independent','independent','final','final']);
+  const finishedCalls = ['claude','independent','independent','coverage-1','coverage-1601','coverage-1601','independent-synthesis','final','final'];
+  assert.deepEqual(fs.readFileSync(log,'utf8').trim().split(/\r?\n/), finishedCalls);
   const result = path.join(base,'v2','output','Example.web.md');
-  assert.equal(fs.readFileSync(result,'utf8'), source);
+  assert.equal(fs.readFileSync(result,'utf8'), bigSource);
   const again = launch();
   assert.equal(again.status, 0, again.stdout+again.stderr);
-  assert.deepEqual(fs.readFileSync(log,'utf8').trim().split(/\r?\n/), ['claude','independent','independent','final','final']);
+  assert.deepEqual(fs.readFileSync(log,'utf8').trim().split(/\r?\n/), finishedCalls);
   fs.appendFileSync(result,'User edit.');
   const edited = launch();
   assert.equal(edited.status, 1, edited.stdout+edited.stderr);
   assert.match(edited.stderr, /Named output exists and differs/);
-  assert.equal(fs.readFileSync(result,'utf8'), source + 'User edit.');
+  assert.equal(fs.readFileSync(result,'utf8'), bigSource + 'User edit.');
 });

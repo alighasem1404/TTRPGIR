@@ -33,7 +33,7 @@ Open the ZIP directly in the Reader to use its bundled images offline. The Reade
 These rules apply to every book unless a future format version changes them:
 
 1. The configured heading level, normally H2, creates an entry.
-2. H1 headings are non-clickable part labels in the contents list, with independently collapsible groups of following entries. They remain heading blocks and introduce the following H2 entries without creating extra entries. H3–H6 remain blocks inside the entry. Headings within a monster stat block never create entries or contents links.
+2. H1 headings define collapsible part groups. An H1 and its direct content before the first child entry form a separate clickable page, as does an H1 without child entries. An H1 with no body and a following child entry remains a heading block at the start of that entry for navigation only; it is not rendered in that H2 page. H3-H6 remain blocks inside their owning entry. Headings within a monster stat block never create entries or contents links. The Maker and Reader normalize older packages on opening without changing the order or content of the blocks.
 3. `\page` does not create a web entry. It may be preserved as source metadata.
 4. Images are inline by default and appear in source order.
 5. Homebrewery absolute positioning is ignored.
@@ -74,7 +74,7 @@ The Maker and Reader render consecutive blocks sharing that ID in one styled pan
 
 ## Manual reprocessing
 
-Book Maker can run the latest package-level conversion rules on a loaded JSON or ZIP using **Reprocess book**. The dialog previews each rule and the entry count before applying changes. The initial rules normalize legacy HTML break tags in text fields and relocate H1 part headings (and their introductory content) to the next entry, merging redundant part-only entries without discarding their blocks. Existing line breaks normalized automatically on opening are reported as well.
+Book Maker can run the latest package-level conversion rules on a loaded JSON or ZIP using **Reprocess book**. The dialog previews each rule and the entry count before applying changes. The rules normalize legacy HTML break tags and separate H1 introductory content into independent chapter pages, keeping empty part labels as navigation-only markers. Both normalizations also run automatically on opening; export the package to save them.
 
 New package upgrades should be registered in `BOOK_REPROCESS_RULES` in `book-reprocessing.js`. Each rule operates on a staged package, reports whether it made changes, and must be safe to run repeatedly. Preserve existing content, the order of blocks, surviving entry IDs, asset references, and Maker-only editing metadata. Reprocessing does not require a schema-version change just to apply newer conversion rules.
 

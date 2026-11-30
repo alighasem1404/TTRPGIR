@@ -4,7 +4,7 @@ Open Bookmaker to import Markdown, edit headings, and attach a matching PDF to r
 
 ## Book parts and image blending
 
-H1 headings form collapsible, non-navigational part groups in the Maker and Reader contents. Use the chevron beside a part (or **Collapse all parts**) to manage long books. Search temporarily opens matching parts, and page navigation opens the active part. H1 headings remain editable through **Edit headings**.
+H1 headings form collapsible part groups in the Maker and Reader contents. A part with introductory content (or no child entries) has its own clickable page; a part with no body and following H2 entries is a navigation label only. H2 pages never display the parent H1 or its introduction. Use the chevron beside a part (or **Collapse all parts**) to manage long books. Search temporarily opens matching parts, and page navigation opens the active part. H1 headings remain editable through **Edit headings**. Older packages are normalized on opening; export in the Maker to save the updated structure.
 
 In **Edit preview**, click an image, choose **Blending → Multiply**, and save. The image blends with the page background without modifying the source image file; choose **Normal** to revert. The option is preserved in JSON and ZIP exports. The Maker workflow is in the right inspector (below the preview on narrow screens), and **Book theme** is collapsed initially.
 

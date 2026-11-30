@@ -64,46 +64,13 @@ function reprocessLinkBlocks({ book }) {
 
 function reprocessPartHeadings({ book, level, mergedEntries }) {
   if (level === 1) return { changed: false, message: "Not applicable: this book uses H1 as its entry heading level." };
-  const entries = book.entries;
-  const isEntryHeading = (block) => !block.statBlock && block.type === "heading" && block.level === level;
-  const isPart = (block) => !block.statBlock && block.type === "heading" && block.level === 1;
-  let headings = 0;
-  let blocksMoved = 0;
-  // Work backwards so consecutive legacy part-only entries can be folded into
-  // the next real entry without changing the original content sequence.
-  for (let index = entries.length - 2; index >= 0; index -= 1) {
-    const current = entries[index];
-    const next = entries[index + 1];
-    if (!next.blocks.some(isEntryHeading)) continue;
-    const lastEntryHeading = current.blocks.findLastIndex(isEntryHeading);
-    const start = current.blocks.findIndex((block, blockIndex) => blockIndex > lastEntryHeading && isPart(block));
-    if (start < 0) continue;
-    const moved = current.blocks.slice(start);
-    headings += moved.filter(isPart).length;
-    blocksMoved += moved.length;
-    next.blocks = [...moved, ...next.blocks];
-    current.blocks = current.blocks.slice(0, start);
-
-    // Source artifacts are session-only. Keep them with their moved heading or
-    // converted block so the Homebrewery item editor still finds them.
-    if (current[sourceArtifact]?.length) {
-      const anchors = new Set(moved.map((block) => block[sourceHeadingKey]).filter(Boolean));
-      const artifacts = new Set(moved.map((block) => block[sourceArtifact]).filter(Boolean));
-      const belongsToPart = (artifact) => start === 0 || anchors.has(artifact.anchor) || artifacts.has(artifact);
-      const moving = current[sourceArtifact].filter(belongsToPart);
-      current[sourceArtifact] = current[sourceArtifact].filter((artifact) => !belongsToPart(artifact));
-      if (moving.length) next[sourceArtifact] = [...moving, ...(next[sourceArtifact] || [])];
-    }
-    if (!current.blocks.length) {
-      mergedEntries.set(current.id, next.id);
-      entries.splice(index, 1);
-    }
-  }
-  if (headings) entries.forEach((entry, order) => { entry.order = order; });
-  const merged = mergedEntries.size;
+  const originalCount = book.entries.length;
+  const separated = separateBookParts(book.entries, level, { artifactKey: sourceArtifact, headingKey: sourceHeadingKey });
+  book.entries = separated.entries;
+  for (const [from, to] of separated.mergedEntries) mergedEntries.set(from, to);
   return {
-    changed: headings > 0,
-    message: headings ? `Moved ${headings} H1 part heading${headings === 1 ? "" : "s"} (${blocksMoved} content blocks) to the following entry; merged ${merged} redundant part entr${merged === 1 ? "y" : "ies"}.` : "Already up to date."
+    changed: separated.changed,
+    message: separated.changed ? `Separated chapter introductions from child pages. Entries: ${originalCount} → ${book.entries.length}. All blocks retained.` : "Already up to date."
   };
 }
 

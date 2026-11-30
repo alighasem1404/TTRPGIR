@@ -48,6 +48,7 @@ async function loadSelectedBook(event) {
 
 function loadPackage(bookPackage, fileName, images = new Map()) {
   validateBookPackage(bookPackage);
+  bookPackage.entries = separateBookParts(bookPackage.entries, bookPackage.conversion?.entryHeadingLevel || 2).entries;
   const previousImages = readerState.bundledImages;
   readerState.bundledImages = new Map([...images].map(([path, blob]) => [path, URL.createObjectURL(blob)]));
   readerState.bookPackage = bookPackage;
@@ -73,7 +74,8 @@ function renderEntry() {
     renderContents();
     return;
   }
-  const html = renderStatBlocks(entry.blocks, (block, blockIndex) => renderBlock(block, readerState.bookPackage.assets, readerState.currentEntry, blockIndex));
+  const partMarker = groupOnlyPart(entry.blocks, readerState.bookPackage.conversion?.entryHeadingLevel || 2);
+  const html = renderStatBlocks(entry.blocks, (block, blockIndex) => block === partMarker ? "" : renderBlock(block, readerState.bookPackage.assets, readerState.currentEntry, blockIndex));
   const direction = readerState.bookPackage.book.direction === "rtl" ? "rtl" : "ltr";
   $("#pageViewport").innerHTML = `<article class="book-page" dir="${direction}"><div class="page-inner"><div class="page-content">${html}</div></div></article>`;
   $("#currentPage").textContent = readerState.currentEntry + 1;
@@ -85,7 +87,7 @@ function renderEntry() {
 }
 
 function renderContents() {
-  renderBookContents(readerState.entries, readerState.currentEntry, readerState.search, "data-entry", goToEntry);
+  renderBookContents(readerState.entries, readerState.currentEntry, readerState.search, "data-entry", goToEntry, () => true, readerState.bookPackage?.conversion?.entryHeadingLevel || 2);
 }
 
 function goToEntry(index) {
