@@ -81,7 +81,11 @@ document.addEventListener("DOMContentLoaded", () => {
     sourceSlice.hidden = !sourceSlice.hidden;
     $("#sourceToggle").textContent = sourceSlice.hidden ? "Show JSON entry" : "Hide JSON entry";
   });
-  restoreBookmakerDraft().then((restored) => { if (!restored) loadSource(); });
+  if (new URLSearchParams(location.search).has("smoke-test")) {
+    localStorage.removeItem(DRAFT_KEY);
+    indexedDB.deleteDatabase("ttrpg-bookmaker-drafts");
+    loadSource();
+  } else restoreBookmakerDraft().then((restored) => { if (!restored) loadSource(); });
 });
 
 function saveBookmakerDraft() {

@@ -10,7 +10,8 @@ const mount = "/TTRPGIR/";
 const arg = process.argv[2];
 let server;
 let base;
-if (arg === "--file") base = pathToFileURL(dist);
+if (arg === "--source-file") base = pathToFileURL(fileURLToPath(new URL("../", import.meta.url)));
+else if (arg === "--file") base = pathToFileURL(dist);
 else if (arg) base = new URL(arg.replace(/\/?$/, "/"));
 else {
   server = createServer(serveSite);
@@ -50,6 +51,8 @@ async function smoke(width) {
   try {
     const maker = await browser.page("bookmaker.html", width);
     await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Maker demo");
+    await smokeAiSettings(maker);
+    if (process.argv.includes('--ai-only')) { await smokeAiConnection(maker); await smokeAiReviewFlow(maker); if(base.protocol==='file:')await smokeHostedPairing(browser,width); return; }
     await smokeDemoSampleAndVersion(maker, browser, width);
     const layout = await maker.evaluate(() => {
       const workflow = document.querySelector(".maker-panel");
@@ -251,6 +254,116 @@ async function smoke(width) {
   } finally {
     browser.close();
   }
+}
+
+async function smokeAiSettings(maker) {
+  await maker.until(() => Boolean(window.bookAi), 'AI settings script');
+  const result = await maker.evaluate(() => {
+    document.getElementById('openAiAssistant').click();
+    const mode = document.getElementById('aiMode'), gpt = document.getElementById('aiGptModelField'), claude = document.getElementById('aiClaudeModelField');
+    const select = value => { mode.value=value; mode.dispatchEvent(new Event('change',{bubbles:true})); return [!gpt.hidden,!claude.hidden]; };
+    const singleGpt=select('gpt'),singleClaude=select('claude'),both=select('both');
+    const saved=JSON.parse(localStorage.getItem('ttrpg-book-ai-settings-v1'));
+    select('gpt');
+    const setup=document.getElementById('aiHostedCommand').value.includes('ai-runtime/install.ps1')&&document.getElementById('aiHostedCommand').value.endsWith('-Mode gpt');
+    return {open:document.getElementById('aiAssistant').open,singleGpt,singleClaude,both,saved:saved.mode,setup};
+  });
+  assert.deepEqual(result,{open:true,singleGpt:[true,false],singleClaude:[false,true],both:[true,true],saved:'both',setup:true});
+  await maker.until(() => !document.getElementById('aiConnection').textContent.includes('Checking'), 'AI companion status');
+  await maker.evaluate(() => document.getElementById('aiAssistant').close());
+}
+
+async function smokeAiConnection(maker) {
+  await maker.evaluate(()=>{
+    window.aiConnectionOriginalFetch=window.fetch.bind(window);window.aiMockOnline=false;
+    window.fetch=async(url,options)=>{
+      if(typeof url==='string'&&url.endsWith('/api/bookmaker-ai/status')){
+        await new Promise(r=>setTimeout(r,300));
+        if(!window.aiMockOnline)throw Error('Service stopped');
+        return new Response(JSON.stringify({connected:true,token:'mock',platform:'win32'}),{headers:{'Content-Type':'application/json'}});
+      }
+      return window.aiConnectionOriginalFetch(url,options);
+    };
+    document.getElementById('openAiAssistant').click();
+  });
+  assert.ok(await maker.evaluate(()=>document.getElementById('aiConnection').classList.contains('checking')&&document.getElementById('aiConnect').disabled));
+  await maker.until(()=>document.getElementById('aiConnectionText').textContent.startsWith('Offline'),'Offline companion indicator');
+  assert.ok(await maker.evaluate(()=>document.getElementById('aiConnectionDetail').textContent.includes('Last checked')));
+  await maker.evaluate(()=>{window.aiMockOnline=true;});
+  await maker.until(()=>document.getElementById('aiConnection').classList.contains('connected'),'Automatic companion reconnection');
+  await maker.evaluate(()=>{document.getElementById('aiAssistant').close();window.fetch=window.aiConnectionOriginalFetch;});
+}
+
+async function smokeHostedPairing(browser,width){
+  const maker=await browser.page('bookmaker.html?smoke-test=1&hosted-ai-test=1',width);
+  await maker.until(()=>Boolean(window.bookAi)&&Boolean(state.bookPackage),'Hosted AI test page');
+  await maker.evaluate(()=>{
+    const fetchOriginal=window.fetch.bind(window);window.confirm=()=>true;let online=false,paired=false;
+    window.aiHostedOnline=()=>{online=true;};
+    window.fetch=async(url,options)=>{
+      if(typeof url!=='string'||!url.startsWith('http://127.0.0.1:5510/api/bookmaker-ai/'))return fetchOriginal(url,options);
+      if(!online)throw Error('Companion stopped');
+      const reply=v=>new Response(JSON.stringify(v),{headers:{'Content-Type':'application/json'}});
+      if(url.endsWith('/status'))return reply({connected:true,paired:paired&&options.headers['X-Bookmaker-Token']==='hosted-mock',pairingRequired:!paired||options.headers['X-Bookmaker-Token']!=='hosted-mock'});
+      if(url.endsWith('/pair')){const data=JSON.parse(options.body);if(data.code!=='ABCDE-12345'||!data.consented)throw Error('Invalid test code');paired=true;return reply({paired:true,token:'hosted-mock'});}
+      if(url.endsWith('/unpair')){paired=false;return reply({paired:false});}
+      return new Response(JSON.stringify({error:'No job in hosted fixture'}),{status:404,headers:{'Content-Type':'application/json'}});
+    };
+    document.getElementById('openAiAssistant').click();
+  });
+  await maker.until(()=>document.getElementById('aiConnectionText').textContent.startsWith('Offline'),'Hosted offline setup');
+  assert.ok(await maker.evaluate(()=>document.getElementById('aiStartCommand').textContent.includes('ai-runtime/install.ps1')&&!document.getElementById('aiStartCommand').textContent.includes('git clone')));
+  await maker.evaluate(()=>{window.aiHostedOnline();document.getElementById('aiConnect').click();});
+  await maker.until(()=>!document.getElementById('aiPairPanel').hidden&&document.getElementById('aiPrepare').disabled,'Hosted pairing required');
+  await maker.evaluate(()=>{document.getElementById('aiPairCode').value='ABCDE-12345';document.getElementById('aiPairButton').click();});
+  await maker.until(()=>document.getElementById('aiConnection').classList.contains('connected')&&!document.getElementById('aiPrepare').disabled,'Hosted paired controls');
+  assert.equal(await maker.evaluate(()=>JSON.parse(localStorage.getItem('ttrpg-book-ai-hosted-pairing-v1'))),'hosted-mock');
+  await maker.evaluate(()=>document.getElementById('aiUnpair').click());
+  await maker.until(()=>!document.getElementById('aiPairPanel').hidden&&document.getElementById('aiPrepare').disabled,'Hosted revoke pairing');
+  await maker.evaluate(()=>document.getElementById('aiAssistant').close());
+}
+
+async function smokeAiReviewFlow(maker) {
+  await maker.upload('mdInput','AI Fixture.md','## First\nBody one.\n\n![Location artwork](fixture-location.png)\n\n## Second\nBody two.\n');
+  await maker.until(()=>state.entries.some(e=>e.title==='Second'),'AI fixture import');
+  await maker.evaluate(()=>{
+    const originalFetch=window.fetch.bind(window);let mock;
+    window.confirm=()=>true;
+    const hash=async(value)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(n=>n.toString(16).padStart(2,'0')).join('');
+    const reply=value=>new Response(JSON.stringify(value),{headers:{'Content-Type':'application/json'}});
+    window.fetch=async(url,options)=>{
+      if(typeof url!=='string'||!url.startsWith('/api/bookmaker-ai/'))return originalFetch(url,options);
+      if(url.endsWith('/status'))return reply({connected:true,token:'mock',platform:'win32'});
+      if(url.endsWith('/jobs')){
+        const req=JSON.parse(options.body),id=req.kind==='prepare'?'a'.repeat(24):'b'.repeat(24);
+        if(req.kind==='prepare')mock={id,kind:req.kind,sourceSha256:await hash(req.source),markdown:req.source.replace('## First','## Revised First'),summary:'Fixture heading change',review:'Mock audit',issues:[]};
+        else{
+          const from=req.evidence.find(e=>e.blocks.some(b=>b.data.type==='image')),to=req.evidence.find(e=>e.title==='Second');
+          const image=from.blocks.find(b=>b.data.type==='image'),before=to.blocks.find(b=>b.data.type==='paragraph');
+          const sourceSha256=await hash(JSON.stringify(req.evidence));
+          mock={id,kind:req.kind,sourceSha256,summary:'Move fixture image',changes:[{label:'Move image to Second',reason:'Fixture'}],issues:[],plan:{sourceSha256,status:'ready',summary:'Move image',moves:[{blockId:image.id,toEntryId:to.id,beforeBlockId:before.id,reason:'Fixture'}],headingEdits:[],issues:[]}};
+        }
+        return reply({id,sourceSha256:mock.sourceSha256});
+      }
+      if(url.endsWith('/result'))return reply(mock);
+      return reply({id:mock.id,kind:mock.kind,title:'Fixture',mode:'gpt',status:'ready',log:'mock',usage:{gptTokens:100}});
+    };
+    document.getElementById('openAiAssistant').click();
+  });
+  await maker.until(()=>!document.getElementById('aiPrepare').disabled,'Mock AI companion ready');
+  await maker.evaluate(()=>document.getElementById('aiPrepare').click());
+  await maker.until(()=>!document.getElementById('aiReview').hidden&&!document.getElementById('aiApply').disabled,'Prepared candidate preview');
+  await maker.evaluate(()=>document.getElementById('aiApply').click());
+  await maker.until(()=>state.source.includes('## Revised First')&&!document.getElementById('aiUndo').hidden,'Prepared candidate applied');
+  await maker.evaluate(()=>document.getElementById('aiUndo').click());
+  await maker.until(()=>state.source.includes('## First')&&!state.source.includes('## Revised First'),'AI preparation undo');
+  await maker.evaluate(()=>{document.getElementById('aiScope').value='book';const input=document.getElementById('aiInstruction');input.value='Move the image to Second.';input.dispatchEvent(new Event('input'));document.getElementById('aiRepair').click();});
+  await maker.until(()=>document.getElementById('aiSummary').textContent==='Move fixture image'&&!document.getElementById('aiApply').disabled,'Focused repair preview');
+  await maker.evaluate(()=>document.getElementById('aiApply').click());
+  await maker.until(()=>state.entries.find(e=>e.title==='Second')?.blocks.some(b=>b.type==='image')&&!document.getElementById('aiUndo').hidden,'Focused repair applied');
+  await maker.evaluate(()=>document.getElementById('aiUndo').click());
+  await maker.until(()=>state.entries.find(e=>e.title==='First')?.blocks.some(b=>b.type==='image'),'Focused repair undo');
+  await maker.evaluate(()=>document.getElementById('aiAssistant').close());
 }
 
 async function smokeReopenBook(browser, width, originalZip, legacyZip) {
@@ -2148,7 +2261,9 @@ function startChrome() {
       requestLogs.set(sessionId, requests);
       await send("Network.enable");
       await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
-      const navigation = await send("Page.navigate", { url: new URL(file, base).href });
+      const pageUrl = new URL(file, base);
+      if (file === "bookmaker.html") pageUrl.searchParams.set("smoke-test", "1");
+      const navigation = await send("Page.navigate", { url: pageUrl.href });
       if (navigation.errorText) throw new Error(navigation.errorText);
       async function evaluate(fn, ...args) {
         const expression = `(${fn})(...${JSON.stringify(args)})`;

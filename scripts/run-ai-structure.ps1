@@ -2,6 +2,11 @@
 [CmdletBinding()]
 param(
     [string]$JobId = 'Cat-Court-Sample-c587e4f4ad7c',
+    [ValidateSet('gpt','claude','both')][string]$Mode = 'both',
+    [string]$WorkspaceRoot,
+    [ValidatePattern('^[a-f0-9]{16}$')][string]$ResumeWorkflow,
+    [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._:/@-]*$')][string]$ClaudeModel,
+    [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._:/@-]*$')][string]$GptModel,
     [switch]$PrepareOnly,
     [switch]$CheckOnly,
     [ValidateRange(1, 3)][int]$Attempts = 2
@@ -15,10 +20,22 @@ $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $engine = Join-Path $PSScriptRoot 'ai-structure-v2.mjs'
 $run = $null
+$claudeModelArgs = @()
+$gptModelArgs = @()
+if ($ClaudeModel) { $claudeModelArgs = @('--model', $ClaudeModel) }
+if ($GptModel) { $gptModelArgs = @('--model', $GptModel) }
+
+function Save-RequestedModel([string]$Attempt, [string]$Stage) {
+    $requested = if ($Stage -eq 'claude') { $ClaudeModel } else { $GptModel }
+    @{ stage = $Stage; requestedModel = if ($requested) { $requested } else { 'CLI default' } } |
+        ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $Attempt 'requested-model.json') -Encoding utf8
+}
 
 function Invoke-Engine([string[]]$Arguments) {
     $a = @($Arguments) + @('--job', $JobId)
+    if ($WorkspaceRoot) { $a += @('--root', $WorkspaceRoot) }
     if ($run) { $a += @('--workflow', $run.workflow) }
+    elseif ($ResumeWorkflow) { $a += @('--workflow', $ResumeWorkflow) }
     $out = & node $engine @a 2>&1
     $code = $LASTEXITCODE
     $message = ($out | ForEach-Object { [string]$_ }) -join "`n"
@@ -26,16 +43,21 @@ function Invoke-Engine([string[]]$Arguments) {
 }
 
 function Confirm-Providers {
-    if (!(Get-Command claude -ErrorAction SilentlyContinue)) { throw 'Claude Code not installed or not on PATH. Run claude auth login after installing it.' }
-    if (!(Get-Command codex -ErrorAction SilentlyContinue)) { throw 'Codex CLI not installed or not on PATH.' }
-    if ($env:ANTHROPIC_API_KEY -or $env:OPENAI_API_KEY) { throw 'API-key environment variables are set. Remove them from this terminal before using subscription accounts.' }
-    $auth = & claude auth status 2>$null
-    if ($LASTEXITCODE -ne 0) { throw 'Claude is not signed in. Run claude auth login.' }
-    $account = ($auth -join "`n") | ConvertFrom-Json
-    if ($account.authMethod -ne 'claude.ai') { throw 'Claude is not confirmed as signed in with a Claude subscription. Run claude auth login.' }
-    $auth = & codex login status 2>&1
-    if ($LASTEXITCODE -ne 0 -or ($auth -join ' ') -notmatch 'Logged in using ChatGPT') { throw 'Codex is not signed in using ChatGPT. Run codex login.' }
-    Write-Host 'Claude and GPT subscription logins confirmed. No Ollama or local judge is used.'
+    if ($Mode -ne 'gpt') {
+        if (!(Get-Command claude -ErrorAction SilentlyContinue)) { throw 'Claude Code not installed or not on PATH. Run claude auth login after installing it.' }
+        if ($env:ANTHROPIC_API_KEY) { throw 'ANTHROPIC_API_KEY is set. Remove it before using your subscription account.' }
+        $auth = & claude auth status 2>$null
+        if ($LASTEXITCODE -ne 0) { throw 'Claude is not signed in. Run claude auth login.' }
+        $account = ($auth -join "`n") | ConvertFrom-Json
+        if ($account.authMethod -ne 'claude.ai') { throw 'Claude is not confirmed as signed in with a Claude subscription.' }
+    }
+    if ($Mode -ne 'claude') {
+        if (!(Get-Command codex -ErrorAction SilentlyContinue)) { throw 'Codex CLI not installed or not on PATH.' }
+        if ($env:OPENAI_API_KEY) { throw 'OPENAI_API_KEY is set. Remove it before using your subscription account.' }
+        $auth = & codex login status 2>&1
+        if ($LASTEXITCODE -ne 0 -or ($auth -join ' ') -notmatch 'Logged in using ChatGPT') { throw 'Codex is not signed in using ChatGPT. Run codex login.' }
+    }
+    Write-Host "Selected subscription login(s) confirmed: $Mode. No Ollama or local judge is used."
 }
 
 function Get-Checkpoint([string]$Stage) {
@@ -136,10 +158,11 @@ Return only JSON matching STRUCTURE-PLAN-SCHEMA.json. For this group ONLY: sourc
                 $log = Join-Path $attempt 'provider.log'
                 $stdout = Join-Path $attempt 'response.txt'
                 $schema = Join-Path $inputs 'STRUCTURE-PLAN-SCHEMA.json'
+                Save-RequestedModel $attempt $Stage
                 Write-Host "[$Stage] Coverage $number/$total ($groupId), attempt $i/$Attempts. Log: $log"
                 Push-Location -LiteralPath $inputs
                 try {
-                    $prompt | & codex -a never exec --sandbox read-only --skip-git-repo-check --color never --output-schema $schema --output-last-message $candidate - 1> $stdout 2> $log
+                    $prompt | & codex -a never exec @gptModelArgs --sandbox read-only --skip-git-repo-check --color never --output-schema $schema --output-last-message $candidate - 1> $stdout 2> $log
                     $code = $LASTEXITCODE
                 } finally { Pop-Location }
                 if ($code -ne 0 -or !(Test-Path -LiteralPath $candidate -PathType Leaf)) { throw "$Stage coverage $groupId provider stopped (exit $code). See $log. Rerun to resume saved groups." }
@@ -225,12 +248,13 @@ $repair
         $stdout = Join-Path $attempt 'response.txt'
         $log = Join-Path $attempt 'provider.log'
         $schema = Join-Path $inputs 'STRUCTURE-PLAN-SCHEMA.json'
+        Save-RequestedModel $attempt $Stage
         Write-Host "[$Stage] Reviewing complete book (attempt $i/$Attempts). Log: $log"
         Push-Location -LiteralPath $inputs
         try {
             if ($Stage -eq 'claude') {
                 $compact = (Get-Content -LiteralPath $schema -Raw | ConvertFrom-Json -AsHashtable | ConvertTo-Json -Depth 50 -Compress)
-                & claude -p $prompt --output-format json --json-schema $compact --tools 'Read,Grep,Glob' --allowedTools 'Read,Grep,Glob' --permission-mode dontAsk --disallowedTools 'mcp__*' 1> $stdout 2> $log
+                & claude -p $prompt @claudeModelArgs --output-format json --json-schema $compact --tools 'Read,Grep,Glob' --allowedTools 'Read,Grep,Glob' --permission-mode dontAsk --disallowedTools 'mcp__*' 1> $stdout 2> $log
                 $code = $LASTEXITCODE
                 if ($code -eq 0) {
                     $response = Get-Content -LiteralPath $stdout -Raw | ConvertFrom-Json
@@ -238,7 +262,7 @@ $repair
                     $response.structured_output | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $candidate -Encoding utf8
                 }
             } else {
-                $prompt | & codex -a never exec --sandbox read-only --skip-git-repo-check --color never --output-schema $schema --output-last-message $candidate - 1> $stdout 2> $log
+                $prompt | & codex -a never exec @gptModelArgs --sandbox read-only --skip-git-repo-check --color never --output-schema $schema --output-last-message $candidate - 1> $stdout 2> $log
                 $code = $LASTEXITCODE
             }
         } finally { Pop-Location }
@@ -259,14 +283,19 @@ try {
     $run = $prepared.Text | ConvertFrom-Json
     Write-Host "V2 pilot: $($run.job.relative) | $($run.job.lineCount) source lines | $($run.chunks) coverage chunks"
     Write-Host "Isolated run: $($run.runDir)"
+    $claudeSelection = if ($ClaudeModel) { $ClaudeModel } else { 'CLI default' }
+    $gptSelection = if ($GptModel) { $GptModel } else { 'CLI default' }
+    Write-Host "Requested models for NEW calls: Claude=$claudeSelection | GPT=$gptSelection (including coverage and final review)"
+    if ($ResumeWorkflow) { Write-Host "Resuming pinned workflow $($run.workflow) using its saved source, policy and materializer. New policy changes apply only to new runs." }
     if ($PrepareOnly) { Write-Host 'Input bundle prepared. No provider was called.'; return }
     Confirm-Providers
     if ($CheckOnly) { Write-Host 'Ready to run. No book sent to a provider.'; return }
-    Write-Host 'Stage 1: Claude | Stage 2: independent GPT | Stage 3: final GPT. Only this one book will be processed.'
-    $claude = Invoke-StructureStage 'claude' $null $null
-    $independent = Invoke-StructureStage 'gpt-independent' $null $null
-    $final = Invoke-StructureStage 'gpt-final' $claude $independent
-    $published = Invoke-Engine @('publish')
+    Write-Host "Review mode: $Mode. Only this one book will be processed."
+    $claude = $null; $independent = $null
+    if ($Mode -ne 'gpt') { $claude = Invoke-StructureStage 'claude' $null $null }
+    if ($Mode -ne 'claude') { $independent = Invoke-StructureStage 'gpt-independent' $null $null }
+    if ($Mode -eq 'both') { $final = Invoke-StructureStage 'gpt-final' $claude $independent }
+    $published = Invoke-Engine @('publish','--mode',$Mode)
     if ($published.Code -ne 0) { throw $published.Text }
     $paths = $published.Text | ConvertFrom-Json
     Write-Host 'Pilot candidate complete. Human inspection in Bookmaker is still required.'

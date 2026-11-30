@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import { constants } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const defaultRoot = fileURLToPath(new URL('../ai-preprocess/', import.meta.url));
 const pilot = 'Cat-Court-Sample-c587e4f4ad7c';
@@ -345,13 +345,37 @@ function report(ctx, plan, result, stage, workflow) {
     '## Source-to-output placement', ...result.placement.map(p => `- L${p.sourceStart}–${p.sourceEnd} → L${p.outputStart}–${p.outputEnd}`), '', '## Model issues / manual review', ...(plan.issues.length ? plan.issues.map(i => `- L${i.line}: ${i.description}`) : ['- None reported.']), ''].join('\n');
 }
 
-async function loadRun(root, jobId) {
+async function loadRun(root, jobId, requestedWorkflow) {
   const manifest = await readJson(path.join(root, 'manifest.json'));
   const job = manifest.find(j => j.id === jobId);
   if (!job) fail(`Unknown job: ${jobId}. Run the legacy prepare command only if you need to register a new original input.`);
   const sourceDir = path.join(root, 'jobs', job.id), project = path.dirname(root);
   const bytes = await fs.readFile(path.join(sourceDir, 'source.md'));
   const outline = await readJson(path.join(sourceDir, 'outline.json'));
+  const engineBytes = await fs.readFile(fileURLToPath(import.meta.url));
+  const fingerprint = (shared, engine) => sha(Buffer.concat([bytes, enc(json(job)), enc(json(outline)), ...Object.values(shared), engine])).slice(0, 16);
+  const names = ['STRUCTURE-REVIEW-V2.md', 'STRUCTURE-PLAN-SCHEMA.json', 'MD_TO_WEB_POLICY.md', 'BOOK_FORMAT.md'];
+  // An active/explicitly resumed run uses its own verified immutable inputs.
+  // This allows Bookmaker documentation to evolve without invalidating work
+  // already submitted to a reviewer under the previous rules.
+  if (requestedWorkflow) {
+    if (!/^[a-f0-9]{16}$/.test(requestedWorkflow)) fail('Invalid workflow ID.');
+    const runDir = path.join(root, 'v2', 'jobs', job.id, 'runs', requestedWorkflow), inputDir = path.join(runDir, 'inputs');
+    const snapshot = path.join(runDir, 'engine.snapshot.mjs');
+    if (!await exists(snapshot)) fail(`Run ${requestedWorkflow} has no verified materializer snapshot. Cannot safely resume it with a different workflow.`);
+    const shared = Object.fromEntries(await Promise.all(names.map(async name => [name, await fs.readFile(path.join(inputDir, name))])));
+    const frozenEngine = await fs.readFile(snapshot);
+    if (fingerprint(shared, frozenEngine) !== requestedWorkflow) fail('Saved workflow fingerprint differs from the original source, job, policies or materializer. Cannot safely resume.');
+    const frozen = frozenEngine.equals(engineBytes) ? { makeContext, materialize } : await import(pathToFileURL(snapshot).href);
+    const ctx = frozen.makeContext(job, bytes, outline);
+    // Verify the complete input bundle, not just the source checksum. These
+    // files are never replaced during recovery.
+    await writeSame(path.join(inputDir, 'source.md'), bytes);
+    for (const [name, value] of Object.entries({ 'job.json': job, 'outline.json': outline, 'anchors.json': ctx.anchors, 'chunks.json': ctx.chunks })) await writeSame(path.join(inputDir, name), json(value));
+    for (const chunk of ctx.chunks) await writeSame(path.join(inputDir, chunk.file), ctx.lines.slice(chunk.start - 1, chunk.end).map((s, i) => `${chunk.start + i}\t${s}`).join('\n') + '\n');
+    if (!await exists(path.join(inputDir, 'boundaries.json'))) fail('Saved boundary index is missing; cannot safely resume.');
+    return { root, ctx, outline, shared, workflow: requestedWorkflow, runDir, inputDir, engineBytes: frozenEngine, materialize: frozen.materialize, pinned: true };
+  }
   const ctx = makeContext(job, bytes, outline);
   const shared = {
     'STRUCTURE-REVIEW-V2.md': await fs.readFile(path.join(root, 'STRUCTURE-REVIEW-V2.md')),
@@ -359,12 +383,15 @@ async function loadRun(root, jobId) {
     'MD_TO_WEB_POLICY.md': await fs.readFile(path.join(project, 'MD_TO_WEB_POLICY.md')),
     'BOOK_FORMAT.md': await fs.readFile(path.join(project, 'BOOK_FORMAT.md')),
   };
-  const workflow = sha(Buffer.concat([bytes, enc(json(job)), enc(json(outline)), ...Object.values(shared), await fs.readFile(fileURLToPath(import.meta.url))])).slice(0, 16);
+  const workflow = fingerprint(shared, engineBytes);
   const runDir = path.join(root, 'v2', 'jobs', job.id, 'runs', workflow), inputDir = path.join(runDir, 'inputs');
-  return { root, ctx, outline, shared, workflow, runDir, inputDir };
+  return { root, ctx, outline, shared, workflow, runDir, inputDir, engineBytes, materialize, pinned: false };
 }
 async function prepare(run) {
   const { ctx, inputDir, shared, outline } = run;
+  const summary = { job: ctx.job, runDir: run.runDir, inputDir, workflow: run.workflow, chunks: ctx.chunks.length, anchors: ctx.anchors.length, pinned: run.pinned };
+  if (run.pinned) return summary;
+  await writeSame(path.join(run.runDir, 'engine.snapshot.mjs'), run.engineBytes);
   for (const [name, bytes] of Object.entries(shared)) await writeSame(path.join(inputDir, name), bytes);
   await writeSame(path.join(inputDir, 'source.md'), ctx.bytes);
   for (const [name, value] of Object.entries({ 'job.json': ctx.job, 'outline.json': outline, 'anchors.json': ctx.anchors, 'chunks.json': ctx.chunks, 'boundaries.json': {
@@ -373,7 +400,7 @@ async function prepare(run) {
     sourceWarnings: ctx.structure.warnings,
   } })) await writeSame(path.join(inputDir, name), json(value));
   for (const chunk of ctx.chunks) await writeSame(path.join(inputDir, chunk.file), ctx.lines.slice(chunk.start - 1, chunk.end).map((s, i) => `${chunk.start + i}\t${s}`).join('\n') + '\n');
-  return { job: ctx.job, runDir: run.runDir, inputDir, workflow: run.workflow, chunks: ctx.chunks.length, anchors: ctx.anchors.length };
+  return summary;
 }
 
 const stageDir = (run, stage) => path.join(run.runDir, 'stages', stage);
@@ -386,13 +413,13 @@ async function checkStage(run, stage) {
   const planBytes = await fs.readFile(planFile), draft = await fs.readFile(draftFile), audit = await fs.readFile(reportFile);
   if (sha(planBytes) !== receipt.planHash || sha(draft) !== receipt.draftHash || sha(audit) !== receipt.reviewHash) fail(`Checkpoint files changed for ${stage}; refusing to use them.`);
   const plan = JSON.parse(planBytes.toString('utf8'));
-  if (materialize(run.ctx, plan).text !== draft.toString('utf8')) fail(`Checkpoint no longer materializes for ${stage}.`);
+  if (run.materialize(run.ctx, plan).text !== draft.toString('utf8')) fail(`Checkpoint no longer materializes for ${stage}.`);
   return { planFile, draftFile, reportFile };
 }
 async function accept(run, stage, candidate) {
   const existing = await checkStage(run, stage); if (existing) return existing;
   let plan, result;
-  try { plan = await readJson(candidate); result = materialize(run.ctx, plan); }
+  try { plan = await readJson(candidate); result = run.materialize(run.ctx, plan); }
   catch (e) { if (e.code) throw e; throw new PlanRejected(e.message); }
   const planBytes = enc(json(plan));
   const planHash = sha(planBytes), draft = enc(result.text), audit = enc(report(run.ctx, plan, result, stage, run.workflow));
@@ -403,9 +430,10 @@ async function accept(run, stage, candidate) {
   await writeSame(path.join(dir, 'accepted.json'), json({ workflow: run.workflow, planHash, draftHash: sha(draft), reviewHash: sha(audit) }));
   return await checkStage(run, stage);
 }
-async function publish(run) {
-  for (const stage of stages) if (!await checkStage(run, stage)) fail(`Missing validated ${stage} stage.`);
-  const final = await checkStage(run, 'gpt-final'), output = path.join(run.root, 'v2', 'output');
+async function publish(run, mode = 'both') {
+  const required = mode === 'both' ? stages : mode === 'gpt' ? ['gpt-independent'] : mode === 'claude' ? ['claude'] : fail('Invalid review mode.');
+  for (const stage of required) if (!await checkStage(run, stage)) fail(`Missing validated ${stage} stage.`);
+  const final = await checkStage(run, required.at(-1)), output = path.join(run.root, 'v2', 'output');
   const relative = run.ctx.job.relative.replace(/\.(md|markdown|txt)$/i, '');
   const draftFile = path.resolve(output, relative + '.web.md'), reportFile = path.resolve(output, relative + '.review.md');
   const contained = p => !path.relative(output, p).startsWith('..') && !path.isAbsolute(path.relative(output, p));
@@ -419,15 +447,14 @@ async function publish(run) {
 async function main() {
   const args = process.argv.slice(2), opt = name => args[args.indexOf(name) + 1];
   const root = args.includes('--root') ? path.resolve(opt('--root')) : defaultRoot;
-  const run = await loadRun(root, args.includes('--job') ? opt('--job') : pilot);
-  if (args.includes('--workflow') && opt('--workflow') !== run.workflow) fail('Source, prompt, policy or materializer changed during the run. Restart the launcher to use a new isolated run.');
+  const run = await loadRun(root, args.includes('--job') ? opt('--job') : pilot, args.includes('--workflow') ? opt('--workflow') : undefined);
   const cmd = args[0], stage = args.includes('--stage') ? opt('--stage') : '';
   if (['check','accept'].includes(cmd) && !stages.includes(stage)) fail('Invalid --stage.');
   let result;
   if (cmd === 'prepare') result = await prepare(run);
   else if (cmd === 'check') { result = await checkStage(run, stage); if (!result) { process.exitCode = 2; return; } }
   else if (cmd === 'accept') { if (!args.includes('--plan')) fail('Missing --plan.'); result = await accept(run, stage, path.resolve(opt('--plan'))); }
-  else if (cmd === 'publish') result = await publish(run);
+  else if (cmd === 'publish') result = await publish(run, args.includes('--mode') ? opt('--mode') : 'both');
   else fail('Usage: ai-structure-v2.mjs prepare|check|accept|publish --job <id> [--stage <stage>] [--plan <file>]');
   console.log(JSON.stringify(result));
 }

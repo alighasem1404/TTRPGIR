@@ -1,0 +1,9 @@
+{
+  "type":"object","additionalProperties":false,"required":["sourceSha256","status","summary","moves","headingEdits","issues"],
+  "properties":{
+    "sourceSha256":{"type":"string"},"status":{"type":"string","enum":["ready","incomplete"]},"summary":{"type":"string"},
+    "moves":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["blockId","toEntryId","beforeBlockId","reason"],"properties":{"blockId":{"type":"string"},"toEntryId":{"type":"string"},"beforeBlockId":{"type":"string"},"reason":{"type":"string"}}}},
+    "headingEdits":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["blockId","level","title","reason"],"properties":{"blockId":{"type":"string"},"level":{"type":"integer"},"title":{"type":"string"},"reason":{"type":"string"}}}},
+    "issues":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["entryId","description"],"properties":{"entryId":{"type":"string"},"description":{"type":"string"}}}}
+  }
+}

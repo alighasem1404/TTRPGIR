@@ -108,6 +108,7 @@ $plan = @{sourceSha256=$job.sourceSha256;status='ready';bookPurpose='Mock';archi
   const mockClaude = path.join(bin, 'claude.ps1'), mockGPT = path.join(bin, 'codex.ps1');
   fs.writeFileSync(mockClaude, `
 if ($args[0] -eq 'auth') { Write-Output '{"authMethod":"claude.ai"}'; exit 0 }
+if ($env:TTRPGIR_TEST_MODELS -eq '1' -and ($args -join ' ') -notmatch '(?:^| )--model sonnet(?: |$)') { throw 'Claude model flag missing' }
 if ((Test-Path 'gpt-independent-plan.json') -or (Test-Path 'claude-plan.json')) { throw 'Independent Claude was not isolated' }
 Add-Content -LiteralPath $env:TTRPGIR_V2_LOG -Value 'claude'
 ${common}
@@ -116,6 +117,7 @@ exit 0
 `);
   fs.writeFileSync(mockGPT, `
 if ($args[0] -eq 'login') { Write-Output 'Logged in using ChatGPT'; exit 0 }
+if ($env:TTRPGIR_TEST_MODELS -eq '1' -and ($args -join ' ') -notmatch '(?:^| )--model gpt-6-luna(?: |$)') { throw 'GPT model flag missing' }
 $input | Out-Null
 $final = Test-Path 'claude-plan.json'
 $group = !(Test-Path 'source.md')
@@ -131,23 +133,30 @@ $target=$null
 for ($i=0;$i -lt $args.Count-1;$i++) { if ($args[$i] -eq '--output-last-message') { $target=$args[$i+1];break } }
 if (!$target) { throw 'No output argument' }
 ${common}
-if (!$group -and !$final -and !$synthesis) { $plan.status='incomplete' }
+if (!$group -and !$final -and !$synthesis -and $env:TTRPGIR_SINGLE -ne '1') { $plan.status='incomplete' }
 if ($final -and !(Test-Path 'validation-feedback.txt')) { $plan.coverage=@() }
 $plan|ConvertTo-Json -Depth 20 -Compress|Set-Content -LiteralPath $target -Encoding utf8
 exit 0
 `);
-  const log = path.join(root, 'mock.log'), env = { ...process.env, OPENAI_API_KEY:'', ANTHROPIC_API_KEY:'', TTRPGIR_V2_LOG:log, TTRPGIR_V2_INTERRUPT:'1', TTRPGIR_V2_COVERAGE_INTERRUPT:'1' };
+  const log = path.join(root, 'mock.log'), env = { ...process.env, OPENAI_API_KEY:'', ANTHROPIC_API_KEY:'', TTRPGIR_V2_LOG:log, TTRPGIR_V2_INTERRUPT:'1', TTRPGIR_V2_COVERAGE_INTERRUPT:'1', TTRPGIR_TEST_MODELS:'1' };
   const pathKey = Object.keys(env).find(k => k.toLowerCase() === 'path') || 'PATH';
   env[pathKey] = bin + path.delimiter + (env[pathKey] || '');
   const probe = spawnSync('pwsh', ['-NoProfile','-Command','(Get-Command claude).Source; (Get-Command codex).Source'], { cwd:root, encoding:'utf8', env });
   if (probe.error?.code === 'ENOENT') { t.skip('PowerShell unavailable'); return; }
   assert.equal(probe.status, 0, probe.stderr);
   assert.deepEqual(probe.stdout.trim().split(/\r?\n/).map(s=>path.resolve(s).toLowerCase()), [mockClaude,mockGPT].map(s=>s.toLowerCase()), 'Only mocked CLIs may execute.');
-  const launch = () => spawnSync('pwsh', ['-NoProfile','-File',path.join(scripts,'run-ai-structure.ps1'),'-JobId',ctx.job.id], { cwd:root, encoding:'utf8', env, timeout:30000 });
+  let resumeId;
+  const launch = () => spawnSync('pwsh', ['-NoProfile','-File',path.join(scripts,'run-ai-structure.ps1'),'-JobId',ctx.job.id,'-ClaudeModel','sonnet','-GptModel','gpt-6-luna',...(resumeId ? ['-ResumeWorkflow',resumeId] : [])], { cwd:root, encoding:'utf8', env, timeout:30000 });
   const first = launch();
   assert.equal(first.status, 1, first.stdout+first.stderr);
   assert.match(first.stderr, /provider stopped \(exit 9\)/);
   assert.deepEqual(fs.readFileSync(log,'utf8').trim().split(/\r?\n/), ['claude','independent']);
+  // Live policy and engine changes cannot invalidate the completed stages
+  // of an explicitly resumed run; its original bytes still match the ID.
+  const runs = path.join(base, 'v2', 'jobs', ctx.job.id, 'runs');
+  [resumeId] = fs.readdirSync(runs);
+  fs.appendFileSync(path.join(root, 'BOOK_FORMAT.md'), '\nNew live format policy.\n');
+  fs.appendFileSync(path.join(scripts, 'ai-structure-v2.mjs'), '\n// New live engine revision.\n');
   env.TTRPGIR_V2_INTERRUPT = '0';
   const partial = launch();
   assert.equal(partial.status, 1, partial.stdout+partial.stderr);
@@ -172,4 +181,18 @@ exit 0
   assert.equal(edited.status, 1, edited.stdout+edited.stderr);
   assert.match(edited.stderr, /Named output exists and differs/);
   assert.equal(fs.readFileSync(result,'utf8'), bigSource + 'User edit.');
+  assert.equal(fs.readdirSync(runs).length, 1);
+  assert.ok(!fs.readFileSync(path.join(runs,resumeId,'inputs','BOOK_FORMAT.md'),'utf8').includes('New live format policy.'));
+  env.TTRPGIR_SINGLE='1';
+  for (const mode of ['gpt','claude']) {
+    const workspace=path.join(root,'single-'+mode,'ai-preprocess');
+    fs.mkdirSync(path.join(workspace,'jobs',ctx.job.id),{recursive:true});
+    for(const file of ['manifest.json','STRUCTURE-REVIEW-V2.md','STRUCTURE-PLAN-SCHEMA.json'])fs.copyFileSync(path.join(base,file),path.join(workspace,file));
+    for(const file of ['source.md','outline.json'])fs.copyFileSync(path.join(original,file),path.join(workspace,'jobs',ctx.job.id,file));
+    for(const file of ['MD_TO_WEB_POLICY.md','BOOK_FORMAT.md'])fs.copyFileSync(path.join(root,file),path.join(workspace,'..',file));
+    const single=spawnSync('pwsh',['-NoProfile','-File',path.join(scripts,'run-ai-structure.ps1'),'-JobId',ctx.job.id,'-WorkspaceRoot',workspace,'-Mode',mode,'-ClaudeModel','sonnet','-GptModel','gpt-6-luna'],{cwd:root,encoding:'utf8',env,timeout:30000});
+    assert.equal(single.status,0,single.stdout+single.stderr);
+    assert.equal(fs.readFileSync(path.join(workspace,'v2','output','Example.web.md'),'utf8'),bigSource);
+  }
+  assert.deepEqual(fs.readFileSync(log,'utf8').trim().split(/\r?\n/),[...finishedCalls,'independent','claude']);
 });

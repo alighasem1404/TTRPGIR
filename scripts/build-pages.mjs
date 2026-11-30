@@ -1,6 +1,7 @@
 import { copyFile, cp, lstat, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildHostedRuntime } from "./build-hosted-ai-runtime.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = resolve(root, "dist");
@@ -34,6 +35,7 @@ if (version !== pin[1] && !localTest) {
 const files = [
   "index.html", "styles.css", "reader.js", "app.js", "app-version.js", "image-viewer.js",
   "book-contents.js", "book-reprocessing.js", "book-restore.js", "book-stat-restore.js", "book-archive.js", "book-editing.js", "image-recovery.js", "pdf-import.js", "book-format.schema.json",
+  "book-ai.js", "book-ai-repair.mjs",
   "Test text/Euphoria Demo.txt", "books/euphoria-demo/conversion.json",
   "books/euphoria-demo/book.json", "books/euphoria-demo/book-fa.json",
   "vendor/jszip-3.10.1/jszip.min.js", "vendor/jszip-3.10.1/LICENSE.markdown"
@@ -70,4 +72,5 @@ await copyFile(join(pdfRoot, "LICENSE"), join(pdfVendor, "LICENSE"));
 await writeFile(join(dist, "bookmaker.html"), stampVersion(maker.replace(pin[0], `data-pdf-engine="./${vendorPath}/"`)));
 await writeFile(join(dist, "index.html"), stampVersion(reader));
 await writeFile(join(dist, ".nojekyll"), "");
+await buildHostedRuntime(join(dist, "ai-runtime"));
 console.log(`Built Content Lab ${buildLabel} with PDF.js ${version}${version === pin[1] ? "" : " (local test build)"}.`);

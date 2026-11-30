@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book Maker · Euphoria Content Lab</title>
     <meta name="description" content="Private Markdown to JSON book preparation tool." />
-    <link rel="stylesheet" href="styles.css?v=33" />
+    <link rel="stylesheet" href="styles.css?v=36" />
   </head>
   <body>
     <div class="app-shell maker-page">
@@ -79,6 +79,7 @@
             </div>
             <div class="heading-actions">
               <button id="reprocessBook" type="button" disabled>Reprocess book</button>
+              <button id="openAiAssistant" type="button" class="ai-launch-button">AI Assistant</button>
               <button id="restoreFromMarkdown" type="button" disabled>Restore from Markdown</button>
               <button id="openHeadings" type="button" disabled>Edit headings</button>
               <button id="undoHeadings" type="button" disabled>Undo heading edit</button>
@@ -132,6 +133,46 @@
           <div class="support-card muted-card"><span class="support-icon">→</span><div><strong>Next step</strong><p>Open the exported package in index.html to test the independent reader.</p></div></div>
         </aside>
       </main>
+      <dialog id="aiAssistant" class="ai-dialog" aria-labelledby="aiTitle">
+        <div class="heading-dialog-header"><div><span class="eyebrow ai-eyebrow">LOCAL AI WORKSPACE</span><h2 id="aiTitle">AI Assistant</h2></div><form method="dialog"><button type="submit">Close</button></form></div>
+        <div class="ai-connection-row"><p id="aiConnection" class="ai-connection checking" role="status" aria-live="polite"><span id="aiConnectionIndicator" class="ai-connection-dot" aria-hidden="true"></span><span id="aiConnectionText">Checking local companion…</span><small id="aiConnectionDetail"></small></p><button id="aiConnect" type="button">Check connection</button></div>
+        <div id="aiSetupHelp" class="ai-setup-help" hidden>
+          <strong id="aiSetupTitle">Start the companion from your Git checkout</strong>
+          <p id="aiSetupDescription">Pull the latest Git version and run the startup command on this computer. It checks prerequisites, offers to install missing tools, and starts the local service. Keep its terminal open.</p>
+          <div class="ai-start-command"><code id="aiStartCommand">.\Start-Bookmaker-AI.cmd</code><button id="aiCopyStart" type="button">Copy command</button></div>
+          <p class="ai-small" id="aiSetupHint">Connection is checked automatically while this panel is open. A browser cannot run the startup command directly.</p>
+          <a id="aiOpenLocal" href="http://127.0.0.1:5510/bookmaker.html" target="_blank" rel="noopener noreferrer" hidden>Open local AI Bookmaker ↗</a>
+        </div>
+        <div id="aiPairPanel" class="ai-setup-help" hidden>
+          <strong>Connect this browser to your computer</strong>
+          <p>Enter the one-time code printed in the local AI service terminal. This authorizes only this Bookmaker origin to request AI operations; it does not send a book or start a model.</p>
+          <div class="ai-start-command"><input id="aiPairCode" aria-label="One-time pairing code" placeholder="XXXXX-XXXXX" maxlength="12" autocomplete="off"><button id="aiPairButton" type="button">Pair securely</button></div>
+          <p id="aiPairStatus" class="ai-small" role="status"></p>
+        </div>
+        <button id="aiUnpair" type="button" hidden>Disconnect this browser</button>
+        <div class="ai-layout">
+          <section class="ai-settings" aria-label="AI settings">
+            <h3>Settings</h3>
+            <label>Review mode<select id="aiMode"><option value="gpt">GPT only (recommended)</option><option value="claude">Claude only</option><option value="both">Both — cross-review</option></select></label>
+            <label id="aiGptModelField">GPT model<input id="aiGptModel" placeholder="CLI default" autocomplete="off" maxlength="100"></label>
+            <label id="aiClaudeModelField">Claude model<input id="aiClaudeModel" placeholder="CLI default" autocomplete="off" maxlength="100"></label>
+            <p class="ai-small">Uses your locally authenticated subscriptions. Models and mode apply to new jobs; existing jobs retain their original settings.</p>
+            <details id="aiHostedSetup" class="ai-diagnostics"><summary>One-time setup command (hosted site)</summary><p id="aiHostedSetupNote" class="ai-small"></p><textarea id="aiHostedCommand" readonly rows="5" aria-label="Hosted one-time PowerShell setup command"></textarea><button id="aiCopyHosted" type="button">Copy hosted setup command</button></details>
+            <details class="ai-diagnostics"><summary>Setup &amp; diagnostics</summary><button id="aiDiagnose" type="button">Check requirements</button><div id="aiRequirements" role="status"></div></details>
+          </section>
+          <section class="ai-work" aria-label="AI book processing">
+            <h3>1. General preparation</h3><p>Analyze the original Markdown with V2, including heading hierarchy and publication material placement. Review the candidate before replacing the current preview.</p>
+            <button id="aiPrepare" type="button" disabled>Analyze &amp; prepare book</button>
+            <h3>2. Book-specific corrections</h3><label>Scope<select id="aiScope"><option value="entry">Current entry</option><option value="adjacent">Current and neighboring entries</option><option value="book">Entire book</option></select></label>
+            <label>What should the AI fix?<textarea id="aiInstruction" rows="3" maxlength="5000" placeholder="Move the location image into the next entry, above its description."></textarea></label>
+            <button id="aiRepair" type="button" disabled>Propose corrections</button>
+            <p class="ai-small">Only the selected source or entries are sent when you approve a request. Repairs can relocate intact content blocks and adjust subordinate headings; they never invent missing text.</p>
+            <section id="aiJob" class="ai-job" hidden><h3>Job progress</h3><p id="aiJobStatus" role="status"></p><div class="ai-actions"><button id="aiResume" type="button" hidden>Resume job</button><button id="aiCancel" type="button" hidden>Cancel</button></div><details><summary>Progress log</summary><pre id="aiJobLog"></pre></details><p id="aiUsage" class="ai-small"></p></section>
+            <section id="aiReview" class="ai-review" hidden><h3>3. Review proposed changes</h3><p id="aiSummary"></p><div id="aiChanges"></div><h4>Book-specific issues</h4><div id="aiIssues"></div><details id="aiReportDetails" hidden><summary>Complete structural audit</summary><pre id="aiReport"></pre></details><div class="ai-actions"><button id="aiApply" type="button">Apply to preview</button><button id="aiDownload" type="button" hidden>Download Markdown</button><button id="aiUndo" type="button" hidden>Undo AI changes</button></div></section>
+            <p id="aiStatus" role="status" class="ai-status"></p>
+          </section>
+        </div>
+      </dialog>
       <dialog id="bookRestore" aria-labelledby="restoreTitle">
         <div class="heading-dialog-header">
           <h2 id="restoreTitle">Restore from Markdown</h2>
@@ -353,5 +394,6 @@
     <script src="book-editing.js?v=15"></script>
     <script src="pdf-import.js?v=7" data-pdf-engine="https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/"></script>
     <script src="image-recovery.js?v=7"></script>
+    <script src="book-ai.js?v=4" defer></script>
   </body>
 </html>

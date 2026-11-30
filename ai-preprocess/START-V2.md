@@ -9,6 +9,16 @@ pwsh -File scripts/run-ai-structure.ps1 -JobId CT-6-d449f7749993
 
 Repeat this exact command to resume CT 6; the result will be `ai-preprocess/v2/output/CT 6.web.md` with `CT 6.review.md`. The existing Cat Court output is untouched.
 
+## Optional model selection
+
+Pass `-ClaudeModel` and/or `-GptModel` to choose models for new provider calls, for example:
+
+```powershell
+pwsh -File scripts/run-ai-structure.ps1 -JobId CT-6-d449f7749993 -ClaudeModel sonnet -GptModel gpt-6-luna
+```
+
+Claude accepts available aliases (such as `sonnet` or `opus`) or full model IDs; Codex accepts available model IDs. Availability is determined by your CLI and authenticated subscription. Omitted flags preserve the respective CLI's default. `-GptModel` applies to independent, final, and coverage-recovery GPT calls. Use the same flags on resume if you want the same selection. Previously completed review stages are still reused, even if you select different models for pending work. Each new attempt records the requested model; actual model information is available in its provider response/log.
+
 Run these commands from PowerShell 7. There is no need to start Ollama, run the old preprocessing batch, prepare all 149 books again, or delete old outputs.
 
 ```powershell
@@ -32,6 +42,8 @@ The launcher first validates the original Cat Court source checksum and prepares
 During each review, the terminal points to the saved provider log. A review can take substantial time; use the indicated log if you need to see progress. On an interrupted connection or subscription limit, rerun exactly the same launcher command after the issue is resolved. The launcher reuses validated plans and any valid saved candidates. It retries a locally rejected candidate once by default (`-Attempts 2`), providing the validator's actual diagnostic; provider failures stop safely instead of repeatedly making provider calls. If a plan cannot be validated, no final output is accepted. `-PrepareOnly` builds the local source bundle with no provider call.
 
 If GPT explicitly returns `status: incomplete`, the launcher switches that GPT stage to a checkpointed source-coverage recovery: groups of four consecutive numbered chunks are reviewed separately, then the same model synthesizes the complete structural plan from all completed group findings. This avoids requiring a second oversized raw-book read in a single context. Incomplete provisional plans are not accepted. Each ready group is saved and reused after an interruption. The independent GPT group reviews still receive no Claude plan/draft; the final GPT stage retains both independent reviewers' validated results. This fallback makes additional GPT calls only when an incomplete GPT plan has been encountered.
+
+If a live policy or materializer changes, a running workflow now retains its verified original input and materializer snapshot. To explicitly resume that same version after restarting the launcher, use `-ResumeWorkflow <run-id>` (the 16-character ID printed in the isolated run path). For the recovered CT 6 pilot, run `pwsh -File scripts/run-ai-structure.ps1 -JobId CT-6-d449f7749993 -ResumeWorkflow 744866fdcb5ac557`. This continues under the original policy; new runs use the latest version. An actual source or frozen-policy checksum mismatch still blocks recovery.
 
 ## Result and inspection
 
