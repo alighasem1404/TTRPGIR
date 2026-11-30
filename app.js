@@ -31,6 +31,7 @@ let headingDraft;
 let importVersion = 0;
 let zipExport;
 let bookImport;
+const DRAFT_KEY = "ttrpg-bookmaker-draft-v1";
 
 document.addEventListener("DOMContentLoaded", () => {
   $("#previousButton").addEventListener("click", () => goToPage(state.currentPage - 1));
@@ -80,8 +81,53 @@ document.addEventListener("DOMContentLoaded", () => {
     sourceSlice.hidden = !sourceSlice.hidden;
     $("#sourceToggle").textContent = sourceSlice.hidden ? "Show JSON entry" : "Hide JSON entry";
   });
-  loadSource();
+  restoreBookmakerDraft().then((restored) => { if (!restored) loadSource(); });
 });
+
+function saveBookmakerDraft() {
+  if (!state.bookPackage) return;
+  const draft = { savedAt: Date.now(), book: window.bookEditing?.exportPackage() || state.bookPackage,
+    source: state.source, config: state.config, currentPage: state.currentPage, sourceTheme: state.sourceTheme,
+    paletteMode: state.paletteMode, fileName: state.bookPackage.source?.fileName || "Recovered draft",
+    bundled: [...state.bundledImages].map(([path, image]) => [path, image.blob]),
+    recovered: [...state.recoveredImages].map(([key, image]) => [key, { blob: image.blob, fileName: image.fileName, caption: image.caption }]) };
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...draft, bundled: [], recovered: [] })); } catch {}
+  try {
+    const request = indexedDB.open("ttrpg-bookmaker-drafts", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("drafts");
+    request.onsuccess = () => { const db = request.result; db.transaction("drafts", "readwrite").objectStore("drafts").put(draft, DRAFT_KEY); };
+    request.onerror = () => setStatus("Draft storage is unavailable. Export the book to keep a copy.");
+  } catch { setStatus("Draft storage is unavailable. Export the book to keep a copy."); }
+}
+
+async function restoreBookmakerDraft() {
+  let draft;
+  try {
+    draft = await new Promise((resolve) => {
+      const request = indexedDB.open("ttrpg-bookmaker-drafts", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("drafts");
+      request.onsuccess = () => { const db = request.result; const get = db.transaction("drafts").objectStore("drafts").get(DRAFT_KEY); get.onsuccess = () => resolve(get.result); get.onerror = () => resolve(null); };
+      request.onerror = () => resolve(null);
+    });
+    draft ||= JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+  } catch { draft = null; }
+  if (!draft?.book) return false;
+  try {
+    validateBookPackage(draft.book);
+    state.sourceTheme = draft.sourceTheme || draft.book.theme;
+    state.paletteMode = draft.paletteMode || "custom";
+    loadPackage(draft.book, draft.fileName || "Recovered draft", draft.source || "", draft.config || {}, new Map(draft.bundled || []));
+    for (const [key, image] of draft.recovered || []) {
+      const url = URL.createObjectURL(image.blob);
+      state.recoveredImages.set(key, { ...image, url });
+    }
+    if (state.recoveredImages.size) refreshEditedImageSlots();
+    state.currentPage = Math.max(0, Math.min(Number(draft.currentPage) || 0, state.entries.length - 1));
+    renderPage();
+    setStatus("Restored your browser-saved draft");
+    return true;
+  } catch { localStorage.removeItem(DRAFT_KEY); return false; }
+}
 
 async function loadSource() {
   const version = ++importVersion;
@@ -206,6 +252,7 @@ function loadPackage(bookPackage, fileName, source = "", config = {}, images = n
   $("#restoreFromMarkdown").disabled = false;
   updateExportLabel();
   for (const image of previousImages.values()) URL.revokeObjectURL(image.url);
+  saveBookmakerDraft();
 }
 
 function openHeadingEditor() {
@@ -1151,6 +1198,7 @@ function renderPage() {
   $("#nextButton").disabled = state.currentPage === state.entries.length - 1;
   $("#sourceSlice").textContent = JSON.stringify(entry, null, 2);
   renderContents();
+  saveBookmakerDraft();
 }
 
 function goToPage(index) {
