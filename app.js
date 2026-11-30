@@ -771,7 +771,8 @@ function parseStandaloneBookLink(value) {
 function bookSchemaVersion(entries, current = 1) {
   let version = current;
   for (const entry of entries) for (const block of entry.blocks) {
-    if (block.type === "link") version = Math.max(version, 3);
+    if (block.type === "image" && block.blendMode !== undefined) version = Math.max(version, 4);
+    else if (block.type === "link") version = Math.max(version, 3);
     else if (block.statBlock) version = Math.max(version, 2);
   }
   return version;
@@ -1077,7 +1078,7 @@ function shouldIgnoreImage(alt, url, config = {}, fullPage = false) {
 
 function renderPackageBlock(block, assets, entryIndex, blockIndex) {
   if (block.type === "link") return renderBookLink(block);
-  if (block.type === "heading") { const level = Math.min(Math.max(Math.trunc(block.level) || 2, 1), 6); const id = level === 3 && !block.statBlock ? ` id="entry-${entryIndex}-section-${blockIndex}"` : ""; return `<h${level}${id}>${inlineMarkdown(block.text)}</h${level}>`; }
+  if (block.type === "heading") { const level = Math.min(Math.max(Math.trunc(block.level) || 2, 1), 6); const id = level === 3 && !block.statBlock ? ` id="entry-${entryIndex}-section-${blockIndex}"` : ""; const partClass = level === 1 && !block.statBlock ? ' class="book-part-heading"' : ""; return `<h${level}${id}${partClass}>${inlineMarkdown(block.text)}</h${level}>`; }
   if (block.type === "paragraph") {
     const text = inlineMarkdown(block.statBlock ? statBlockText(block.text) : block.text);
     if (block.style === "book-quote") return `<blockquote class="book-quote">${text}</blockquote>`;
@@ -1100,7 +1101,8 @@ function renderPackageBlock(block, assets, entryIndex, blockIndex) {
     const semanticClass = block.role === "emblem" ? " entry-emblem" : block.role === "full-page" ? " page-art--full-page" : "";
     const placementClass = block.placement === "entry-top-right" ? " entry-emblem--top-right" : "";
     const customClass = block.className ? ` ${block.className.replace(/[^a-z0-9_-]/gi, "")}` : "";
-    const className = `${semanticClass}${placementClass}${customClass}`;
+    const blendClass = block.blendMode === "multiply" ? " page-art--multiply" : "";
+    const className = `${semanticClass}${placementClass}${customClass}${blendClass}`;
     const width = block.width ? ` style="width:${escapeAttribute(block.width)}"` : "";
     const loading = recovery ? `data-recovered-block="${blockIndex}" loading="eager"`
       : state.bundledImages.has(original?.src) ? 'loading="eager"' : 'loading="lazy"';
@@ -1373,7 +1375,8 @@ function validateBookPackage(bookPackage) {
         (block.start === undefined || Number.isSafeInteger(block.start) && block.start >= 0);
       const tableValid = block.type !== "table" || strings(block.columns) && Array.isArray(block.rows) && block.rows.every(strings);
       const imageValid = block.type !== "image" || assets.has(block.assetId) && [block.caption, block.alt, block.className, block.width]
-        .every((value) => value === undefined || typeof value === "string");
+        .every((value) => value === undefined || typeof value === "string") &&
+        (block.blendMode === undefined || ["normal", "multiply"].includes(block.blendMode));
       const videoValid = block.type !== "embed" || block.kind !== "video-grid" || typeof block.title === "string" &&
         Array.isArray(block.items) && block.items.every((item) => item && typeof item.url === "string" && typeof item.thumbnail === "string");
       if (!textValid || !linkValid || !headingValid || !listValid || !tableValid || !imageValid || !videoValid) throw new Error(`Invalid content in ${entry.title}.`);

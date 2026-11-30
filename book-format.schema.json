@@ -121,7 +121,7 @@
     "image": {
       "type": "object",
       "required": ["type", "assetId", "role", "placement"],
-      "properties": { "type": { "const": "image" }, "statBlock": { "type": "string", "minLength": 1 }, "assetId": { "type": "string" }, "role": { "type": "string" }, "placement": { "enum": ["inline", "entry-top", "entry-top-right", "section-top", "asset-only"] }, "className": { "type": "string" }, "width": { "type": "string" }, "alt": { "type": "string" }, "caption": { "type": "string" } },
+      "properties": { "type": { "const": "image" }, "statBlock": { "type": "string", "minLength": 1 }, "assetId": { "type": "string" }, "role": { "type": "string" }, "placement": { "enum": ["inline", "entry-top", "entry-top-right", "section-top", "asset-only"] }, "className": { "type": "string" }, "width": { "type": "string" }, "blendMode": { "enum": ["normal", "multiply"] }, "alt": { "type": "string" }, "caption": { "type": "string" } },
       "additionalProperties": false
     },
     "list": {

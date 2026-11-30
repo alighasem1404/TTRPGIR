@@ -14,7 +14,7 @@ The local tools are intentionally separated:
 
 Book Maker exports a ZIP once a replacement image has been applied. The archive contains `book.json` at the top level and the recovered WebP files in `images/`. Each recovered asset points to its file with an archive-relative path such as `images/moonlit-market.webp`. Original asset URLs still apply to figures without replacements.
 
-Open the ZIP directly in the Reader to use its bundled images offline. The Reader also accepts older ZIPs with bundled PNG images. Any original image URLs that point to the web still need a network connection. You can extract the ZIP to reuse the image files separately. The archive supports Book JSON v1, v2, and v3.
+Open the ZIP directly in the Reader to use its bundled images offline. The Reader also accepts older ZIPs with bundled PNG images. Any original image URLs that point to the web still need a network connection. You can extract the ZIP to reuse the image files separately. The archive supports Book JSON v1 through v4.
 
 ## Responsibilities
 
@@ -33,7 +33,7 @@ Open the ZIP directly in the Reader to use its bundled images offline. The Reade
 These rules apply to every book unless a future format version changes them:
 
 1. The configured heading level, normally H2, creates an entry.
-2. H1 headings are non-clickable part labels in the contents list. They remain heading blocks and introduce the following H2 entries without creating extra entries. H3–H6 remain blocks inside the entry. Headings within a monster stat block never create entries or contents links.
+2. H1 headings are non-clickable part labels in the contents list, with independently collapsible groups of following entries. They remain heading blocks and introduce the following H2 entries without creating extra entries. H3–H6 remain blocks inside the entry. Headings within a monster stat block never create entries or contents links.
 3. `\page` does not create a web entry. It may be preserved as source metadata.
 4. Images are inline by default and appear in source order.
 5. Homebrewery absolute positioning is ignored.
@@ -42,6 +42,10 @@ These rules apply to every book unless a future format version changes them:
 8. A semantic image placement such as `entry-top-right` may be defined by a builder profile when a book needs an emblem or similar feature art beside an entry heading.
 
 9. Explicit HTML line breaks (`<br>`, `<br/>`, `<br />`) become newline characters (`\n`) in text fields. Both the Maker and Reader display these as line breaks.
+
+## Image blending
+
+An image block may include the optional `blendMode` field with value `multiply` or `normal`. The default when omitted is normal. Multiply blends the artwork into the page background without changing the image bytes, captions, or ornamental frame. It is a per-block setting, allowing separate occurrences of the same asset to use different modes. Packages using the field use schema version 4. Existing books do not require reprocessing to use the new editing control.
 
 ## Link blocks
 

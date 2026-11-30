@@ -785,12 +785,14 @@
     const scopes = add ? new Map() : editScope(entry, index);
     const initialCaption = recovered?.caption ?? block?.caption ?? defaultAlt;
     const initialAlt = block?.alt ?? defaultAlt;
+    const initialBlend = block?.blendMode || "normal";
     open(add ? "Add an image" : "Edit image", `
       <div class="book-edit-grid">
         <label>Image URL <input name="url" value="${escapeAttribute(editableUrl)}" placeholder="https://…" spellcheck="false"></label>
         <label>Upload replacement <input name="upload" type="file" accept="image/*"></label>
         <label>WebP filename <input name="fileName" value="${escapeAttribute(recovered?.fileName || "")}" placeholder="Enter a name to bundle the image"></label>
         <label>Width (%) <input name="width" type="number" min="1" max="100" step="any" value="${width}"></label>
+        <label>Blending <select name="blendMode">${displayOptions([["normal", "Normal"], ["multiply", "Multiply"]], initialBlend)}</select></label>
         <label>Caption <input name="caption" dir="auto" value="${escapeAttribute(initialCaption)}"></label>
         <label>Alt text <input name="alt" dir="auto" value="${escapeAttribute(initialAlt)}"></label>
         <label>Position <select name="position">${displayOptions([["same", "Keep position"], ["above", "Move up one block"], ["below", "Move down one block"], ["top", "Start of entry"], ["bottom", "End of entry"]], "same")}</select></label>
@@ -830,11 +832,13 @@
       const role = block?.role || imageRole(alt);
       const newWidth = input.width.value ? `${input.width.value}%` : width ? undefined : block?.width;
       const position = input.position.value;
+      const blendMode = input.blendMode.value;
       const enteredName = input.fileName.value.trim();
       if (scope !== "single") {
         await editMatchingImages(scopes.get(scope).targets, {
           url: url !== editableUrl ? url : undefined, file, crop, position,
           width: input.width.value !== width ? newWidth : undefined, clearWidth: !input.width.value && Boolean(width),
+          blendMode: blendMode !== initialBlend ? blendMode : undefined,
           caption: caption !== initialCaption.trim() ? caption : undefined,
           alt: alt !== initialAlt.trim() ? alt : undefined,
           fileName: enteredName && enteredName !== recovered?.fileName ? enteredName : undefined
@@ -847,6 +851,8 @@
         : !url && recovered ? recovered.blob : null;
       if (!isCurrent()) return;
       const image = { ...block, type: "image", role, placement: position === "same" ? block?.placement || "inline" : "inline", width: newWidth, caption, alt };
+      if (blendMode === "multiply") image.blendMode = blendMode;
+      else delete image.blendMode;
       if (add && entry.blocks[index - 1]?.statBlock) image.statBlock = entry.blocks[index - 1].statBlock;
       if (position !== "same") delete image.className;
       if (add || url && url !== editableUrl) image.assetId = ensureAsset(url || "about:blank", alt, role);
@@ -910,6 +916,8 @@
       if (changes.alt !== undefined) image.alt = alt;
       if (changes.caption !== undefined || changes.url && recovery) image.caption = caption;
       if (changes.clearWidth || changes.width !== undefined) image.width = changes.width;
+      if (changes.blendMode === "multiply") image.blendMode = "multiply";
+      else if (changes.blendMode === "normal") delete image.blendMode;
       if (changes.position !== "same") {
         image.placement = "inline";
         delete image.className;

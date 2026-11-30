@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sourceSha256", "operations", "issues"],
+  "properties": {
+    "sourceSha256": { "type": "string" },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "line", "old", "new", "reason", "confidence"],
+        "properties": {
+          "op": { "type": "string", "enum": ["set"] },
+          "line": { "type": "integer" },
+          "old": { "type": "string" },
+          "new": { "type": "string" },
+          "reason": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["high", "medium", "low"] }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["line", "description"],
+        "properties": {
+          "line": { "type": "integer" },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  }
+}

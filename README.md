@@ -2,6 +2,12 @@
 
 Open Bookmaker to import Markdown, edit headings, and attach a matching PDF to recover missing artwork. The Reader opens both Bookmaker ZIPs and standalone Book JSON files. See [Book JSON and ZIP format](BOOK_FORMAT.md) for the package layout.
 
+## Book parts and image blending
+
+H1 headings form collapsible, non-navigational part groups in the Maker and Reader contents. Use the chevron beside a part (or **Collapse all parts**) to manage long books. Search temporarily opens matching parts, and page navigation opens the active part. H1 headings remain editable through **Edit headings**.
+
+In **Edit preview**, click an image, choose **Blending → Multiply**, and save. The image blends with the page background without modifying the source image file; choose **Normal** to revert. The option is preserved in JSON and ZIP exports. The Maker workflow is in the right inspector (below the preview on narrow screens), and **Book theme** is collapsed initially.
+
 ## Update an older book
 
 1. Open its JSON or ZIP in Bookmaker.
@@ -33,7 +39,7 @@ The workflow publishes the app, its bundled dependencies, and the Euphoria demo 
 
 The main English Euphoria demo includes a **Stat block example** entry showing Abelard's complete monster stat block in Bookmaker and the Reader.
 
-The version beside **CONTENT LAB** identifies the running app, independently of the book schema version. The base version is defined in `app-version.js`. Local development shows `v0.1.0-local`; GitHub Pages builds append the workflow run number (and retry attempt, when applicable), such as `v0.1.0+123`. Hover over the badge on a published build to see its commit identifier.
+The version beside **CONTENT LAB** identifies the running app, independently of the book schema version. The base version is defined in `app-version.js`. Local development shows `v0.2.0-local`; GitHub Pages builds append the workflow run number (and retry attempt, when applicable), such as `v0.2.0+123`. Hover over the badge on a published build to see its commit identifier.
 
 ## Build and test locally
 

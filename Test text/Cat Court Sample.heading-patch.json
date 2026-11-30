@@ -1,0 +1,5067 @@
+{
+ "source": "Cat Court Sample.txt",
+ "operations": [
+  {
+   "op": "set",
+   "line": 327,
+   "old": "# Credit",
+   "new": "## Credit",
+   "reason": "Front-matter page should be its own entry, not a part label",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 375,
+   "old": "# Contents",
+   "new": "## Contents",
+   "reason": "Front-matter page should be its own entry, not a part label",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 406,
+   "old": "# Introduction",
+   "new": "## Introduction",
+   "reason": "Front-matter page should be its own entry, not a part label",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 468,
+   "anchor": "![homebrew mug](https://od.lk/s/NzVfNjAyNTg2NDlf/lore.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Lore",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 487,
+   "old": " ### The Ground Under Your Paws",
+   "new": "### The Ground Under Your Paws",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 503,
+   "old": " ### The Meaning of Cat Court",
+   "new": "### The Meaning of Cat Court",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 518,
+   "old": " ### The Plane is Feline Down to its Metaphors",
+   "new": "### The Plane is Feline Down to its Metaphors",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 529,
+   "old": " ### The Sky Is not Just Weather",
+   "new": "### The Sky Is not Just Weather",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 553,
+   "old": " ### Regions that Behave Like Characters",
+   "new": "### Regions that Behave Like Characters",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 567,
+   "old": " ### Reality Has Habits Here",
+   "new": "### Reality Has Habits Here",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 580,
+   "old": " ### Distance and Borders Are Negotiable",
+   "new": "### Distance and Borders Are Negotiable",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 595,
+   "old": " ### Who Belongs Here",
+   "new": "### Who Belongs Here",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 603,
+   "old": " ### Why Things Are the Way They Are",
+   "new": "### Why Things Are the Way They Are",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 627,
+   "old": " ### 1. Territory, Not as Land but as Self",
+   "new": "### 1. Territory, Not as Land but as Self",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 637,
+   "old": " ### 2. Composure as Power",
+   "new": "### 2. Composure as Power",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 649,
+   "old": " ### 3. The Court, as a Social Web Rather than a Government",
+   "new": "### 3. The Court, as a Social Web Rather than a Government",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 657,
+   "old": " ### 4. Quiet Languages",
+   "new": "### 4. Quiet Languages",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 667,
+   "old": " ### 5. Ritual as Maintenance",
+   "new": "### 5. Ritual as Maintenance",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 675,
+   "old": " ## Belief and Mythology",
+   "new": "## Belief and Mythology",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 685,
+   "old": " ### The Nine Lives Cycle",
+   "new": "### The Nine Lives Cycle",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 701,
+   "old": " ### The Sky Myths",
+   "new": "### The Sky Myths",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 711,
+   "old": " ### Ancestral Currents and the Quiet Chorus",
+   "new": "### Ancestral Currents and the Quiet Chorus",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 722,
+   "old": " ### Everyday Superstition",
+   "new": "### Everyday Superstition",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 735,
+   "old": " ## Social Interaction and Etiquette",
+   "new": "## Social Interaction and Etiquette",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 739,
+   "old": " ### Greetings and Respect",
+   "new": "### Greetings and Respect",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 745,
+   "old": " ### Dispute Culture",
+   "new": "### Dispute Culture",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 760,
+   "old": " ### Hospitality and Boundaries",
+   "new": "### Hospitality and Boundaries",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 766,
+   "old": " ## Art, Craft, and Beauty",
+   "new": "## Art, Craft, and Beauty",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 770,
+   "old": " ### Architecture as Art",
+   "new": "### Architecture as Art",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 782,
+   "old": " ### Craft as Prestige",
+   "new": "### Craft as Prestige",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 797,
+   "old": " ### Performance Arts",
+   "new": "### Performance Arts",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 805,
+   "old": " ### Literature and the Love of Records",
+   "new": "### Literature and the Love of Records",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 821,
+   "old": " ## Mythic Stories that Repeat Across the Plane",
+   "new": "## Mythic Stories that Repeat Across the Plane",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 846,
+   "old": " ### What the Plane Produces",
+   "new": "### What the Plane Produces",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 861,
+   "old": " ### Treat Economy, How Snacks Become Money",
+   "new": "### Treat Economy, How Snacks Become Money",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 897,
+   "old": " ### What They Craft and Invent",
+   "new": "### What They Craft and Invent",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 919,
+   "old": " ### Currency and Real Payment",
+   "new": "### Currency and Real Payment",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 938,
+   "old": " ### Markets as Territory",
+   "new": "### Markets as Territory",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 956,
+   "old": " ### How the Plane Moves Goods",
+   "new": "### How the Plane Moves Goods",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 966,
+   "old": " ### Social Economy and Luxury",
+   "new": "### Social Economy and Luxury",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 974,
+   "old": " ### How They Manage Life",
+   "new": "### How They Manage Life",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1004,
+   "old": " ### What Military Means in This Plane",
+   "new": "### What Military Means in This Plane",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1017,
+   "old": " ### Doctrine, How Cats Fight as Cats",
+   "new": "### Doctrine, How Cats Fight as Cats",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1047,
+   "old": " ### The Forces",
+   "new": "### The Forces",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1088,
+   "old": " ### Weapons, The Cat Style of Violence",
+   "new": "### Weapons, The Cat Style of Violence",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1103,
+   "old": " ### Armor and Protection",
+   "new": "### Armor and Protection",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1123,
+   "old": " ### Magic in Ear, Quiet and Cruel",
+   "new": "### Magic in Ear, Quiet and Cruel",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1142,
+   "old": " ### Mounts and Vehicles, How War Travels",
+   "new": "### Mounts and Vehicles, How War Travels",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1173,
+   "old": " ### Leadership and Command",
+   "new": "### Leadership and Command",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1187,
+   "old": " ### How Conflicts End Here",
+   "new": "### How Conflicts End Here",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1215,
+   "old": " ### What Authority Looks Like",
+   "new": "### What Authority Looks Like",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1236,
+   "old": " ### The Rulers, Who Actually Governs",
+   "new": "### The Rulers, Who Actually Governs",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1272,
+   "old": " ### The Rules, How Law Functions",
+   "new": "### The Rules, How Law Functions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1306,
+   "old": " ### Courts Without Kings, Why the Name Still Fits",
+   "new": "### Courts Without Kings, Why the Name Still Fits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1316,
+   "old": " ### Enforcement, How Rules Are Made Real",
+   "new": "### Enforcement, How Rules Are Made Real",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1336,
+   "old": " ### Political Weapons",
+   "new": "### Political Weapons",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1355,
+   "old": " ### Legitimacy, What Makes a Ruler Accepted",
+   "new": "### Legitimacy, What Makes a Ruler Accepted",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1367,
+   "old": " ### Politics in a Responsive World",
+   "new": "### Politics in a Responsive World",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1390,
+   "old": " ### The Land, The Sun, and the Moons",
+   "new": "### The Land, The Sun, and the Moons",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1409,
+   "old": " ### Weather and Seasonal Changes",
+   "new": "### Weather and Seasonal Changes",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1431,
+   "old": " ### Monsters and Wild Creatures",
+   "new": "### Monsters and Wild Creatures",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1446,
+   "old": " ### Traveling in the Wilderness",
+   "new": "### Traveling in the Wilderness",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1465,
+   "old": " ### Conclusion",
+   "new": "### Conclusion",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1477,
+   "old": " ### Morning: Rituals of the Dawn",
+   "new": "### Morning: Rituals of the Dawn",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1490,
+   "old": " ### Midday: Social Interactions and Courtly Business",
+   "new": "### Midday: Social Interactions and Courtly Business",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1509,
+   "old": " ### Afternoon: Work and Study",
+   "new": "### Afternoon: Work and Study",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1517,
+   "old": " ### Evening: Personal Time and Rituals",
+   "new": "### Evening: Personal Time and Rituals",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1527,
+   "old": " ### Night: Rest and Dreams",
+   "new": "### Night: Rest and Dreams",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1542,
+   "old": " ### 1. **The Awakening of the Ancient Beasts**",
+   "new": "### 1. **The Awakening of the Ancient Beasts**",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1550,
+   "old": " ### 2. **The Veil Between Worlds Weakening**",
+   "new": "### 2. **The Veil Between Worlds Weakening**",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1560,
+   "old": " ### 3. **Political Collapse: The Fall of the Court**",
+   "new": "### 3. **Political Collapse: The Fall of the Court**",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1573,
+   "old": " ### 4. **The Curse of the Crimson Moon**",
+   "new": "### 4. **The Curse of the Crimson Moon**",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1584,
+   "old": " ### 5. **The Call of the Wilds: Attacks from Nature**",
+   "new": "### 5. **The Call of the Wilds: Attacks from Nature**",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1593,
+   "old": " ### Conclusion: A Plane on the Edge",
+   "new": "### Conclusion: A Plane on the Edge",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1605,
+   "old": " ### The First Feline Gods and the Birth of the Plane",
+   "new": "### The First Feline Gods and the Birth of the Plane",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1616,
+   "old": " ### The Arrival of the First Cats",
+   "new": "### The Arrival of the First Cats",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1631,
+   "old": " ### The Planar Shifts: The Mysterious Forces that Shaped the Land",
+   "new": "### The Planar Shifts: The Mysterious Forces that Shaped the Land",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1639,
+   "old": " ### The Legacy of the Gods and the Evolving Plane",
+   "new": "### The Legacy of the Gods and the Evolving Plane",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1650,
+   "old": " ### The Artifacts of Creation: Lost Relics of the Gods",
+   "new": "### The Artifacts of Creation: Lost Relics of the Gods",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1662,
+   "old": " ### The Arrival of the Persian Cats: Founders of the Court",
+   "new": "### The Arrival of the Persian Cats: Founders of the Court",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1670,
+   "old": " ### The Sphynx: The Immigrants Who Shaped a New Era",
+   "new": "### The Sphynx: The Immigrants Who Shaped a New Era",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1687,
+   "old": " ### Other Immigrant Feline Species",
+   "new": "### Other Immigrant Feline Species",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1699,
+   "old": " ### Integration and Challenges",
+   "new": "### Integration and Challenges",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 1718,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjA0MjNf/cat%20d.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# PCs & NPCs",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1763,
+   "old": " ### **Alley Prowler Traits**",
+   "new": "### **Alley Prowler Traits**",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1818,
+   "old": "  ### **Sphynx Mystic Traits**",
+   "new": "### **Sphynx Mystic Traits**",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 1845,
+   "old": " ### **Jungle Stalker Traits**",
+   "new": "### **Jungle Stalker Traits**",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2178,
+   "old": "# Backgrounds",
+   "new": "## Backgrounds",
+   "reason": "Backgrounds had no entry; make it one entry with five sections",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2242,
+   "anchor": "{{monster,",
+   "new": "## Lady Whiskervale",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2303,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Lady Whiskervale",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2315,
+   "anchor": "{{monster,",
+   "new": "## Archivist Purrcival Inkpad",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2365,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Archivist Purrcival Inkpad",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2377,
+   "anchor": "{{monster,",
+   "new": "## Onyx",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2435,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Onyx",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2447,
+   "anchor": "{{monster,",
+   "new": "## Bramblehook",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2503,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Bramblehook",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2515,
+   "anchor": "{{monster,",
+   "new": "## Ser Calico Vellorum",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2571,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Ser Calico Vellorum",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2585,
+   "anchor": "{{monster,",
+   "new": "## Miremew Thatch",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2639,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Miremew Thatch",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2651,
+   "anchor": "{{monster,",
+   "new": "## Siren",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2707,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Siren",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2719,
+   "anchor": "{{monster,",
+   "new": "## Glasspaw Rhel",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2775,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Glasspaw Rhel",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2787,
+   "anchor": "{{monster,",
+   "new": "## Ashwhisk Fenroot",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2837,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Ashwhisk Fenroot",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2849,
+   "anchor": "{{monster,",
+   "new": "## Belltail Mora",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2898,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Belltail Mora",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2910,
+   "anchor": "{{monster,",
+   "new": "## Father Juniper",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 2966,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Father Juniper",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 2976,
+   "anchor": "{{monster,",
+   "new": "## Cinderscribe Lot",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3032,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Cinderscribe Lot",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3042,
+   "anchor": "{{monster,",
+   "new": "## Mistress Candelabra",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3098,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Mistress Candelabra",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3109,
+   "anchor": "{{monster,",
+   "new": "## Coin-Whisker",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3172,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Coin-Whisker",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3183,
+   "anchor": "{{monster,",
+   "new": "## Void-Paw",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3239,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Void-Paw",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3249,
+   "anchor": "{{monster,",
+   "new": "## Silvertongue",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3305,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Silvertongue",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3315,
+   "anchor": "{{monster,",
+   "new": "## Ironclaw",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3371,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Ironclaw",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3382,
+   "anchor": "{{monster,",
+   "new": "## Mother Mittens",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3448,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Mother Mittens",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3459,
+   "anchor": "{{monster,",
+   "new": "## Purlock of Dream Street",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3515,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Purlock of Dream Street",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3525,
+   "anchor": "{{monster,",
+   "new": "## Rattlebone",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3588,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Rattlebone",
+   "confidence": "low"
+  },
+  {
+   "op": "insert",
+   "before": 3598,
+   "anchor": "{{monster,",
+   "new": "## Wisp of the Forgotten Halls",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3654,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Wisp of the Forgotten Halls",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3664,
+   "anchor": "{{monster,",
+   "new": "## Chisel-Jaw",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3725,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Chisel-Jaw",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3735,
+   "anchor": "{{monster,",
+   "new": "## Pilgrim Sol",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3791,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Pilgrim Sol",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3801,
+   "anchor": "{{monster,",
+   "new": "## The River-Toll",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3853,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The River-Toll",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3863,
+   "anchor": "{{monster,",
+   "new": "## Sister Threadbare",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3915,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Sister Threadbare",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 3925,
+   "anchor": "{{monster,",
+   "new": "## The Grave-Keeper",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 3990,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Grave-Keeper",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4000,
+   "anchor": "{{monster,",
+   "new": "## The Loom-Mistress",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4067,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Loom-Mistress",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4077,
+   "anchor": "{{monster,",
+   "new": "## The Gutter-King",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4129,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Gutter-King",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4139,
+   "anchor": "{{monster,",
+   "new": "## The Sand-Scribe",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4187,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Sand-Scribe",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4197,
+   "anchor": "{{monster,",
+   "new": "## Rook",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4249,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Rook",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4259,
+   "anchor": "{{monster,",
+   "new": "## Spindle",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4311,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Spindle",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4321,
+   "anchor": "{{monster,",
+   "new": "## The Tarnished Crown",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4382,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Tarnished Crown",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4392,
+   "anchor": "{{monster,",
+   "new": "## The Last Mouser of Saint Cerrid's",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4444,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Last Mouser of Saint Cerrid's",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4454,
+   "anchor": "{{monster,",
+   "new": "## The Rain-Singer",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4506,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Rain-Singer",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4516,
+   "anchor": "{{monster,",
+   "new": "## The Clockwork Keeper",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4568,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Clockwork Keeper",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4578,
+   "anchor": "{{monster,",
+   "new": "## The Fence",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4630,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Fence",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4640,
+   "anchor": "{{monster,",
+   "new": "## The Stonemason's Ghost",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4690,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Stonemason's Ghost",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4700,
+   "anchor": "{{monster,",
+   "new": "## The Milk-Maiden",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4752,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Milk-Maiden",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4762,
+   "anchor": "{{monster,",
+   "new": "## The Chain-Strider",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4827,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Chain-Strider",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4840,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of The Shadow-Gleaner",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4840,
+   "anchor": "## Backstory",
+   "new": "## The Shadow-Gleaner",
+   "reason": "NPC entry title (backstory comes before the stat block)",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4915,
+   "anchor": "{{monster,",
+   "new": "## Tuesday the Sage",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 4959,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Tuesday the Sage",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 4973,
+   "anchor": "{{monster,",
+   "new": "## Savannah",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5026,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Savannah",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5042,
+   "anchor": "{{monster,",
+   "new": "## Virelli \"The Abyssal Seer\" Nightwhisper",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5043,
+   "old": " ### Virelli \"\"The Abyssal Seer\"\" Nightwhisper, High Seer (Russian Blue)",
+   "new": "### Virelli \"\"The Abyssal Seer\"\" Nightwhisper, High Seer (Russian Blue)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5071,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5079,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5091,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5097,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Virelli \"The Abyssal Seer\" Nightwhisper",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5114,
+   "anchor": "{{monster,",
+   "new": "## Canon",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5170,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Canon",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5190,
+   "anchor": "{{monster,",
+   "new": "## Runa",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5245,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Runa",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5261,
+   "anchor": "{{monster,",
+   "new": "## Biscuit Fluffernutter van Drood",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5311,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Biscuit Fluffernutter van Drood",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5325,
+   "anchor": "{{monster,",
+   "new": "## Jasper Whitetip",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5374,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Jasper Whitetip",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5391,
+   "anchor": "{{monster,",
+   "new": "## Lani of the Sapphire Tide",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5444,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Lani of the Sapphire Tide",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5461,
+   "anchor": "{{monster,",
+   "new": "## Mistress Maris Tidegleam",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5505,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Mistress Maris Tidegleam",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5522,
+   "anchor": "{{monster,",
+   "new": "## Khorlan \"The Infernal Speaker\" Blackfang",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5523,
+   "old": " ### Khorlan \"\"The Infernal Speaker\"\" Blackfang, Herald of the Inferno",
+   "new": "### Khorlan \"\"The Infernal Speaker\"\" Blackfang, Herald of the Inferno",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5551,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5559,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5569,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5573,
+   "old": " ### Legendary Actions",
+   "new": "### Legendary Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5588,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Khorlan \"The Infernal Speaker\" Blackfang",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5604,
+   "anchor": "{{monster,",
+   "new": "## Professor Barnaby Thistledown",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5651,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Professor Barnaby Thistledown",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5668,
+   "anchor": "{{monster,",
+   "new": "## Perrin “Downhill” Tidewhisker",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5731,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Perrin “Downhill” Tidewhisker",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5748,
+   "anchor": "{{monster,",
+   "new": "## Elder Thistle “Iron-Whisker” Bramble",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5793,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Elder Thistle “Iron-Whisker” Bramble",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5812,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjA1MzNf/cat%20d%20villager.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Villager Cats",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5816,
+   "anchor": "{{monster,",
+   "new": "## Zuzu Ambercomb",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5817,
+   "old": " ### Zuzu Ambercomb, Rooftop Apiarist",
+   "new": "### Zuzu Ambercomb, Rooftop Apiarist",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5849,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5857,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5865,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5872,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Zuzu Ambercomb",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5883,
+   "anchor": "{{monster,",
+   "new": "## Hobb Knot Tanglewick",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5884,
+   "old": " ### Hobb Knot Tanglewick, Streetline Tinker",
+   "new": "### Hobb Knot Tanglewick, Streetline Tinker",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5917,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5928,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5934,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5941,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Hobb Knot Tanglewick",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 5953,
+   "anchor": "{{monster,",
+   "new": "## Maestra Vesper Lullow",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5954,
+   "old": " ### Maestra Vesper Lullow, Evening Choir-Mender",
+   "new": "### Maestra Vesper Lullow, Evening Choir-Mender",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5985,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 5993,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6001,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6008,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Maestra Vesper Lullow",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6020,
+   "anchor": "{{monster,",
+   "new": "## Brin Saltwhorl",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6021,
+   "old": " ### Brin Saltwhorl, Pickle-Barrel Herbalist",
+   "new": "### Brin Saltwhorl, Pickle-Barrel Herbalist",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6053,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6061,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6069,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6076,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Brin Saltwhorl",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6088,
+   "anchor": "{{monster,",
+   "new": "## Tamsin Quilldrip",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6089,
+   "old": " ### Tamsin Quilldrip, Street-Law Notary",
+   "new": "### Tamsin Quilldrip, Street-Law Notary",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6122,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6130,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6135,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6142,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Tamsin Quilldrip",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6154,
+   "anchor": "{{monster,",
+   "new": "## Orrin Sootstep",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6155,
+   "old": " ### Orrin Sootstep, Chimney-Sweep Warden",
+   "new": "### Orrin Sootstep, Chimney-Sweep Warden",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6186,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6194,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6202,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6209,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Orrin Sootstep",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6221,
+   "anchor": "{{monster,",
+   "new": "## Kestrel Brinewhisk",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6222,
+   "old": " ### Kestrel Brinewhisk, Mineral-Salt Scraper",
+   "new": "### Kestrel Brinewhisk, Mineral-Salt Scraper",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6254,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6262,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6270,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6277,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Kestrel Brinewhisk",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6289,
+   "anchor": "{{monster,",
+   "new": "## Sable Ventskin",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6290,
+   "old": " ### Sable Ventskin, Emberglass Annealer",
+   "new": "### Sable Ventskin, Emberglass Annealer",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6322,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6330,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6338,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6345,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Sable Ventskin",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6357,
+   "anchor": "{{monster,",
+   "new": "## Iri Vellumdew",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6358,
+   "old": " ### Iri Vellumdew, Ghost-Reed Warden",
+   "new": "### Iri Vellumdew, Ghost-Reed Warden",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6390,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6398,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6406,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6413,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Iri Vellumdew",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6427,
+   "anchor": "{{monster,",
+   "new": "## Nella Blueveil",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6428,
+   "old": " ### Nella Blueveil, Spore-Brewer of the Deep Beds",
+   "new": "### Nella Blueveil, Spore-Brewer of the Deep Beds",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6460,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6471,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6479,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6486,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Nella Blueveil",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6501,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjA1NDZf/cat%20d%20city%20cats.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# City Cats",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6505,
+   "anchor": "{{monster,",
+   "new": "## Peony Chalkstep Marrow",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6506,
+   "old": " ### Peony Chalkstep Marrow, Scent-Cartographer",
+   "new": "### Peony Chalkstep Marrow, Scent-Cartographer",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6538,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6546,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6554,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6561,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Peony Chalkstep Marrow",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6573,
+   "anchor": "{{monster,",
+   "new": "## Brother Sumi Bristle",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6574,
+   "old": " ### Brother Sumi Bristle, Street-Kettle Ascetic",
+   "new": "### Brother Sumi Bristle, Street-Kettle Ascetic",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6606,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6614,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6622,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6629,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Brother Sumi Bristle",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6641,
+   "anchor": "{{monster,",
+   "new": "## Delphine Copperlaugh",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6642,
+   "old": " ### Delphine Copperlaugh, Festival Maskwright",
+   "new": "### Delphine Copperlaugh, Festival Maskwright",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6675,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6683,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6691,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6698,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Delphine Copperlaugh",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6710,
+   "anchor": "{{monster,",
+   "new": "## Roan Ironpetal",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6711,
+   "old": " ### Roan Ironpetal, Rooftop Gardener of Neglected Places",
+   "new": "### Roan Ironpetal, Rooftop Gardener of Neglected Places",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6743,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6751,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6759,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6766,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Roan Ironpetal",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6778,
+   "anchor": "{{monster,",
+   "new": "## Lio Quenchwhistle",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6779,
+   "old": " ### Lio Quenchwhistle, Steam-Pipe Listener",
+   "new": "### Lio Quenchwhistle, Steam-Pipe Listener",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6811,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6819,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6827,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6834,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Lio Quenchwhistle",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6846,
+   "anchor": "{{monster,",
+   "new": "## Pippa Hushglove",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6847,
+   "old": " ### Pippa Hushglove, Bell-Rope Ringer",
+   "new": "### Pippa Hushglove, Bell-Rope Ringer",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6879,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6887,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6895,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6902,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Pippa Hushglove",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6914,
+   "anchor": "{{monster,",
+   "new": "## Dr. Mallow Tincturepaw",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6915,
+   "old": " ### Dr. Mallow Tincturepaw, Back-Alley Toothwright",
+   "new": "### Dr. Mallow Tincturepaw, Back-Alley Toothwright",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6946,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6954,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6962,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6969,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Dr. Mallow Tincturepaw",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 6980,
+   "anchor": "{{monster,",
+   "new": "## Yara Starlingtail",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 6981,
+   "old": " ### Yara Starlingtail, Street-Stage Pyrotechnic",
+   "new": "### Yara Starlingtail, Street-Stage Pyrotechnic",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7013,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7024,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7032,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7039,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Yara Starlingtail",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7051,
+   "anchor": "{{monster,",
+   "new": "## Vanta Ledgeweave",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7052,
+   "old": " ### Vanta Ledgeweave, Cliff-Glass Balancer",
+   "new": "### Vanta Ledgeweave, Cliff-Glass Balancer",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7084,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7092,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7100,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7107,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Vanta Ledgeweave",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7119,
+   "anchor": "{{monster,",
+   "new": "## Odo Briarwrit",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7120,
+   "old": " ### Odo Briarwrit, Moor-Ink Render",
+   "new": "### Odo Briarwrit, Moor-Ink Render",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7152,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7160,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7168,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7175,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Odo Briarwrit",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7189,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjA1NzJf/cat%20d%20criminal.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Criminal Cats",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7194,
+   "anchor": "{{monster,",
+   "new": "## Marrow-Jack Sablefin",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7195,
+   "old": " ### Marrow-Jack Sablefin, Bridge-Chain Snatcher",
+   "new": "### Marrow-Jack Sablefin, Bridge-Chain Snatcher",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7227,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7235,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7243,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7250,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Marrow-Jack Sablefin",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7262,
+   "anchor": "{{monster,",
+   "new": "## Vel Velvetbite Rusk",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7263,
+   "old": " ### Vel Velvetbite Rusk, Kiss-Curse Pickpocket",
+   "new": "### Vel Velvetbite Rusk, Kiss-Curse Pickpocket",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7296,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7304,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7312,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7319,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Vel Velvetbite Rusk",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7331,
+   "anchor": "{{monster,",
+   "new": "## Stitch Kettlegrim",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7332,
+   "old": " ### Stitch Kettlegrim, Lock-Surgeon",
+   "new": "### Stitch Kettlegrim, Lock-Surgeon",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7365,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7373,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7381,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7388,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Stitch Kettlegrim",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7400,
+   "anchor": "{{monster,",
+   "new": "## Grinlow Coldcap Darr",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7401,
+   "old": " ### Grinlow Coldcap Darr, Sinkhole Runner",
+   "new": "### Grinlow Coldcap Darr, Sinkhole Runner",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7433,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7441,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7449,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7456,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Grinlow Coldcap Darr",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7468,
+   "anchor": "{{monster,",
+   "new": "## Nix Soot-Smile Caldera",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7469,
+   "old": " ### Nix Soot-Smile Caldera, Fake-Mourner Extortionist",
+   "new": "### Nix Soot-Smile Caldera, Fake-Mourner Extortionist",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7501,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7509,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7517,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7524,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Nix Soot-Smile Caldera",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7536,
+   "anchor": "{{monster,",
+   "new": "## Mallex Claw-Mask Urve",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7537,
+   "old": " ### Mallex Claw-Mask Urve, Pitfighter and Collector of Grudge Bounties",
+   "new": "### Mallex Claw-Mask Urve, Pitfighter and Collector of Grudge Bounties",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7567,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7573,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7581,
+   "old": " ### Legendary Actions",
+   "new": "### Legendary Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7593,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Mallex Claw-Mask Urve",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7606,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Kitra The Shiver Thorne",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7606,
+   "anchor": "## Backstory",
+   "new": "## Kitra The Shiver Thorne",
+   "reason": "NPC entry title (backstory comes before the stat block)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7622,
+   "old": " ### Kitra The Shiver Thorne, Silent Thief and Poison Specialist",
+   "new": "### Kitra The Shiver Thorne, Silent Thief and Poison Specialist",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7652,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7660,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7668,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7673,
+   "old": " ### Legendary Actions",
+   "new": "### Legendary Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7679,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7690,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Mordak The Maw Silverscar",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7690,
+   "anchor": "## Backstory",
+   "new": "## Mordak The Maw Silverscar",
+   "reason": "NPC entry title (backstory comes before the stat block)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7706,
+   "old": " ### Mordak The Maw Silverscar, Beast-Tamer and Torturer",
+   "new": "### Mordak The Maw Silverscar, Beast-Tamer and Torturer",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7736,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7744,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7754,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7758,
+   "old": " ### Legendary Actions",
+   "new": "### Legendary Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7771,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Esme The Shadowed Claw Nightwhisper",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7771,
+   "anchor": "## Backstory",
+   "new": "## Esme The Shadowed Claw Nightwhisper",
+   "reason": "NPC entry title (backstory comes before the stat block)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7783,
+   "old": " ### Esme The Shadowed Claw Nightwhisper, Silent Assassin",
+   "new": "### Esme The Shadowed Claw Nightwhisper, Silent Assassin",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7813,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7821,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7831,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7835,
+   "old": " ### Legendary Actions",
+   "new": "### Legendary Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7853,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Kazir The Brimstone Trickster Vileclaw",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7853,
+   "anchor": "## Backstory",
+   "new": "## Kazir The Brimstone Trickster Vileclaw",
+   "reason": "NPC entry title (backstory comes before the stat block)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7867,
+   "old": " ### Kazir The Brimstone Trickster Vileclaw, Rogue Alchemist",
+   "new": "### Kazir The Brimstone Trickster Vileclaw, Rogue Alchemist",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7894,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7902,
+   "old": "  ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7914,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7918,
+   "old": " ### Legendary Actions",
+   "new": "### Legendary Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7935,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjA2MDJf/cat%20d%20cultist.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Cultist Cats",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 7939,
+   "anchor": "{{monster,",
+   "new": "## Virelli The Abyssal Seer Nightwhisper",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7940,
+   "old": " ### Virelli The Abyssal Seer Nightwhisper, High Seer (Russian Blue)",
+   "new": "### Virelli The Abyssal Seer Nightwhisper, High Seer (Russian Blue)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7968,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7976,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7988,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 7995,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Virelli The Abyssal Seer Nightwhisper",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8008,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Khorlan The Infernal Speaker Blackfang",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 8008,
+   "anchor": "## Backstory",
+   "new": "## Khorlan The Infernal Speaker Blackfang",
+   "reason": "NPC entry title (backstory comes before the stat block)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8019,
+   "old": " ### Khorlan The Infernal Speaker Blackfang, Herald of the Inferno",
+   "new": "### Khorlan The Infernal Speaker Blackfang, Herald of the Inferno",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8047,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8055,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8065,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8069,
+   "old": " ### Legendary Actions",
+   "new": "### Legendary Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 8090,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjA4MThf/cat%20d%20zombie.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Zombie Cats",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 8094,
+   "anchor": "{{monster,",
+   "new": "## Grimwhisker Mallowdrop",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8095,
+   "old": " ### Grimwhisker Mallowdrop, Lantern‑Jawed Shambler",
+   "new": "### Grimwhisker Mallowdrop, Lantern‑Jawed Shambler",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8127,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8136,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8145,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8152,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Grimwhisker Mallowdrop",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 8163,
+   "anchor": "{{monster,",
+   "new": "## Mirepaw Willowglint",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8164,
+   "old": " ### Mirepaw Willowglint, Bog‑Rattle Stalker",
+   "new": "### Mirepaw Willowglint, Bog‑Rattle Stalker",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8196,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8204,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8212,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8219,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Mirepaw Willowglint",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 8230,
+   "anchor": "{{monster,",
+   "new": "## Petalspine Crocusdrop",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8231,
+   "old": " ### Petalspine Crocusdrop, Grave‑Bloom Slinker",
+   "new": "### Petalspine Crocusdrop, Grave‑Bloom Slinker",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8262,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8268,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8276,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8283,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Petalspine Crocusdrop",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 8294,
+   "anchor": "{{monster,",
+   "new": "## Rattlecoat Bittermint",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8295,
+   "old": " ### Rattlecoat Bittermint, Alleybone Gnawer",
+   "new": "### Rattlecoat Bittermint, Alleybone Gnawer",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8326,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8332,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8340,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8347,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Rattlecoat Bittermint",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 8358,
+   "anchor": "{{monster,",
+   "new": "## Moonshriek Lunalace",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8359,
+   "old": " ### Moonshriek Lunalace, Shrine‑Haunt Howler",
+   "new": "### Moonshriek Lunalace, Shrine‑Haunt Howler",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8390,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8396,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8404,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8411,
+   "old": "## Backstory",
+   "new": "### Backstory",
+   "reason": "Backstory is a section of Moonshriek Lunalace",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 8423,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjA5NjVf/cat%20d%20cities%20and%20shops.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Cities & Shops",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8521,
+   "old": " ### Other NPC(s)",
+   "new": "### Other NPC(s)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8566,
+   "old": " ### Other NPC(s)",
+   "new": "### Other NPC(s)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8635,
+   "old": " ### Other NPC(s)",
+   "new": "### Other NPC(s)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8714,
+   "old": " ### Other NPC(s)",
+   "new": "### Other NPC(s)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8768,
+   "old": " ### Other NPC(s)",
+   "new": "### Other NPC(s)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8828,
+   "old": " ### Other NPC(s)",
+   "new": "### Other NPC(s)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8904,
+   "old": " ### Other NPC(s)",
+   "new": "### Other NPC(s)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8953,
+   "old": " ### Other NPC(s)",
+   "new": "### Other NPC(s)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 8999,
+   "old": " ### Other NPC(s)",
+   "new": "### Other NPC(s)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9045,
+   "old": " ### Other NPC(s)",
+   "new": "### Other NPC(s)",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9078,
+   "anchor": "### Backstory",
+   "new": "## Captain Ralthis Sharp-Ear",
+   "reason": "NPC entry title (backstory comes before the stat block)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9093,
+   "old": "## Captain Ralthis Sharp-Ear",
+   "new": "### Captain Ralthis Sharp-Ear",
+   "reason": "Plain stat-block name becomes a section; the entry heading is inserted above",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9124,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9134,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9149,
+   "anchor": "### Lurien Many-Smiles",
+   "new": "## Lurien Many-Smiles",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9181,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9189,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9228,
+   "anchor": "### Backstory",
+   "new": "## Mirexa Goldwhisk",
+   "reason": "NPC entry title (backstory comes before the stat block)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9287,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9306,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9327,
+   "anchor": "### Yorra Ashfur, Hearthkeeper",
+   "new": "## Yorra Ashfur",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9358,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9367,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9412,
+   "anchor": "### Backstory",
+   "new": "## Morrix Pale-Ear",
+   "reason": "NPC entry title (backstory comes before the stat block)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9469,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9480,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9498,
+   "old": " ### Reactions",
+   "new": "### Reactions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9513,
+   "anchor": "### Rook Ironpaw",
+   "new": "## Rook Ironpaw",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9545,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9555,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9590,
+   "anchor": "### Lilac Mistweaver",
+   "new": "## Lilac Mistweaver",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9622,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9630,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9676,
+   "anchor": "### Morven Greymarrow",
+   "new": "## Morven Greymarrow",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9708,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9716,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9751,
+   "anchor": "### Griff Stone-Paw",
+   "new": "## Griff Stone-Paw",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9783,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9791,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9832,
+   "anchor": "### Kaelen Silent-Slip",
+   "new": "## Kaelen Silent-Slip",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9863,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 9871,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 9906,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjExMDZf/cat%20d%20villages.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Villages",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 10218,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjExMjJf/cat%20d%20locations.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Locations",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10225,
+   "old": "# The Ruin of Hollow Zenith",
+   "new": "## The Ruin of Hollow Zenith",
+   "reason": "Location was an H1 part with no entry; make it an entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10269,
+   "old": "# The Catacombs of Nine Lives Below",
+   "new": "## The Catacombs of Nine Lives Below",
+   "reason": "Location was an H1 part with no entry; make it an entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10314,
+   "old": "# The Briarveil Expanse",
+   "new": "## The Briarveil Expanse",
+   "reason": "Location was an H1 part with no entry; make it an entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10364,
+   "old": "# Mount Virecrest",
+   "new": "## Mount Virecrest",
+   "reason": "Location was an H1 part with no entry; make it an entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10408,
+   "old": "# The Cave of Purring Glass",
+   "new": "## The Cave of Purring Glass",
+   "reason": "Location was an H1 part with no entry; make it an entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10454,
+   "old": "# The Desert of Silent Pawprints",
+   "new": "## The Desert of Silent Pawprints",
+   "reason": "Location was an H1 part with no entry; make it an entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10501,
+   "old": "# The River of Split Reflections",
+   "new": "## The River of Split Reflections",
+   "reason": "Location was an H1 part with no entry; make it an entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10539,
+   "old": "# The Lake of Borrowed Skies",
+   "new": "## The Lake of Borrowed Skies",
+   "reason": "Location was an H1 part with no entry; make it an entry",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 10582,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjExMzJf/cat%20d%20monsters.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Monsters",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 10587,
+   "anchor": "{{monster,",
+   "new": "## Alley Fang Cutthroat",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10588,
+   "old": " ### Alley Fang Cutthroat",
+   "new": "### Alley Fang Cutthroat",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10620,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10626,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10633,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 10650,
+   "anchor": "{{monster,",
+   "new": "## Temple Sphinx Guardian",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10651,
+   "old": " ### Temple Sphinx Guardian",
+   "new": "### Temple Sphinx Guardian",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10681,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10687,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10694,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 10709,
+   "anchor": "{{monster,",
+   "new": "## Jungle Bloodstalker",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10710,
+   "old": " ### Jungle Bloodstalker",
+   "new": "### Jungle Bloodstalker",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10741,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10747,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10756,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 10771,
+   "anchor": "{{monster,",
+   "new": "## Void-Eyed Cat Abomination",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10772,
+   "old": " ### Void-Eyed Cat Abomination",
+   "new": "### Void-Eyed Cat Abomination",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10804,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10812,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10821,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 10836,
+   "anchor": "{{monster,",
+   "new": "## Velvet Court Duelist",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10837,
+   "old": " ### Velvet Court Duelist",
+   "new": "### Velvet Court Duelist",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10869,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10877,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10884,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 10899,
+   "anchor": "{{monster,",
+   "new": "## Moonlit Whisper Seer",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10900,
+   "old": " ### Moonlit Whisper Seer",
+   "new": "### Moonlit Whisper Seer",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10931,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10934,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10948,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 10963,
+   "anchor": "{{monster,",
+   "new": "## Glasswhisker Mirage Cat",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10964,
+   "old": " ### Glasswhisker Mirage Cat",
+   "new": "### Glasswhisker Mirage Cat",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 10995,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11001,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11008,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 11025,
+   "anchor": "{{monster,",
+   "new": "## Tidecoil Reef Stalker",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11026,
+   "old": " ### Tidecoil Reef Stalker",
+   "new": "### Tidecoil Reef Stalker",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11057,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11063,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11072,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 11089,
+   "anchor": "{{monster,",
+   "new": "## Starfall Lynx",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11090,
+   "old": " ### Starfall Lynx",
+   "new": "### Starfall Lynx",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11123,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11129,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11136,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 11153,
+   "anchor": "{{monster,",
+   "new": "## Crowned Moon-Devourer",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11154,
+   "old": " ### Crowned Moon-Devourer",
+   "new": "### Crowned Moon-Devourer",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11187,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11197,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11208,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 11229,
+   "anchor": "{{monster,",
+   "new": "## Rooftop Ember‑Tail Saboteur",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11230,
+   "old": " ### Rooftop Ember‑Tail Saboteur",
+   "new": "### Rooftop Ember‑Tail Saboteur",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11262,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11270,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11281,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 11298,
+   "anchor": "{{monster,",
+   "new": "## Gutter‑Shade Whisperlurker",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11299,
+   "old": " ### Gutter‑Shade Whisperlurker",
+   "new": "### Gutter‑Shade Whisperlurker",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11331,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11339,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11348,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 11365,
+   "anchor": "{{monster,",
+   "new": "## Sand‑Prowler Mirage Stalker",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11366,
+   "old": " ### Sand‑Prowler Mirage Stalker",
+   "new": "### Sand‑Prowler Mirage Stalker",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11397,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11405,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11414,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 11429,
+   "anchor": "{{monster,",
+   "new": "## Frost‑Ridge Pouncer Sentinel",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11430,
+   "old": " ### Frost‑Ridge Pouncer Sentinel",
+   "new": "### Frost‑Ridge Pouncer Sentinel",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11461,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11469,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11478,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 11495,
+   "anchor": "{{monster,",
+   "new": "## Mire‑Fen Bogleaper Harrier",
+   "reason": "Entry title from the stat-block name",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11496,
+   "old": " ### Mire‑Fen Bogleaper Harrier",
+   "new": "### Mire‑Fen Bogleaper Harrier",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11527,
+   "old": " ### Traits",
+   "new": "### Traits",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11535,
+   "old": " ### Actions",
+   "new": "### Actions",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11544,
+   "old": " ### Description",
+   "new": "### Description",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 11561,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjExNDhf/cat%20d%20items.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Items",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 11828,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjE0MDFf/cat%20d%20quest.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Quests & Requests",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11856,
+   "old": "## Rewards\t\t",
+   "new": "### Rewards\t\t",
+   "reason": "Rewards is a section of the quest, not a new entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11857,
+   "old": "### Social & Political Rewards",
+   "new": "#### Social & Political Rewards",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11861,
+   "old": "### Long-Term Reward",
+   "new": "#### Long-Term Reward",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11863,
+   "old": "### Monetary Reward",
+   "new": "#### Monetary Reward",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11890,
+   "old": "## Rewards\t\t",
+   "new": "### Rewards\t\t",
+   "reason": "Rewards is a section of the quest, not a new entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11891,
+   "old": "### Social & Political Rewards",
+   "new": "#### Social & Political Rewards",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11895,
+   "old": "### Long-Term Reward",
+   "new": "#### Long-Term Reward",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11897,
+   "old": "### Monetary Reward",
+   "new": "#### Monetary Reward",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11927,
+   "old": "## Rewards\t\t",
+   "new": "### Rewards\t\t",
+   "reason": "Rewards is a section of the quest, not a new entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11928,
+   "old": "### Social & Political Rewards",
+   "new": "#### Social & Political Rewards",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11932,
+   "old": "### Long-Term Reward",
+   "new": "#### Long-Term Reward",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11935,
+   "old": "### Monetary Reward",
+   "new": "#### Monetary Reward",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11960,
+   "old": "## Rewards\t\t",
+   "new": "### Rewards\t\t",
+   "reason": "Rewards is a section of the quest, not a new entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11961,
+   "old": "### Social & Political Rewards",
+   "new": "#### Social & Political Rewards",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11964,
+   "old": "### Long-Term Reward",
+   "new": "#### Long-Term Reward",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11966,
+   "old": "### Monetary Reward",
+   "new": "#### Monetary Reward",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11994,
+   "old": "## Rewards\t\t",
+   "new": "### Rewards\t\t",
+   "reason": "Rewards is a section of the quest, not a new entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11996,
+   "old": "### Social & Political Rewards",
+   "new": "#### Social & Political Rewards",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 11999,
+   "old": "### Long-Term Reward",
+   "new": "#### Long-Term Reward",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12002,
+   "old": "### Monetary Reward",
+   "new": "#### Monetary Reward",
+   "reason": "Reward type is a subsection of Rewards",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 12227,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjExNTlf/cat%20d%20events.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# Events",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "insert",
+   "before": 12461,
+   "anchor": "![homebrew mug](https://od.lk/d/NzVfNjAxNjE0MTBf/cat%20d%20os-a.jpg) {position:absolute,top:-5px,right:0px,width:870px}",
+   "new": "# One-shots & Adventure",
+   "reason": "Chapter title was only in the banner image (name from Contents page)",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12485,
+   "old": " ### NPCs",
+   "new": "### NPCs",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12518,
+   "old": " ### NPCs",
+   "new": "### NPCs",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12551,
+   "old": " ### Conclusion",
+   "new": "### Conclusion",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12559,
+   "old": " ### NPCs",
+   "new": "### NPCs",
+   "reason": "Remove heading indent",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12573,
+   "old": "# Session 1",
+   "new": "## Session 1",
+   "reason": "Session should be one entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12587,
+   "old": "## Part One",
+   "new": "### Part One",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12589,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12592,
+   "old": "### At the Aristocat Estate",
+   "new": "#### At the Aristocat Estate",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12599,
+   "old": "## Part Two",
+   "new": "### Part Two",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12603,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12606,
+   "old": "### In the Scavenger Alleys",
+   "new": "#### In the Scavenger Alleys",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12609,
+   "old": "### The Scavenger Tavern",
+   "new": "#### The Scavenger Tavern",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12661,
+   "old": "# Session 2",
+   "new": "## Session 2",
+   "reason": "Session should be one entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12675,
+   "old": "## Part One",
+   "new": "### Part One",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12677,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12680,
+   "old": "### In the Downspout Kingdom",
+   "new": "#### In the Downspout Kingdom",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12688,
+   "old": "## Part Two",
+   "new": "### Part Two",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12690,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12693,
+   "old": "### At the Flooded Cistern",
+   "new": "#### At the Flooded Cistern",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12696,
+   "old": "## Part Three",
+   "new": "### Part Three",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12698,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12701,
+   "old": "### At the Threshold of Death",
+   "new": "#### At the Threshold of Death",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12883,
+   "old": "# Session 3",
+   "new": "## Session 3",
+   "reason": "Session should be one entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12898,
+   "old": "## Part One",
+   "new": "### Part One",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12900,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12903,
+   "old": "### At the Telepathic Gates",
+   "new": "#### At the Telepathic Gates",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12906,
+   "old": "## Part Two",
+   "new": "### Part Two",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12908,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12912,
+   "old": "### The trial of clarity",
+   "new": "#### The trial of clarity",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12919,
+   "old": "## Part Three",
+   "new": "### Part Three",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12921,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12924,
+   "old": "### The Shared Vision",
+   "new": "#### The Shared Vision",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 12933,
+   "old": "# Session 4",
+   "new": "## Session 4",
+   "reason": "Session should be one entry",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 13049,
+   "old": "## Part One: The Green Hell and the Silent Hunters",
+   "new": "### Part One: The Green Hell and the Silent Hunters",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 13052,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 13057,
+   "old": "### The Jungle Trial",
+   "new": "#### The Jungle Trial",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 13067,
+   "old": "## Part Two: The Shifting Ruin",
+   "new": "### Part Two: The Shifting Ruin",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 13069,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 13079,
+   "old": "### The Reality-Warped Corridors",
+   "new": "#### The Reality-Warped Corridors",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 13088,
+   "old": "## Part Three: The Center of the Void",
+   "new": "### Part Three: The Center of the Void",
+   "reason": "Part is a section of the session",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 13090,
+   "old": "### Set the Scene",
+   "new": "#### Set the Scene",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 13096,
+   "old": "### The Final Confrontation",
+   "new": "#### The Final Confrontation",
+   "reason": "Section inside a part",
+   "confidence": "high"
+  },
+  {
+   "op": "set",
+   "line": 13124,
+   "old": "# Cat Court",
+   "new": "## Cat Court",
+   "reason": "Back cover should be its own entry, not part of Session 4",
+   "confidence": "medium"
+  }
+ ],
+ "review": [
+  "Line 7867: stat block for Kazir The Brimstone Trickster Vileclaw has no {{monster}} wrapper, so it renders as plain text",
+  "Same NPC appears twice (duplicate entries): Virelli The Abyssal Seer Nightwhisper; Khorlan The Infernal Speaker Blackfang",
+  "Line 1539: very long entry title \"Plane-wide Threats. Danger and Incident Could Make Changes in the Entire Plane.\"",
+  "Line 2241: \"# NPCs\" kept as a second part label right after \"PCs & NPCs\""
+ ]
+}

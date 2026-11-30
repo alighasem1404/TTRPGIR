@@ -97,7 +97,7 @@ function goToEntry(index) {
 
 function renderBlock(block, assets, entryIndex, blockIndex) {
   if (block.type === "link") return renderBookLink(block);
-  if (block.type === "heading") { const level = Math.min(Math.max(Math.trunc(block.level) || 2, 1), 6); const id = level === 3 && !block.statBlock ? ` id="entry-${entryIndex}-section-${blockIndex}"` : ""; return `<h${level}${id}>${inlineMarkdown(block.text)}</h${level}>`; }
+  if (block.type === "heading") { const level = Math.min(Math.max(Math.trunc(block.level) || 2, 1), 6); const id = level === 3 && !block.statBlock ? ` id="entry-${entryIndex}-section-${blockIndex}"` : ""; const partClass = level === 1 && !block.statBlock ? ' class="book-part-heading"' : ""; return `<h${level}${id}${partClass}>${inlineMarkdown(block.text)}</h${level}>`; }
   if (block.type === "paragraph") {
     const text = inlineMarkdown(block.statBlock ? statBlockText(block.text) : block.text);
     if (block.style === "book-quote") return `<blockquote class="book-quote">${text}</blockquote>`;
@@ -117,7 +117,8 @@ function renderBlock(block, assets, entryIndex, blockIndex) {
     const semanticClass = block.role === "emblem" ? " entry-emblem" : block.role === "full-page" ? " page-art--full-page" : "";
     const placementClass = block.placement === "entry-top-right" ? " entry-emblem--top-right" : "";
     const customClass = block.className ? ` ${block.className.replace(/[^a-z0-9_-]/gi, "")}` : "";
-    const className = `${semanticClass}${placementClass}${customClass}`;
+    const blendClass = block.blendMode === "multiply" ? " page-art--multiply" : "";
+    const className = `${semanticClass}${placementClass}${customClass}${blendClass}`;
     const width = block.width ? ` style="width:${escapeAttribute(block.width)}"` : "";
     const alt = block.alt ?? asset.alt;
     const caption = block.caption ?? asset.alt;
@@ -177,7 +178,8 @@ function validateBookPackage(bookPackage) {
 function isReadableBlock(block) {
   if (!block || typeof block.type !== "string" || block.statBlock !== undefined && (typeof block.statBlock !== "string" || !block.statBlock.trim())) return false;
   if (block.type === "link") return typeof block.text === "string" && Boolean(block.text.trim()) && Boolean(safeBookLinkUrl(block.url));
-  if (block.type === "image") return [block.className, block.alt, block.caption].every((value) => value === undefined || typeof value === "string");
+  if (block.type === "image") return [block.className, block.alt, block.caption].every((value) => value === undefined || typeof value === "string") &&
+    (block.blendMode === undefined || ["normal", "multiply"].includes(block.blendMode));
   if (block.type === "list") return Array.isArray(block.items);
   if (block.type === "table") return Array.isArray(block.columns) && Array.isArray(block.rows) && block.rows.every(Array.isArray);
   if (block.type === "embed" && block.kind === "video-grid") return Array.isArray(block.items) && block.items.every((item) => item && typeof item === "object");

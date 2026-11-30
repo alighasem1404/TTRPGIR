@@ -51,8 +51,29 @@ async function smoke(width) {
     const maker = await browser.page("bookmaker.html", width);
     await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Maker demo");
     await smokeDemoSampleAndVersion(maker, browser, width);
+    const layout = await maker.evaluate(() => {
+      const workflow = document.querySelector(".maker-panel");
+      const theme = document.querySelector("details.theme-panel");
+      const collapsed = !theme.open;
+      const themeInitiallyHidden = document.getElementById("themePreset").getClientRects().length === 0;
+      theme.querySelector("summary").click();
+      const canOpen = theme.open && document.getElementById("themePreset").getClientRects().length > 0;
+      theme.querySelector("summary").click();
+      return { rightPanel: Boolean(workflow.closest(".maker-inspector")), visible: workflow.getClientRects().length > 0, collapsed, themeInitiallyHidden, canOpen };
+    });
+    assert.deepEqual(layout, { rightPanel: true, visible: true, collapsed: true, themeInitiallyHidden: true, canOpen: true });
+    if (width === 1280) {
+      const compact = await browser.page("bookmaker.html", 1024);
+      await compact.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Compact desktop Maker");
+      assert.ok(await compact.evaluate(() => {
+        const inspector = document.querySelector(".maker-inspector").getBoundingClientRect();
+        const preview = document.querySelector(".reader-area").getBoundingClientRect();
+        return inspector.width > 0 && inspector.left >= preview.right - 1 && inspector.right <= innerWidth + 1;
+      }), "Workflow stays on the right at a compact desktop width");
+    }
     await smokeImageOnlyPages(maker, browser, width);
     await smokePartsAndBreaks(browser, width);
+    await smokeImageBlending(browser, width);
     await smokeRestoreFromMarkdown(browser, width);
     await smokeMonsterStatBlocks(browser, width);
     await smokeStatRestore(browser, width);
@@ -1003,6 +1024,97 @@ async function smokeImageOnlyPages(maker, browser, width) {
   assert.equal(await reader.evaluate(() => getComputedStyle(document.querySelector(".page-art--full-page img")).maxHeight), "none");
 }
 
+async function smokeImageBlending(browser, width) {
+  const maker = await browser.page("bookmaker.html", width);
+  await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Image blending fixture Maker");
+  const source = await maker.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 32;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 32, 32);
+    ctx.fillStyle = "#9a8050";
+    ctx.fillRect(12, 12, 8, 8);
+    const url = canvas.toDataURL("image/png");
+    return `## Art\n![Illustration](${url})\n\n![Illustration](${url})`;
+  });
+  await maker.upload("mdInput", "blend.md", source);
+  await maker.until(() => state.entries[0]?.title === "Art", "Image blending fixture imported");
+  const initial = await maker.evaluate(() => {
+    document.getElementById("toggleBookEditing").click();
+    document.querySelector("#pageViewport figure img").click();
+    const form = document.getElementById("bookEditingForm");
+    const mode = form.elements.blendMode.value;
+    form.elements.blendMode.value = "multiply";
+    form.requestSubmit(form.querySelector('button[value="save"]'));
+    return mode;
+  });
+  assert.equal(initial, "normal");
+  await maker.until(() => !document.getElementById("bookEditing").open && state.entries[0].blocks.some((block) => block.blendMode === "multiply"), "Multiply saved");
+  const result = await maker.evaluate(() => {
+    const images = [...document.querySelectorAll("#pageViewport figure img")];
+    const book = window.bookEditing.exportPackage();
+    return {
+      modes: images.map((image) => getComputedStyle(image).mixBlendMode),
+      parentIsolation: getComputedStyle(images[0].parentElement).isolation,
+      pageIsolation: getComputedStyle(images[0].closest(".book-page")).isolation,
+      captions: [...document.querySelectorAll("#pageViewport figcaption")].map((caption) => getComputedStyle(caption).mixBlendMode),
+      schema: book.schemaVersion,
+      blocks: book.entries[0].blocks.filter((block) => block.type === "image").map((block) => block.blendMode || "normal"),
+      book
+    };
+  });
+  assert.deepEqual(result.modes, ["multiply", "normal"]);
+  assert.equal(result.parentIsolation, "auto");
+  assert.equal(result.pageIsolation, "isolate");
+  assert.deepEqual(result.captions, ["normal", "normal"]);
+  assert.deepEqual(result.blocks, ["multiply", "normal"]);
+  assert.equal(result.schema, 4);
+  const reader = await browser.page("index.html", width);
+  await reader.until(() => readerState.bookPackage?.book.title === "Euphoria Demo", "Image blending fixture Reader");
+  await reader.upload("jsonInput", "blend.json", JSON.stringify(result.book));
+  await reader.until(() => readerState.entries[0]?.title === "Art", "Reader imports image blending");
+  assert.deepEqual(await reader.evaluate(() => [...document.querySelectorAll("#pageViewport figure img")].map((img) => getComputedStyle(img).mixBlendMode)), result.modes);
+  const zip = await maker.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 32;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 32, 32);
+    const blob = await window.bookArchive.encodeWebp(canvas);
+    const { blob: archive } = await window.bookArchive.create(window.bookEditing.exportPackage(), (block) =>
+      block.blendMode === "multiply" ? { blob, fileName: "blend-art.webp", caption: "Illustration" } : null);
+    return [...new Uint8Array(await archive.arrayBuffer())];
+  });
+  await reader.upload("jsonInput", "blend.zip", zip);
+  await reader.until(() => document.querySelector(".page-art--multiply img")?.src.startsWith("blob:"), "Reader opens blended bundled artwork");
+  assert.equal(await reader.evaluate(() => getComputedStyle(document.querySelector(".page-art--multiply img")).mixBlendMode), "multiply");
+  await maker.upload("jsonInput", "blend.json", JSON.stringify(result.book));
+  await maker.until(() => state.visualEdits && state.entries[0]?.title === "Art", "Reload blend package in Maker");
+  const reopened = await maker.evaluate(() => {
+    if (!window.bookEditing.active) document.getElementById("toggleBookEditing").click();
+    document.querySelector("#pageViewport figure img").click();
+    const form = document.getElementById("bookEditingForm");
+    const mode = form.elements.blendMode.value;
+    form.elements.scope.value = "image-url";
+    form.elements.blendMode.value = "normal";
+    form.requestSubmit(form.querySelector('button[value="save"]'));
+    return mode;
+  });
+  assert.equal(reopened, "multiply");
+  await maker.until(() => !document.getElementById("bookEditing").open, "Normal blending restored to matching images");
+  assert.deepEqual(await maker.evaluate(() => [...document.querySelectorAll("#pageViewport figure img")].map((img) => getComputedStyle(img).mixBlendMode)), ["normal", "normal"]);
+  await maker.evaluate(() => {
+    document.querySelector("#pageViewport figure img").click();
+    const form = document.getElementById("bookEditingForm");
+    form.elements.scope.value = "image-url";
+    form.elements.blendMode.value = "multiply";
+    form.requestSubmit(form.querySelector('button[value="save"]'));
+  });
+  await maker.until(() => !document.getElementById("bookEditing").open, "Multiply applied to matching images");
+  assert.deepEqual(await maker.evaluate(() => [...document.querySelectorAll("#pageViewport figure img")].map((img) => getComputedStyle(img).mixBlendMode)), ["multiply", "multiply"]);
+}
+
 async function smokePartsAndBreaks(browser, width) {
   const maker = await browser.page("bookmaker.html", width);
   await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Parts fixture maker");
@@ -1014,7 +1126,7 @@ async function smokePartsAndBreaks(browser, width) {
   await maker.until(() => state.entries[0]?.title === "Alpha", "Parts fixture imported");
   const result = await maker.evaluate(() => {
     const contents = document.getElementById("contents");
-    const rows = () => [...contents.children].map((row) => row.querySelector(".page-title")?.textContent);
+    const rows = () => [...contents.querySelectorAll(".contents-part .page-title, .contents-entry > button .page-title")].map((item) => item.textContent);
     const initial = rows();
     const partLabels = [...contents.querySelectorAll(".contents-part")];
     const staticParts = partLabels.every((row) => row.tabIndex === -1 && !row.querySelector("a, button"));
@@ -1022,17 +1134,27 @@ async function smokePartsAndBreaks(browser, width) {
     const breaks = [paragraph.querySelectorAll("br").length, document.querySelector("#pageViewport li").querySelectorAll("br").length,
       document.querySelector("#pageViewport th").querySelectorAll("br").length, document.querySelector("#pageViewport td").querySelectorAll("br").length];
     const alphaHasSection = Boolean(contents.querySelector("a[data-section]"));
+    const groups = [...contents.querySelectorAll(".contents-group")].map((group) => group.querySelectorAll(".contents-entry").length);
+    const partHeading = Boolean(document.querySelector("#pageViewport h1.book-part-heading"));
+    const firstToggle = contents.querySelector(".contents-part-toggle");
+    firstToggle.click();
+    const collapsed = firstToggle.getAttribute("aria-expanded") === "false" && document.getElementById(firstToggle.getAttribute("aria-controls")).hidden && state.currentPage === 0;
     const search = document.getElementById("searchInput");
     search.value = "beta";
     search.dispatchEvent(new Event("input"));
     const childSearch = rows();
+    const searchExpanded = contents.querySelector(".contents-part-toggle").getAttribute("aria-expanded") === "true";
     search.value = "part two";
     search.dispatchEvent(new Event("input"));
     const partSearch = rows();
     search.value = "";
     search.dispatchEvent(new Event("input"));
-    contents.querySelector('button[data-page="2"]').click();
-    return { initial, staticParts, breaks, alphaHasSection, childSearch, partSearch, active: state.currentPage,
+    const restoredCollapse = contents.querySelector(".contents-part-toggle").getAttribute("aria-expanded") === "false";
+    document.getElementById("toggleContentsParts").click();
+    const allCollapsed = [...contents.querySelectorAll(".contents-part-toggle")].every((button) => button.getAttribute("aria-expanded") === "false");
+    goToPage(2);
+    const navigatedExpanded = contents.querySelector(".contents-group--active .contents-part-toggle").getAttribute("aria-expanded") === "true";
+    return { initial, staticParts, breaks, alphaHasSection, groups, partHeading, collapsed, searchExpanded, restoredCollapse, allCollapsed, navigatedExpanded, childSearch, partSearch, active: state.currentPage,
       book: window.bookEditing.exportPackage() };
   });
   const expected = ["Part One", "Alpha", "Beta", "Part Two", "Gamma"];
@@ -1040,6 +1162,8 @@ async function smokePartsAndBreaks(browser, width) {
   assert.ok(result.staticParts);
   assert.deepEqual(result.breaks, [3, 1, 1, 1]);
   assert.ok(result.alphaHasSection);
+  assert.deepEqual(result.groups, [2, 1]);
+  assert.ok(result.partHeading && result.collapsed && result.searchExpanded && result.restoredCollapse && result.allCollapsed && result.navigatedExpanded);
   assert.deepEqual(result.childSearch, ["Part One", "Beta"]);
   assert.deepEqual(result.partSearch, ["Part Two", "Gamma"]);
   assert.equal(result.active, 2);
@@ -1053,7 +1177,7 @@ async function smokePartsAndBreaks(browser, width) {
   await reader.upload("jsonInput", "parts-and-breaks.json", JSON.stringify(result.book));
   await reader.until(() => readerState.entries[0]?.title === "Alpha", "Parts fixture opened in Reader");
   const read = await reader.evaluate(() => ({
-    rows: [...document.getElementById("contents").children].map((row) => row.querySelector(".page-title")?.textContent),
+    rows: [...document.querySelectorAll("#contents .contents-part .page-title, #contents .contents-entry > button .page-title")].map((item) => item.textContent),
     breaks: document.querySelector("#pageViewport p").querySelectorAll("br").length,
     staticParts: [...document.querySelectorAll(".contents-part")].every((row) => !row.querySelector("a, button"))
   }));
@@ -1081,7 +1205,7 @@ async function smokePartsAndBreaks(browser, width) {
     document.getElementById("previewHeadings").click();
     const preview = [...document.querySelectorAll("#headingPreviewContents .heading-preview-part")].map((row) => row.textContent);
     document.getElementById("applyHeadings").click();
-    return { preview, title: state.entries[0].title, rows: [...document.getElementById("contents").children].map((row) => row.querySelector(".page-title")?.textContent) };
+    return { preview, title: state.entries[0].title, rows: [...document.querySelectorAll("#contents .contents-part .page-title, #contents .contents-entry > button .page-title")].map((item) => item.textContent) };
   });
   assert.ok(edit.preview.some((title) => title.includes("Renamed Part")));
   assert.equal(edit.title, "Renamed Entry");
@@ -1094,7 +1218,7 @@ async function smokePartsAndBreaks(browser, width) {
   await reader.upload("jsonInput", "legacy-parts.json", JSON.stringify(result.book));
   await reader.until(() => readerState.entries[0]?.title === "Welcome", "Legacy part blocks opened in Reader");
   const legacy = await reader.evaluate(() => ({
-    rows: [...document.getElementById("contents").children].map((row) => row.querySelector(".page-title")?.textContent),
+    rows: [...document.querySelectorAll("#contents .contents-part .page-title, #contents .contents-entry > button .page-title")].map((item) => item.textContent),
     count: document.getElementById("contentsCount").textContent
   }));
   assert.deepEqual(legacy.rows, expected);
@@ -1213,7 +1337,7 @@ async function smokePartsAndBreaks(browser, width) {
   assert.deepEqual(updatedZip.png, zipFixture.png);
   await reader.upload("jsonInput", "updated-parts.zip", updatedZip.bytes);
   await reader.until(() => readerState.entries[0]?.title === "Alpha" && readerState.entries.length === 3, "Reader opens reprocessed ZIP");
-  const finalRows = await reader.evaluate(() => [...document.getElementById("contents").children].map((row) => row.querySelector(".page-title")?.textContent));
+  const finalRows = await reader.evaluate(() => [...document.querySelectorAll("#contents .contents-part .page-title, #contents .contents-entry > button .page-title")].map((item) => item.textContent));
   assert.deepEqual(finalRows, expected);
 }
 

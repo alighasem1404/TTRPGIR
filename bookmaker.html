@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book Maker · Euphoria Content Lab</title>
     <meta name="description" content="Private Markdown to JSON book preparation tool." />
-    <link rel="stylesheet" href="styles.css?v=31" />
+    <link rel="stylesheet" href="styles.css?v=32" />
   </head>
   <body>
     <div class="app-shell maker-page">
@@ -39,6 +39,35 @@
             </div>
           </div>
 
+          <div class="sidebar-section">
+            <div class="section-heading"><span>Entries</span><span class="section-count" id="contentsCount">—</span></div>
+            <label class="search-box">
+              <span>⌕</span>
+              <input id="searchInput" type="search" placeholder="Search entries" autocomplete="off" />
+            </label>
+            <button id="toggleContentsParts" class="contents-toggle-all" type="button" hidden>Collapse all parts</button>
+            <nav id="contents" class="contents" aria-label="Book entries"></nav>
+          </div>
+
+          <div class="sidebar-footer"><span class="status-dot"></span><span>Private preparation tool</span></div>
+        </aside>
+
+        <section class="reader-area">
+          <div class="reader-toolbar">
+            <div><span class="eyebrow">PACKAGE PREVIEW</span><strong id="currentLabel">Welcome</strong></div>
+            <div class="page-controls">
+              <button id="toggleBookEditing" class="export-button" type="button" aria-pressed="false">Edit preview</button>
+              <button id="previousButton" class="icon-button" type="button" aria-label="Previous content entry">←</button>
+              <span><b id="currentPage">1</b><em>/</em><span id="totalPages">—</span></span>
+              <button id="nextButton" class="icon-button" type="button" aria-label="Next content entry">→</button>
+            </div>
+          </div>
+          <div class="reader-stage"><div id="pageViewport" class="page-viewport" aria-live="polite"></div></div>
+          <div class="reader-footer"><span id="pageHint">This is the package preview. Export when the structure is ready.</span><button id="sourceToggle" class="text-button" type="button">Show JSON entry</button></div>
+          <pre id="sourceSlice" class="source-slice" hidden></pre>
+        </section>
+
+        <aside class="inspector maker-inspector" aria-label="Book preparation and settings">
           <div class="maker-panel">
             <span class="eyebrow">WORKFLOW</span>
             <h2>Prepare this book</h2>
@@ -75,39 +104,11 @@
             <p id="pdfAttachmentStatus" class="pdf-status" role="status"></p>
           </div>
 
-          <div class="sidebar-section">
-            <div class="section-heading"><span>Entries</span><span class="section-count" id="contentsCount">—</span></div>
-            <label class="search-box">
-              <span>⌕</span>
-              <input id="searchInput" type="search" placeholder="Search entries" autocomplete="off" />
-            </label>
-            <nav id="contents" class="contents" aria-label="Book entries"></nav>
-          </div>
-
-          <div class="sidebar-footer"><span class="status-dot"></span><span>Private preparation tool</span></div>
-        </aside>
-
-        <section class="reader-area">
-          <div class="reader-toolbar">
-            <div><span class="eyebrow">PACKAGE PREVIEW</span><strong id="currentLabel">Welcome</strong></div>
-            <div class="page-controls">
-              <button id="toggleBookEditing" class="export-button" type="button" aria-pressed="false">Edit preview</button>
-              <button id="previousButton" class="icon-button" type="button" aria-label="Previous content entry">←</button>
-              <span><b id="currentPage">1</b><em>/</em><span id="totalPages">—</span></span>
-              <button id="nextButton" class="icon-button" type="button" aria-label="Next content entry">→</button>
-            </div>
-          </div>
-          <div class="reader-stage"><div id="pageViewport" class="page-viewport" aria-live="polite"></div></div>
-          <div class="reader-footer"><span id="pageHint">This is the package preview. Export when the structure is ready.</span><button id="sourceToggle" class="text-button" type="button">Show JSON entry</button></div>
-          <pre id="sourceSlice" class="source-slice" hidden></pre>
-        </section>
-
-        <aside class="inspector maker-inspector">
           <div class="inspector-heading"><span class="eyebrow">BUILD SUMMARY</span><span class="live-badge">PRIVATE</span></div>
           <h2>Canonical package</h2>
           <p class="inspector-intro">The preview is rendered from the same JSON structure that will be sent to the reader.</p>
-          <div class="theme-panel">
-            <div class="section-heading theme-heading"><span>BOOK THEME</span><span id="cssTokenCount">—</span></div>
+          <details class="theme-panel">
+            <summary class="section-heading theme-heading"><span>BOOK THEME</span><span id="cssTokenCount">—</span></summary>
             <label class="theme-field" for="themePreset">Palette</label>
             <select id="themePreset" class="theme-select">
               <option value="source">Source CSS palette</option>
@@ -120,7 +121,7 @@
             <p id="themeNote" class="theme-note">Reads safe color variables from the Markdown header.</p>
             <div class="palette-color-heading">Set palette colors</div>
             <div id="paletteColorControls" class="palette-color-controls" aria-label="Set book palette colors"></div>
-          </div>
+          </details>
           <div class="stat-grid">
             <div class="stat-card"><b id="statPages">—</b><span>entries</span></div>
             <div class="stat-card"><b id="statImages">—</b><span>assets</span></div>
@@ -340,16 +341,16 @@
       </dialog>
       <div id="notice" class="notice" role="status" hidden></div>
     </div>
-    <script src="app-version.js?v=1"></script>
+    <script src="app-version.js?v=2"></script>
     <script src="image-viewer.js?v=2"></script>
     <script src="vendor/jszip-3.10.1/jszip.min.js"></script>
     <script src="book-archive.js?v=4"></script>
-    <script src="book-contents.js?v=4"></script>
-    <script src="app.js?v=34"></script>
+    <script src="book-contents.js?v=5"></script>
+    <script src="app.js?v=35"></script>
     <script src="book-restore.js?v=4"></script>
     <script src="book-stat-restore.js?v=2"></script>
     <script src="book-reprocessing.js?v=3"></script>
-    <script src="book-editing.js?v=14"></script>
+    <script src="book-editing.js?v=15"></script>
     <script src="pdf-import.js?v=7" data-pdf-engine="https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/"></script>
     <script src="image-recovery.js?v=7"></script>
   </body>
