@@ -108,3 +108,18 @@ test('hosted installer publishes only the minimal runtime with exact checksums, 
   for(const f of manifest.files){assert.equal(createHash('sha256').update(await fs.readFile(path.join(dir,'files',f.path))).digest('hex'),f.sha256);assert.ok(!/bookmaker\.html|\/jobs\/|\/output\/|Test text|books\//.test(f.path));}
   assert.ok(await fs.access(path.join(dir,'install.ps1')).then(()=>true,()=>false));
 });
+
+test('Windows PowerShell stages the hosted runtime and restart launcher without touching read-only automatic variables',async t=>{
+  if(process.platform!=='win32'){t.skip('Windows PowerShell installer test');return;}
+  const dir=await temp(t),source=path.join(dir,'published'),target=path.join(dir,'installed');
+  const version=await buildHostedRuntime(source),installer=path.join(project,'scripts','install-hosted-ai.ps1');
+  assert.deepEqual(await fs.readFile(path.join(source,'install.ps1')),await fs.readFile(installer));
+  const command=['-NoProfile','-ExecutionPolicy','RemoteSigned','-File',installer,'-StageOnly','-SourceDirectory',source,'-InstallDirectory',target];
+  const first=await exec('powershell.exe',command);assert.match(first.stdout,/Staged and verified all runtime files/);
+  for(const file of runtimeFiles)assert.deepEqual(await fs.readFile(path.join(target,'versions',version,file)),await fs.readFile(path.join(source,'files',file)));
+  const launcher=await fs.readFile(path.join(target,'Start-Bookmaker-AI.cmd'),'utf8');assert.match(launcher,/BOOKMAKER_AI_STORE=%~dp0data/);assert.ok(launcher.includes(`versions\\${version}\\scripts\\setup-bookmaker-ai.ps1`));
+  assert.ok(await fs.access(path.join(target,'data')).then(()=>true,()=>false));
+  // Re-running staging must reuse the verified files, not require a new setup.
+  await exec('powershell.exe',command);
+  const verified=await exec('powershell.exe',['-NoProfile','-ExecutionPolicy','RemoteSigned','-File',installer,'-VerifyOnly','-SourceDirectory',source]);assert.match(verified.stdout,/Nothing installed/);
+});
