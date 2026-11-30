@@ -123,3 +123,9 @@ test('Windows PowerShell stages the hosted runtime and restart launcher without 
   await exec('powershell.exe',command);
   const verified=await exec('powershell.exe',['-NoProfile','-ExecutionPolicy','RemoteSigned','-File',installer,'-VerifyOnly','-SourceDirectory',source]);assert.match(verified.stdout,/Nothing installed/);
 });
+
+test('Windows PowerShell accepts successful Codex login text on stderr and rejects actual failed login probes',async t=>{
+  if(process.platform!=='win32'){t.skip('Windows PowerShell native stderr test');return;}
+  const result=await exec('powershell.exe',['-NoProfile','-ExecutionPolicy','RemoteSigned','-File',path.join(project,'scripts','setup-bookmaker-ai.ps1'),'-VerifyAuthHandling']);
+  assert.match(result.stdout,/Subscription probes passed/);
+});

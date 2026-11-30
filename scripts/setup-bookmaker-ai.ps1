@@ -1,6 +1,6 @@
 # The built-in Windows PowerShell bootstraps Node/PowerShell 7, before either
 # is assumed to exist. All software installations require user approval.
-param([ValidateSet('gpt','claude','both','none')][string]$Mode, [switch]$OpenLocal, [switch]$NoLogin)
+param([ValidateSet('gpt','claude','both','none')][string]$Mode, [switch]$OpenLocal, [switch]$NoLogin, [switch]$VerifyAuthHandling)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location -LiteralPath $root
@@ -36,6 +36,23 @@ function Has-Cli([string]$Provider) {
     & pwsh.exe -NoProfile -NonInteractive -Command "if (Get-Command $command -ErrorAction SilentlyContinue) { exit 0 }; exit 1" | Out-Null
     return ($LASTEXITCODE -eq 0)
 }
+function Test-SubscriptionStatus([string]$Provider, [string]$ProbeCommand) {
+    # Codex commonly prints successful login status to stderr. In Windows
+    # PowerShell 5, merging a native child's stderr with ErrorActionPreference
+    # Stop can terminate even when the command succeeds. Scope Continue to the
+    # probe only and evaluate the native exit code explicitly.
+    $ErrorActionPreference = 'Continue'
+    if (!$ProbeCommand) { $ProbeCommand = if ($Provider -eq 'gpt') { '& codex login status; exit $LASTEXITCODE' } else { '& claude auth status; exit $LASTEXITCODE' } }
+    if ($Provider -eq 'gpt') {
+        $status = @(& pwsh.exe -NoProfile -NonInteractive -Command $ProbeCommand 2>&1)
+        $code = $LASTEXITCODE
+        return ($code -eq 0 -and ($status -join ' ') -match 'Logged in using ChatGPT')
+    }
+    $status = @(& pwsh.exe -NoProfile -NonInteractive -Command $ProbeCommand 2>$null)
+    $code = $LASTEXITCODE
+    if ($code -ne 0) { return $false }
+    try { return (($status -join "`n" | ConvertFrom-Json).authMethod -eq 'claude.ai') } catch { return $false }
+}
 function Setup-Provider([string]$Provider) {
     $name = if ($Provider -eq 'gpt') { 'Codex CLI' } else { 'Claude Code' }
     if (!(Has-Cli $Provider)) {
@@ -55,19 +72,26 @@ function Setup-Provider([string]$Provider) {
     if (($Provider -eq 'gpt' -and $env:OPENAI_API_KEY) -or ($Provider -eq 'claude' -and $env:ANTHROPIC_API_KEY)) {
         Write-Warning "$name has an API-key environment variable set. Remove it before using subscription mode."; return
     }
-    $loggedIn = $false
-    if ($Provider -eq 'gpt') {
-        $status = & pwsh.exe -NoProfile -NonInteractive -Command '& codex login status; exit $LASTEXITCODE' 2>&1
-        $loggedIn = ($LASTEXITCODE -eq 0 -and ($status -join ' ') -match 'Logged in using ChatGPT')
-    } else {
-        $status = & pwsh.exe -NoProfile -NonInteractive -Command '& claude auth status; exit $LASTEXITCODE' 2>$null
-        try { $loggedIn = (($status -join "`n" | ConvertFrom-Json).authMethod -eq 'claude.ai') } catch { $loggedIn = $false }
-    }
+    $loggedIn = Test-SubscriptionStatus $Provider
     if ($loggedIn) { Write-Host "  [OK] $name subscription login."; return }
     if (Approve "$name is not signed into a subscription. Sign in now?") {
+        # Interactive CLI messages may also use stderr; don't abort the setup
+        # on informational text, but report a real failed sign-in exit code.
+        $ErrorActionPreference = 'Continue'
         if ($Provider -eq 'gpt') { & pwsh.exe -NoProfile -Command '& codex login' }
         else { & pwsh.exe -NoProfile -Command '& claude auth login' }
+        if ($LASTEXITCODE -ne 0) { Write-Warning "$name sign-in exited with code $LASTEXITCODE. Check diagnostics after setup." }
     }
+}
+
+if ($VerifyAuthHandling) {
+    # Offline regression: exercise actual Windows PowerShell-to-native stderr
+    # behavior without accessing any user account or installing anything.
+    if (!(Test-SubscriptionStatus 'gpt' "Write-Error 'Logged in using ChatGPT' -ErrorAction Continue; exit 0")) { throw 'Successful stderr login probe was rejected.' }
+    if (Test-SubscriptionStatus 'gpt' "Write-Error 'Logged in using ChatGPT' -ErrorAction Continue; exit 1") { throw 'Failed native login probe was accepted.' }
+    if (Test-SubscriptionStatus 'gpt' "Write-Error 'Not logged in' -ErrorAction Continue; exit 0") { throw 'Unconfirmed subscription was accepted.' }
+    if (!(Test-SubscriptionStatus 'claude' "@{authMethod='claude.ai'} | ConvertTo-Json -Compress; exit 0")) { throw 'Claude subscription probe was rejected.' }
+    Write-Host 'Subscription probes passed: informational stderr, exit code, and Claude JSON.'; exit 0
 }
 
 try {
