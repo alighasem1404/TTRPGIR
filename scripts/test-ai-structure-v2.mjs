@@ -126,12 +126,12 @@ if ($final -and !$group -and (!(Test-Path 'gpt-independent-plan.json') -or !(Tes
 if (!$final -and (Test-Path 'gpt-independent-plan.json')) { throw 'Independent GPT was not isolated' }
 $stage = if ($group) { 'coverage-' + (@(Get-Content 'chunks.json' -Raw | ConvertFrom-Json)[0].start) } elseif ($final) { 'final' } elseif ($synthesis) { 'independent-synthesis' } else { 'independent' }
 Add-Content -LiteralPath $env:TTRPGIR_V2_LOG -Value $stage
-if (!$final -and $env:TTRPGIR_V2_INTERRUPT -eq '1') { exit 9 }
-if ($group -and $stage -eq 'coverage-1601' -and $env:TTRPGIR_V2_COVERAGE_INTERRUPT -eq '1') { exit 9 }
 if ($synthesis -and @(Get-ChildItem 'coverage-evidence' -File).Count -ne 2) { throw 'Synthesis missing verified coverage evidence' }
 $target=$null
 for ($i=0;$i -lt $args.Count-1;$i++) { if ($args[$i] -eq '--output-last-message') { $target=$args[$i+1];break } }
 if (!$target) { throw 'No output argument' }
+if (!$final -and $env:TTRPGIR_V2_INTERRUPT -eq '1') { Set-Content -LiteralPath $target -Value '' -NoNewline; Write-Error 'Mock provider connection failed' -ErrorAction Continue; exit 9 }
+if ($group -and $stage -eq 'coverage-1601' -and $env:TTRPGIR_V2_COVERAGE_INTERRUPT -eq '1') { Write-Error 'Mock coverage provider connection failed' -ErrorAction Continue; exit 9 }
 ${common}
 if (!$group -and !$final -and !$synthesis -and $env:TTRPGIR_SINGLE -ne '1') { $plan.status='incomplete' }
 if ($final -and !(Test-Path 'validation-feedback.txt')) { $plan.coverage=@() }
@@ -150,6 +150,7 @@ exit 0
   const first = launch();
   assert.equal(first.status, 1, first.stdout+first.stderr);
   assert.match(first.stderr, /provider stopped \(exit 9\)/);
+  assert.match(first.stdout, /Mock provider connection failed/);
   assert.deepEqual(fs.readFileSync(log,'utf8').trim().split(/\r?\n/), ['claude','independent']);
   // Live policy and engine changes cannot invalidate the completed stages
   // of an explicitly resumed run; its original bytes still match the ID.
@@ -161,6 +162,7 @@ exit 0
   const partial = launch();
   assert.equal(partial.status, 1, partial.stdout+partial.stderr);
   assert.match(partial.stdout, /reviewing 2 smaller source groups/);
+  assert.match(partial.stdout, /Previous attempt contains no complete JSON plan/);
   assert.match(partial.stderr, /coverage lines-1601-.*provider stopped \(exit 9\)/);
   assert.deepEqual(fs.readFileSync(log,'utf8').trim().split(/\r?\n/), ['claude','independent','independent','coverage-1','coverage-1601']);
   env.TTRPGIR_V2_COVERAGE_INTERRUPT = '0';

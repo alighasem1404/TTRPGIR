@@ -97,6 +97,17 @@ async function scanUsage(dir){
   async function walk(p){for(const f of await fs.readdir(p,{withFileTypes:true})){const q=path.join(p,f.name);if(f.isDirectory()){if(!['inputs','workspace-source'].includes(f.name))await walk(q);continue;}if(f.name==='provider.log'){const s=await fs.readFile(q,'utf8');const matches=[...s.matchAll(/tokens used\s*\r?\n\s*([\d,]+)/gi)];if(matches.length){total.gptTokens+=Number(matches.at(-1)[1].replaceAll(',',''));total.recordedCalls++;}}else if(f.name==='response.txt'){try{const u=(await readJson(q)).usage;if(u){total.claudeInput+=u.input_tokens||0;total.claudeCacheCreated+=u.cache_creation_input_tokens||0;total.claudeCacheRead+=u.cache_read_input_tokens||0;total.claudeOutput+=u.output_tokens||0;total.recordedCalls++;}}catch{}}}}
   await walk(dir);return total;
 }
+const cleanLog=s=>String(s).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/\bBearer\s+[A-Za-z0-9._~-]+/gi,'Bearer [redacted]').replace(/sk-[A-Za-z0-9_-]{12,}/g,'[redacted]');
+async function latestProviderDiagnostic(dir){
+  let latest=null;
+  async function walk(p){for(const f of await fs.readdir(p,{withFileTypes:true})){const q=path.join(p,f.name);if(f.isDirectory()){if(f.name!=='inputs')await walk(q);}else if(f.name==='provider.log'){const s=await fs.stat(q);if(!latest||s.mtimeMs>latest.mtime){latest={file:q,mtime:s.mtimeMs,size:s.size};}}}}
+  await walk(dir);
+  if(!latest)return null;
+  const handle=await fs.open(latest.file,'r');let tail;
+  try{const size=Math.min(latest.size,32*1024),bytes=Buffer.alloc(size);const r=await handle.read(bytes,0,size,latest.size-size);tail=cleanLog(bytes.subarray(0,r.bytesRead).toString('utf8'));}finally{await handle.close();}
+  const lines=tail.split(/\r?\n/).filter(x=>x.trim()&&x.length<=1200),errors=lines.filter(x=>/error|failed|denied|limit|unavailable|timeout|timed out|not supported|not found|exception|invalid|unable|blocked/i.test(x));
+  return {path:path.relative(dir,latest.file),text:(errors.length?errors.slice(-15):lines.slice(-10)).map(x=>x.slice(0,550)).join('\n')||'Provider did not write a readable diagnostic.'};
+}
 
 export function createAiService({store=process.env.BOOKMAKER_AI_STORE||path.join(project,'ai-preprocess','local-ai'),port=5510,processRunner,diagnose=diagnostics,reportPairing=()=>{}}={}){
   const token=randomBytes(32).toString('hex'),origin=`http://127.0.0.1:${port}`,active=new Map();
@@ -171,7 +182,7 @@ export function createAiService({store=process.env.BOOKMAKER_AI_STORE||path.join
     void(async()=>{try{const result=request.kind==='prepare'?await finishPreparation(id,dir,request):await finishRepair(id,dir,request);if(active.get(id)?.cancelled)throw new Error('Cancelled');await fs.writeFile(path.join(dir,'result.json'),json(result),{flag:'wx'});await saveState(dir,{status:'ready',updatedAt:Date.now(),usage:await scanUsage(dir)});}catch(e){await saveState(dir,{status:active.get(id)?.cancelled?'cancelled':'failed',error:e.message,updatedAt:Date.now(),usage:await scanUsage(dir).catch(()=>null)});}finally{active.delete(id);}})();
   }
   async function submit(body){const request=validateRequest(body),id=hash(JSON.stringify(request)).slice(0,24),dir=jobDir(id);await fs.mkdir(dir,{recursive:true});if(!await exists(path.join(dir,'request.json'))){if(request.kind==='prepare')await stageWorkspace(dir,request);await fs.writeFile(path.join(dir,'request.json'),json(request),{flag:'wx'});}await start(id,dir,request);return{id,sourceSha256:request.sourceSha256};}
-  async function status(id){const dir=jobDir(id);if(!await exists(path.join(dir,'request.json')))throw error('Unknown job.',404);const req=await readJson(path.join(dir,'request.json'));let s=await readJson(path.join(dir,'state.json')).catch(()=>({status:'pending'}));if(s.status==='running'&&!active.has(id))s={status:'interrupted',error:'Service restarted. Resume to reuse saved work.'};const log=await fs.readFile(path.join(dir,'progress.log'),'utf8').catch(()=> '');return{id,kind:req.kind,title:req.title,mode:req.mode,sourceSha256:req.sourceSha256,...s,log:log.slice(-10000)};}
+  async function status(id){const dir=jobDir(id);if(!await exists(path.join(dir,'request.json')))throw error('Unknown job.',404);const req=await readJson(path.join(dir,'request.json'));let s=await readJson(path.join(dir,'state.json')).catch(()=>({status:'pending'}));if(s.status==='running'&&!active.has(id))s={status:'interrupted',error:'Service restarted. Resume to reuse saved work.'};const log=await fs.readFile(path.join(dir,'progress.log'),'utf8').catch(()=> '');const providerDiagnostic=['failed','interrupted'].includes(s.status)?await latestProviderDiagnostic(dir).catch(()=>null):null;return{id,kind:req.kind,title:req.title,mode:req.mode,sourceSha256:req.sourceSha256,...s,log:cleanLog(log).slice(-10000),providerDiagnostic};}
   async function install(body){
     if(body.confirmed!==true||process.platform!=='win32')throw error('Windows installation requires explicit confirmation.');
     const commands={pwsh:['winget',['install','--id','Microsoft.PowerShell','--exact','--accept-package-agreements','--accept-source-agreements']],claude:['winget',['install','--id','Anthropic.ClaudeCode','--exact','--accept-package-agreements','--accept-source-agreements']],gpt:['pwsh',[...powershell,'-Command','& npm install -g @openai/codex; exit $LASTEXITCODE']]};

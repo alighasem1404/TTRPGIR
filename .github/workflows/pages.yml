@@ -30,6 +30,10 @@ jobs:
           node scripts/build-pages.mjs "$pdf_dir/package"
       - name: Test the project site under a repository path
         run: node scripts/smoke-pages.mjs
+      - name: Test ChatGPT revision transfer and browser review loop (no AI calls)
+        run: |
+          node --test scripts/test-book-sync.mjs
+          node scripts/smoke-pages.mjs --source-file --chat-sync-only
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

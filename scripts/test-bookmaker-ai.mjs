@@ -129,3 +129,14 @@ test('Windows PowerShell accepts successful Codex login text on stderr and rejec
   const result=await exec('powershell.exe',['-NoProfile','-ExecutionPolicy','RemoteSigned','-File',path.join(project,'scripts','setup-bookmaker-ai.ps1'),'-VerifyAuthHandling']);
   assert.match(result.stdout,/Subscription probes passed/);
 });
+
+test('failed provider output is surfaced in job diagnostics, excluding ANSI and credentials',async t=>{
+  const store=await temp(t);
+  const service=createAiService({store,processRunner:async({logPath})=>{
+    const attempt=path.join(path.dirname(logPath),'runner','attempt');await fs.mkdir(attempt,{recursive:true});
+    await fs.writeFile(path.join(attempt,'provider.log'),'\x1b[31mERROR: Codex failed to start: mock sandbox error\x1b[0m\nBearer ABCDEFG123456\n');
+    await fs.writeFile(logPath,'\x1b[31mMock wrapper error\x1b[0m');throw Error('Provider process stopped');
+  }});
+  const job=await service.submit({kind:'prepare',mode:'gpt',consented:true,source:'## Fixture\nOriginal body.\n',title:'Failure test'});
+  const s=await wait(service,job.id);assert.equal(s.status,'failed');assert.match(s.providerDiagnostic.text,/Codex failed to start/);assert.doesNotMatch(s.providerDiagnostic.text,/\x1b|ABCDEFG123456/);assert.doesNotMatch(s.log,/\x1b/);
+});

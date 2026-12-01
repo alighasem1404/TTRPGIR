@@ -2,6 +2,10 @@
 
 Open Bookmaker to import Markdown, edit headings, and attach a matching PDF to recover missing artwork. The Reader opens both Bookmaker ZIPs and standalone Book JSON files. See [Book JSON and ZIP format](BOOK_FORMAT.md) for the package layout.
 
+## Live Chat Sync (GPT prototype)
+
+Use the same Custom GPT chat to analyze and edit a complete Markdown book, publish revisions directly to Bookmaker, and read user feedback for the next revision. Bookmaker is the live preview and manual editing tool. No provider CLI, local installation, or model API key is required once the owner deploys the shared HTTPS sync service. The existing local AI workflow remains optional. See the [setup and Demo test](ai-preprocess/CHATGPT-SYNC-SETUP.md) and [Bookmaker GPT instructions](ai-preprocess/CHATGPT-BOOKMAKER-GPT.md).
+
 ## Local AI Assistant (optional)
 
 ### Hosted Bookmaker — no Git checkout required

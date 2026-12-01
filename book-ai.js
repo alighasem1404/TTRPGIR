@@ -105,6 +105,8 @@
     try{
       const s=await request(`/jobs/${job.id}`);busy=s.status==='running';
       $ai('aiJob').hidden=false;$ai('aiJobStatus').textContent=`${s.title} · ${s.mode} · ${s.status}${s.error?` — ${s.error}`:''}`;$ai('aiJobLog').textContent=s.log||'';
+      $ai('aiProviderDetails').hidden=!s.providerDiagnostic;
+      if(s.providerDiagnostic){$ai('aiProviderDetails').open=true;$ai('aiProviderLog').textContent=`${s.providerDiagnostic.path}\n\n${s.providerDiagnostic.text}`;}
       $ai('aiResume').hidden=!['failed','cancelled','interrupted','pending'].includes(s.status)||s.kind==='install';$ai('aiCancel').hidden=!busy;
       $ai('aiUsage').textContent=s.usage?`Recorded usage: GPT ${fmt(s.usage.gptTokens)} tokens; Claude ${fmt(s.usage.claudeOutput)} output, ${fmt(s.usage.claudeCacheRead)} cache-read, ${fmt(s.usage.claudeCacheCreated)} cache-created, ${fmt(s.usage.claudeInput)} input tokens. Provider logs are not exact subscription quota percentages.`:'';
       if(s.status==='ready'&&s.kind!=='install'){
@@ -116,6 +118,7 @@
   }
   $ai('aiResume').addEventListener('click',async()=>{try{if(!confirm('Resume the saved AI job using its original mode and models?'))return;await request(`/jobs/${job.id}/resume`,'POST',{consented:true});await poll();}catch(e){note(e.message);}});
   $ai('aiCancel').addEventListener('click',async()=>{try{if(!confirm('Stop the active local process? Saved checkpoints will remain.'))return;await request(`/jobs/${job.id}/cancel`,'POST',{});await poll();}catch(e){note(e.message);}});
+  $ai('aiCopyProviderLog').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($ai('aiProviderLog').textContent);note('Provider diagnostics copied.');}catch{note('Select and copy the provider diagnostics text manually.');}});
   function makeItem(parent,label,reason){const item=document.createElement('div');item.className='ai-item';const strong=document.createElement('strong');strong.textContent=label;item.append(strong);if(reason){const p=document.createElement('p');p.textContent=reason;item.append(p);}parent.append(item);return item;}
   function addButton(parent,label,action){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',action);parent.append(b);return b;}
   const bookIdentity=()=>digest(state.source||JSON.stringify(state.bookPackage?.book||{}));

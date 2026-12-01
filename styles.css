@@ -499,4 +499,10 @@ button { cursor: pointer; }
 .ai-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .ai-dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #eae0ce; color: #49392b; font: 11px/1.4 monospace; border-radius: 4px; padding: 10px; max-height: 250px; overflow: auto; }
 .ai-status { font-weight: 650; color: #71343c; }
+.ai-dialog .sync-checkbox { display: flex; align-items: center; gap: 7px; }
+.ai-dialog .sync-checkbox input { width: auto; margin: 0; accent-color: #6b3944; }
+.sync-link { display: inline-block; margin: 8px 0; color: #71343c; font-size: 12px; font-weight: 700; }
+#syncFeedbackList { max-height: 250px; overflow: auto; }
+#syncAdvanced, #syncHistory, #syncPair details { font-size: 12px; margin: 10px 0; }
+#syncAdvanced summary, #syncHistory summary, #syncPair summary { cursor: pointer; font-weight: 650; }
 @media(max-width:650px) { .ai-layout { grid-template-columns:1fr; } .ai-dialog { padding:12px; } }

@@ -51,6 +51,7 @@ async function smoke(width) {
   try {
     const maker = await browser.page("bookmaker.html", width);
     await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Maker demo");
+    if (process.argv.includes("--chat-sync-only")) { await smokeChatSync(maker); return; }
     await smokeAiSettings(maker);
     if (process.argv.includes('--ai-only')) { await smokeAiConnection(maker); await smokeAiReviewFlow(maker); if(base.protocol==='file:')await smokeHostedPairing(browser,width); return; }
     await smokeDemoSampleAndVersion(maker, browser, width);
@@ -254,6 +255,89 @@ async function smoke(width) {
   } finally {
     browser.close();
   }
+}
+
+async function smokeChatSync(maker) {
+  await maker.evaluate(() => {
+    const original = window.fetch.bind(window), id = "f".repeat(32), ownerToken = "a".repeat(64), chatCode = id + "." + "b".repeat(64);
+    const revisions = [], files = new Map(), feedback = [];
+    const session = {id,title:"Chat Sync Demo",latestRevision:0,revisions,feedback,expiresAt:Date.now()+86400000};
+    const demo = state.source;
+    window.confirm=()=>true;
+    window.mockSyncOnline=false;
+    window.publishMockRevision=async n=>{
+      const markdown=demo+"\n\n## Chat revision "+n+"\nPreview this revision.\n";
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(markdown));
+      const sha256=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");
+      const revision={version:n,filename:"Chat Sync Demo.md",sha256,bytes:markdown.length,createdAt:Date.now()};
+      revisions.push(revision); files.set(n,{...revision,markdown}); session.latestRevision=n;
+    };
+    const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json"}});
+    window.fetch=async(url,options={})=>{
+      if(typeof url!=="string"||!url.startsWith("http://127.0.0.1:5520/"))return original(url,options);
+      const path=new URL(url).pathname;
+      if(!window.mockSyncOnline)throw new TypeError("Failed to fetch");
+      if(path==="/health"){await new Promise(resolve=>setTimeout(resolve,150));return reply({service:"bookmaker-chat-sync",version:1});}
+      if(path==="/sync/v1/sessions"&&options.method==="POST")return reply({...session,ownerToken,chatCode},201);
+      if(options.headers?.Authorization!=="Bearer "+ownerToken)return reply({error:"Unauthorized"},403);
+      if(path.endsWith("/feedback")){const item={...JSON.parse(options.body),id:feedback.length+1,createdAt:Date.now()};feedback.push(item);return reply(item,201);}
+      if(path.includes("/revisions/"))return reply(files.get(Number(path.split("/").at(-1))));
+      if(options.method==="DELETE")return reply({deleted:true});
+      return reply(session);
+    };
+    document.getElementById("syncUrl").value="http://127.0.0.1:5520";
+    document.getElementById("openChatSync").click();
+  });
+  await maker.until(()=>document.getElementById("syncConnectionText").textContent.includes("Local sync service not connected"),"Disconnected local sync");
+  assert.ok(await maker.evaluate(()=>!document.getElementById("syncLocalHelp").hidden&&document.getElementById("syncLocalHelp").open&&document.getElementById("syncCreate").disabled&&document.getElementById("syncLocalCommand").value.includes("Read-Host")&&document.getElementById("syncLocalCommand").value.includes("scripts\\book-sync-server.mjs")),"A disconnected local sync shows the standalone PowerShell command and prevents session creation");
+  await maker.evaluate(()=>{
+    const url=document.getElementById("syncUrl");
+    url.value="https://sync.example.test";url.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+  assert.ok(await maker.evaluate(()=>document.getElementById("syncLocalHelp").hidden&&document.getElementById("syncCreate").disabled),"Hosted service does not show local commands");
+  await maker.evaluate(()=>{
+    const url=document.getElementById("syncUrl");
+    url.value="http://127.0.0.1:5520";url.dispatchEvent(new Event("input",{bubbles:true}));
+    window.mockSyncOnline=true;
+    document.getElementById("syncRefresh").click();
+  });
+  assert.ok(await maker.evaluate(()=>document.getElementById("syncRefresh").getAttribute("aria-busy")==="true"&&document.getElementById("syncConnection").classList.contains("checking")),"Check now visibly reports an active check");
+  await maker.until(()=>document.getElementById("syncConnection").classList.contains("connected"),"Chat sync service check");
+  assert.ok(await maker.evaluate(()=>document.getElementById("syncConnectionDetail").textContent.includes("Last checked")&&document.getElementById("syncStatus").textContent.includes("connected successfully")),"Manual check displays a timestamp and successful result");
+  await maker.evaluate(()=>document.getElementById("syncCreate").click());
+  await maker.until(()=>!document.getElementById("syncPair").hidden&&!document.getElementById("syncRefresh").disabled,"Private session creation");
+  assert.ok(await maker.evaluate(()=>document.getElementById("syncGptStatus").textContent.includes("Local test session only")),"Local pairing clearly distinguishes real ChatGPT availability");
+  await maker.evaluate(async()=>{await window.publishMockRevision(1);document.getElementById("syncRefresh").click();});
+  await maker.until(()=>!document.getElementById("syncPreview").disabled,"Revision 1 received");
+  assert.equal(await maker.evaluate(()=>state.source.includes("## Chat revision 1")),false,"First revision must be approved");
+  await maker.evaluate(()=>document.getElementById("syncPreview").click());
+  await maker.until(()=>document.getElementById("syncFeedbackContext").textContent.includes("revision 1"),"Revision 1 preview");
+  assert.ok(await maker.evaluate(()=>state.entries.some(e=>e.title==="Chat revision 1")));
+  await maker.evaluate(()=>{
+    const box=document.getElementById("syncFeedback");box.value="Move this section.";box.dispatchEvent(new Event("input",{bubbles:true}));
+    document.getElementById("syncSendFeedback").click();
+  });
+  await maker.until(()=>document.getElementById("syncFeedbackList").textContent.includes("Move this section.")&&!document.getElementById("syncRefresh").disabled,"Feedback sent");
+  await maker.evaluate(async()=>{await window.publishMockRevision(2);document.getElementById("chatSync").close();});
+  await maker.until(()=>state.entries.some(e=>e.title==="Chat revision 2"),"Automatic background revision 2 preview");
+  await maker.evaluate(async()=>{
+    // A recovered image is local work, and must never be erased by polling.
+    const blob=new Blob(["mock art"],{type:"image/png"});
+    state.recoveredImages.set("local-test-image",{blob,url:URL.createObjectURL(blob),fileName:"local.png"});
+    await window.publishMockRevision(3);
+    document.getElementById("openChatSync").click();
+  });
+  await maker.until(()=>document.getElementById("syncProtection").textContent.includes("Automatic update paused"),"Local images pause automatic updates");
+  assert.ok(await maker.evaluate(()=>state.entries.some(e=>e.title==="Chat revision 2")&&state.recoveredImages.has("local-test-image")));
+  assert.equal(await maker.evaluate(()=>document.getElementById("syncDownload").disabled),false);
+  await maker.evaluate(()=>{window.confirm=()=>false;document.getElementById("syncPreview").click();});
+  await maker.until(()=>document.getElementById("syncStatus").textContent.includes("Preview kept"),"Declined replacement keeps local work");
+  assert.ok(await maker.evaluate(()=>state.recoveredImages.has("local-test-image")));
+  const dialog=await maker.evaluate(()=>document.getElementById("chatSync").getBoundingClientRect().width<=innerWidth);
+  assert.ok(dialog,"Chat sync dialog fits viewport");
+  await maker.evaluate(()=>{window.confirm=()=>true;document.getElementById("syncDelete").click();});
+  await maker.until(()=>document.getElementById("syncPair").hidden,"Session deletion");
+  assert.ok(await maker.evaluate(()=>state.entries.some(e=>e.title==="Chat revision 2")&&state.recoveredImages.has("local-test-image")));
 }
 
 async function smokeAiSettings(maker) {

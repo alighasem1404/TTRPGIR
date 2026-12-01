@@ -82,6 +82,37 @@ function Test-IncompletePlan([string]$Candidate) {
     catch { return $false }
 }
 
+function Test-CompleteCandidateJson([string]$Candidate) {
+    if (!(Test-Path -LiteralPath $Candidate -PathType Leaf)) { return $false }
+    try {
+        $raw = Get-Content -LiteralPath $Candidate -Raw
+        if ([string]::IsNullOrWhiteSpace($raw)) { return $false }
+        $parsed = $raw | ConvertFrom-Json -Depth 100
+        return ($null -ne $parsed)
+    } catch { return $false }
+}
+
+function Write-ProviderFailure([string]$Log, [string]$Response) {
+    # The provider's stderr is stored separately from the progress stream.
+    # Surface short diagnostic lines without dumping large source/tool output.
+    $lines = @()
+    foreach ($file in @($Log,$Response)) {
+        if (Test-Path -LiteralPath $file -PathType Leaf) {
+            $lines += @(Get-Content -LiteralPath $file -Tail 35 -ErrorAction SilentlyContinue | Where-Object { $_.Length -le 1200 -and $_.Trim() })
+        }
+    }
+    $errors = @($lines | Where-Object { $_ -match '(?i)error|failed|denied|limit|unavailable|timeout|timed out|not supported|not found|exception|invalid|unable|blocked' })
+    $chosen = if ($errors.Count) { @($errors | Select-Object -Last 12) } else { @($lines | Select-Object -Last 6) }
+    Write-Host '--- Provider diagnostics (actual CLI output) ---'
+    if (!$chosen.Count) { Write-Host 'No usable provider diagnostic was written. Check the installed CLI and its log files.' }
+    foreach ($line in $chosen) {
+        $clean = $line -replace "`e\[[0-?]*[ -/]*[@-~]", '' -replace '(?i)Bearer\s+[A-Za-z0-9._~-]+','Bearer [redacted]' -replace 'sk-[A-Za-z0-9_-]{12,}','[redacted]'
+        if ($clean.Length -gt 500) { $clean = $clean.Substring(0,500) + '…' }
+        Write-Host $clean
+    }
+    Write-Host '--- End provider diagnostics ---'
+}
+
 # Large-book fallback: a separate read-only GPT review of each source group.
 # These are evidence checkpoints, NOT accepted full-book plans. In particular,
 # the provisional coverage summaries in an incomplete plan cannot count.
@@ -165,7 +196,7 @@ Return only JSON matching STRUCTURE-PLAN-SCHEMA.json. For this group ONLY: sourc
                     $prompt | & codex -a never exec @gptModelArgs --sandbox read-only --skip-git-repo-check --color never --output-schema $schema --output-last-message $candidate - 1> $stdout 2> $log
                     $code = $LASTEXITCODE
                 } finally { Pop-Location }
-                if ($code -ne 0 -or !(Test-Path -LiteralPath $candidate -PathType Leaf)) { throw "$Stage coverage $groupId provider stopped (exit $code). See $log. Rerun to resume saved groups." }
+                if ($code -ne 0 -or !(Test-Path -LiteralPath $candidate -PathType Leaf)) { Write-ProviderFailure $log $stdout; throw "$Stage coverage $groupId provider stopped (exit $code). See $log. Rerun to resume saved groups." }
                 if (Test-CoverageEvidence $candidate $group) { $valid = $candidate; break }
                 Set-Content -LiteralPath (Join-Path $attempt 'validation.log') -Value 'Incomplete or invalid group evidence; exact assigned chunk coverage and ready status required. Group proposals must be observations only.' -Encoding utf8
                 Write-Warning "[$Stage] Coverage $groupId was not complete; saved raw attempt."
@@ -190,6 +221,10 @@ function Invoke-StructureStage([string]$Stage, $ClaudeCheckpoint, $IndependentCh
         foreach ($attempt in $attemptsOnDisk) {
             $candidate = Join-Path $attempt.FullName 'candidate.json'
             if (!(Test-Path -LiteralPath $candidate -PathType Leaf)) { continue }
+            if (!(Test-CompleteCandidateJson $candidate)) {
+                Write-Host "[$Stage] Previous attempt contains no complete JSON plan; retained for diagnosis, not reused."
+                continue
+            }
             Write-Host "[$Stage] Checking saved candidate before making another AI call..."
             $saved = Submit-Candidate $Stage $candidate
             if ($saved) { Write-Host "[$Stage] Recovered saved candidate."; return $saved }
@@ -258,7 +293,7 @@ $repair
                 $code = $LASTEXITCODE
                 if ($code -eq 0) {
                     $response = Get-Content -LiteralPath $stdout -Raw | ConvertFrom-Json
-                    if ($response.is_error -or !$response.structured_output) { throw "Claude did not return a completed structured plan. See $stdout" }
+                    if ($response.is_error -or !$response.structured_output) { Write-ProviderFailure $log $stdout; throw "Claude did not return a completed structured plan. See $stdout" }
                     $response.structured_output | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $candidate -Encoding utf8
                 }
             } else {
@@ -266,7 +301,12 @@ $repair
                 $code = $LASTEXITCODE
             }
         } finally { Pop-Location }
-        if ($code -ne 0 -or !(Test-Path -LiteralPath $candidate -PathType Leaf)) { throw "$Stage provider stopped (exit $code). Logs: $log; $stdout. Rerun this launcher after fixing the provider issue. Completed stages are retained." }
+        if ($code -ne 0 -or !(Test-Path -LiteralPath $candidate -PathType Leaf)) { Write-ProviderFailure $log $stdout; throw "$Stage provider stopped (exit $code). Logs: $log; $stdout. Rerun this launcher after fixing the provider issue. Completed stages are retained." }
+        if (!(Test-CompleteCandidateJson $candidate)) {
+            Write-ProviderFailure $log $stdout
+            Write-Warning "$Stage returned no complete JSON plan (exit $code); saved attempt, not reused."
+            continue
+        }
         $result = Submit-Candidate $Stage $candidate
         if ($result) { Write-Host "[$Stage] Validated draft and review saved."; return $result }
         $previousCandidate = $candidate

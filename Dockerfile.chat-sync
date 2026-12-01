@@ -1,0 +1,9 @@
+FROM node:24-alpine
+WORKDIR /app
+COPY scripts/book-sync-server.mjs ./scripts/book-sync-server.mjs
+RUN mkdir /data && chown node:node /data
+USER node
+ENV PORT=5520 BOOK_SYNC_BIND=0.0.0.0 BOOK_SYNC_STORE=/data
+EXPOSE 5520
+VOLUME ["/data"]
+CMD ["node", "scripts/book-sync-server.mjs"]
