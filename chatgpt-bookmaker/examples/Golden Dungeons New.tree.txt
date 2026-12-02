@@ -1,0 +1,349 @@
+H1 Part 1: Goblins Behind the Hills  [inserted]
+  H2 Introduction
+    H3 To the Players
+  H2 First Arc: Escape
+    H3 To the Players
+  H2 First Map Information
+    H3 Room 1
+      H4 Features
+        H5 Nick Flayer
+        H5 Genevie
+        H5 Terry
+      H4 Entrance(s)
+      H4 Enemies
+      H4 Treasures
+    H3 Room 2
+      H4 Features
+    H3 Room 3
+      H4 Features
+      H4 Entrance(s)
+      H4 Enemies
+      H4 Treasures
+    H3 Room 4
+      H4 Features
+    H3 Room 5
+      H4 Features
+      H4 Entrance(s)
+    H3 Room 6
+      H4 Features
+      H4 Entrance(s)
+      H4 Treasures
+    H3 Room 7
+      H4 Features
+      H4 Entrance(s)
+      H4 Enemies
+      H4 Treasures
+      H4 Loot Table of Room 7 Boxes
+    H3 Room 8
+      H4 Features
+      H4 Entrance(s)
+      H4 Traps
+      H4 Treasures
+    H3 Room 9
+      H4 Features
+      H4 Entrance(s)
+      H4 Enemies
+    H3 Room 10
+      H4 Features
+      H4 Entrance(s)
+    H3 The End of the First Arc
+      H4 To the Players
+        H5 Suggesting point for the end of the game session:
+  H2 The Second Arc: The City of Wasrora
+    H3 Nara
+    H3 Jean-Carlo
+    H3 Survivors of the first caravan: Irvin
+    H3 Survivors of the second caravan: Teagan
+    H3 Survivors of the third caravan: Rainald
+  H2 Market
+    H3 Weapons Table A (D20)
+    H3 Weapons Table B (D20)
+    H3 Magical Items and Focuses Table (D12)
+    H3 Armor Table (D12)
+    H3 Clothes Table (D10)
+    H3 Equipment Table
+    H3 Discount Table
+    H3 Weapon Effects Table
+    H3 Magical Tools Effects Table
+    H3 Armor Effects Table (Strength check)
+    H3 Clothes Effects Table
+    H3 Equipment Effects Table
+    H3 Damage Types Table (D20)
+  H2 Conclusion of Clues
+    H3 Library
+      H4 Library Owner, Uto
+    H3 Talking to the Commander
+    H3 The End of the Second Arc
+      H4 Suggested point for the end of the game session:
+  H2 Map of Green Valley
+  H2 Third Arc: Attack
+    H3 Whitstone Keep
+    H3 Enter the Castle
+  H2 Second Map Information
+    H3 Room 1
+      H4 Features
+      H4 Treasure
+    H3 Room 2
+      H4 Features
+      H4 Enemies
+    H3 Room 3
+      H4 Features
+      H4 Enemies
+    H3 Room 4
+      H4 Features
+      H4 Entrance
+      H4 Treasure
+    H3 Room 5
+      H4 Features
+      H4 Entrance
+      H4 Treasure
+    H3 Room 6
+      H4 Features
+      H4 Enemies
+      H4 Treasure
+    H3 Room 7
+      H4 Features
+      H4 Enemies
+      H4 Traps
+      H4 Treasure
+    H3 Room 8
+      H4 Features
+      H4 Entrance
+      H4 Enemies
+    H3 Room 9
+      H4 Features
+    H3 Room 10
+      H4 Features
+      H4 Enemies
+      H4 Trap
+    H3 Room 11
+      H4 Features
+      H4 Enemies
+      H4 Traps
+    H3 The End of the Third Arc
+  H2 End of Part 1
+  H2 Adventure Information and Tables  [inserted]
+    H3 The girl & her father are commoners
+  H2 Traps Information
+    H3 Bear Trap (Hunting Trap)
+    H3 Saws on Wall
+    H3 Spinning Blades
+  H2 Loot section
+    H3 I Loot a Kobold (D6)
+    H3 I Loot a Goblin (D6)
+    H3 I Loot a Hobgoblin* (D6)
+H1 Part 2: City of Crime and Wealth
+  H2 Introduction
+    H3 Necessary Tools to Run this Story
+  H2 First Arc: Monster Rat
+    H3 To the Players
+      H4 Merchant Nick Flayer
+      H4 Warning
+    H3 To the Players
+  H2 The First Dungeon Information
+    H3 Room 1
+      H4 Features
+      H4 Entrance(s)
+      H4 Enemies
+      H4 Treasures
+    H3 Room 2
+      H4 Features
+      H4 Entrance
+      H4 Treasures
+    H3 Room 3
+      H4 Features
+      H4 Enemies
+      H4 Treasures
+    H3 Room 4
+      H4 Features
+      H4 Treasures
+    H3 Room 5
+      H4 Features
+      H4 Enemies
+    H3 Room 6
+      H4 Features
+    H3 Room 7
+      H4 Features:
+      H4 Treasures
+    H3 Room 8
+      H4 Features
+      H4 Enemies
+    H3 Room 9
+      H4 Features
+      H4 Enemies
+    H3 Room 10
+      H4 Features
+      H4 Enemies
+    H3 Room 11
+      H4 Features
+      H4 Enemies
+    H3 The End of the First Dungeon
+  H2 Finding Clues About the Amulet
+  H2 Banquet Attendees
+    H3 The First Group, the Main Individual, Rugrurk
+    H3 Second Group, Sub-People
+      H4 NIA
+        H5 Description
+        H5 Personality Traits
+        H5 What She Knows:
+      H4 RENVAR
+        H5 Description
+        H5 Personality Traits
+        H5 What He Knows:
+      H4 FALDUN
+        H5 Description
+        H5 Personality Traits
+        H5 What He Knows:
+      H4 TABITHA
+        H5 Description
+        H5 Personality Traits
+        H5 What She Knows:
+      H4 ROZOLSI
+        H5 Description:
+        H5 Personality Traits
+    H3 Additional Characters
+      H4 Alwel Orrina
+        H5 Description
+        H5 Personality Traits
+      H4 Askad Pebbleback
+        H5 Description
+        H5 Personality Traits
+      H4 Eleanor Farlight
+        H5 Description
+        H5 Personality Traits
+      H4 Elyel Talthanryl
+        H5 Description
+        H5 Personality Traits
+      H4 Gonethin Elervir
+        H5 Description
+        H5 Personality Traits
+      H4 Janshai McKinnon
+        H5 Description
+        H5 Personality Traits
+      H4 Joseph Mournhell
+        H5 Description
+        H5 Personality Traits
+      H4 Katrina de Mowbray
+        H5 Description
+        H5 Personality Traits
+      H4 Kelvin Ashglade
+        H5 Description
+        H5 Personality Traits
+      H4 Rose Bolge
+        H5 Description
+        H5 Personality Traits
+      H4 Age Table (D6)
+      H4 Accessory Table (D6)
+      H4 Alignment Table (D6)
+      H4 Hair Table (D6)
+      H4 Sexuality Table (D6)
+      H4 Hair Color Table (D10)
+      H4 Attitude Table (D12)
+      H4 Race Table (D10)
+      H4 Clothes Color Table (D12)
+      H4 Job Table (D8)
+      H4 Interesting Topic Table (D10)
+      H4 Relationship Status Table (D4)
+      H4 Clothes Type Table (D6)
+      H4 Height Table (D4)
+  H2 Banquet
+    H3 To the Players
+    H3 After the Banquet
+      H4 Suggested point for the end of the game session:
+  H2 Going to the Second Dungeon, Nasty Tode
+  H2 Second Map Information
+    H3 Room 1
+      H4 Features
+      H4 Enemies
+      H4 Treasure
+    H3 Room 2
+      H4 Features
+      H4 Enemies
+      H4 Treasure
+    H3 Room 3
+      H4 Features
+      H4 Treasure
+    H3 Room 4
+      H4 Features
+      H4 Entrance
+    H3 Room 5
+      H4 Features
+    H3 Room 6
+      H4 Features
+      H4 Entrance
+      H4 Treasure
+    H3 Room 7
+      H4 Features
+      H4 Enemies
+    H3 Room 8
+      H4 Features
+      H4 Entrance
+      H4 Enemies
+      H4 Treasure
+    H3 Room 9
+      H4 Features
+      H4 Entrance
+    H3 Room 10
+      H4 Features
+      H4 Entrance
+      H4 Trap
+    H3 Room 11
+      H4 Features
+      H4 Entrance
+    H3 Room 12
+      H4 Features
+      H4 Enemies
+      H4 Entrance
+      H4 Treasure
+    H3 Room 13
+      H4 Features
+      H4 Entrance
+    H3 Room 14
+      H4 Features
+    H3 Room 15
+      H4 Features
+      H4 Treasure
+        H5 Loot by DC Table
+    H3 The Second Dungeon’s Ending
+  H2 End of Part 2
+  H2 Adventure Information and Tables  [inserted]
+    H3 Loot Section
+      H4 I loot a gang member
+H1 Part 3: Go to Hell
+  H2 Introduction
+    H3 Necessary Tools to Run this Story
+  H2 First Arc: Ruined Temple
+    H3 Obtaining Information
+      H4 To the Players
+    H3 Locating the Temple
+      H4 To the Players
+      H4 The Priest
+      H4 To the Players
+    H3 The Battle Within the Temple
+    H3 The Opening of the Hellish Gateway
+  H2 Second Arc: Sins
+    H3 Seven sins challenge
+    H3 Challenges in Alphabetical Order
+      H4 Envy
+      H4 Gluttony
+      H4 Greed
+      H4 Lust
+      H4 Pride
+      H4 Sloth
+      H4 Wrath
+  H2 Balronaz
+    H3 Balronaz
+    H3 To the Players
+  H2 Third Arc: Escape From Hell
+    H3 To the South Gate
+      H4 The duergar priest
+  H2 Adventure Information and Tables  [inserted]
+  H2 7 Deadly Sins Cards  [inserted]
+H1 Back Matter  [inserted]
+  H2 Golden Dungeons
+  H2 OPEN GAME LICENSE Version 1.0a
+  H2 Publisher Credit
+  H2 Contents
+  H2 Hello and Greetings
+    H3 Read Before Beginning Anything
+      H4 Necessary Tools to Run this Story

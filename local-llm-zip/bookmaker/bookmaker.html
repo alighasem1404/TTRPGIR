@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Maker · Euphoria Content Lab</title>
+    <meta name="description" content="Private Markdown to JSON book preparation tool." />
+    <link rel="stylesheet" href="styles.css?v=37" />
+  </head>
+  <body>
+    <div class="app-shell maker-page">
+      <header class="topbar">
+        <div class="brand-mark" aria-label="Euphoria Content Lab">
+          <span class="brand-glyph">✦</span>
+          <span><strong>EUPHORIA</strong><small>CONTENT LAB <span id="appVersion" class="brand-version">v—</span></small></span>
+        </div>
+        <div class="topbar-center">
+          <span class="eyebrow">PRIVATE BOOK MAKER</span>
+          <span class="source-status" id="sourceStatus"><i></i> Loading demo…</span>
+        </div>
+        <a class="file-loader" href="index.html">Open reader</a>
+        <label class="file-loader" for="mdInput">Import Markdown</label>
+        <label class="file-loader" for="jsonInput">Open ZIP or JSON</label>
+        <button id="reloadImages" class="file-loader" type="button">Reload images</button>
+        <button id="exportButton" class="export-button" type="button" disabled>Export JSON</button>
+        <input id="mdInput" type="file" accept=".txt,.md,text/plain,text/markdown" />
+        <input id="jsonInput" type="file" accept=".json,.zip,application/json,application/zip,application/x-zip-compressed" hidden />
+      </header>
+
+      <main class="workspace maker-workspace">
+        <aside class="sidebar maker-sidebar">
+          <div class="book-card">
+            <div class="book-card-art"><span>✦</span><span>BOOK<br />MAKER</span></div>
+            <div class="book-card-copy">
+              <span class="eyebrow">PREPARATION MODE</span>
+              <h1 id="bookTitle">Euphoria Demo</h1>
+              <p id="bookDescription">Import Markdown, prepare the package, and export JSON.</p>
+              <div class="book-meta"><span id="pageCount">— entries</span><span id="themeLabel">JSON v1</span></div>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="section-heading"><span>Entries</span><span class="section-count" id="contentsCount">—</span></div>
+            <label class="search-box">
+              <span>⌕</span>
+              <input id="searchInput" type="search" placeholder="Search entries" autocomplete="off" />
+            </label>
+            <button id="toggleContentsParts" class="contents-toggle-all" type="button" hidden>Collapse all parts</button>
+            <nav id="contents" class="contents" aria-label="Book entries"></nav>
+          </div>
+
+          <div class="sidebar-footer"><span class="status-dot"></span><span>Private preparation tool</span></div>
+        </aside>
+
+        <section class="reader-area">
+          <div class="reader-toolbar">
+            <div><span class="eyebrow">PACKAGE PREVIEW</span><strong id="currentLabel">Welcome</strong></div>
+            <div class="page-controls">
+              <button id="toggleBookEditing" class="export-button" type="button" aria-pressed="false">Edit preview</button>
+              <button id="previousButton" class="icon-button" type="button" aria-label="Previous content entry">←</button>
+              <span><b id="currentPage">1</b><em>/</em><span id="totalPages">—</span></span>
+              <button id="nextButton" class="icon-button" type="button" aria-label="Next content entry">→</button>
+            </div>
+          </div>
+          <div class="reader-stage"><div id="pageViewport" class="page-viewport" aria-live="polite"></div></div>
+          <div class="reader-footer"><span id="pageHint">This is the package preview. Export when the structure is ready.</span><button id="sourceToggle" class="text-button" type="button">Show JSON entry</button></div>
+          <pre id="sourceSlice" class="source-slice" hidden></pre>
+        </section>
+
+        <aside class="inspector maker-inspector" aria-label="Book preparation and settings">
+          <div class="maker-panel">
+            <span class="eyebrow">WORKFLOW</span>
+            <h2>Prepare this book</h2>
+            <p>Source decisions stay here. The published reader only receives the finished package.</p>
+            <div class="maker-steps">
+              <div class="maker-step active"><b>01</b><span>Import Markdown</span></div>
+              <div class="maker-step active"><b>02</b><span>Edit headings</span></div>
+              <div class="maker-step"><b>03</b><span>Export to reader</span></div>
+            </div>
+            <div class="heading-actions">
+              <button id="reprocessBook" type="button" disabled>Reprocess book</button>
+              <button id="openChatSync" type="button" class="ai-launch-button">Live Chat Sync</button>
+              <button id="openAiAssistant" type="button">Local AI Assistant</button>
+              <button id="restoreFromMarkdown" type="button" disabled>Restore from Markdown</button>
+              <button id="openHeadings" type="button" disabled>Edit headings</button>
+              <button id="undoHeadings" type="button" disabled>Undo heading edit</button>
+            </div>
+            <div class="heading-actions">
+              <button id="organizeBook" type="button">Organize book</button>
+              <button id="editSectionRules" type="button">Section rules</button>
+              <button id="reviewSourceItems" type="button">Homebrewery items</button>
+              <button id="replaceBookText" type="button">Find and replace</button>
+              <button id="undoBookReplacement" type="button" disabled>Undo replacement</button>
+              <button id="setImageCaptions" type="button">Image captions</button>
+            </div>
+            <label class="edition-field">Export edition
+              <select id="exportEdition"><option value="full">Full book</option><option value="player">Player edition</option></select>
+            </label>
+            <div class="heading-actions">
+              <button id="attachPdf" type="button" disabled>Attach matching PDF</button>
+              <button id="reviewPdf" type="button" hidden>Review PDF</button>
+              <button id="openImageRecovery" type="button" hidden>Recover images</button>
+              <button id="removePdf" type="button" hidden>Remove PDF</button>
+              <input id="pdfInput" type="file" accept=".pdf,application/pdf" hidden />
+            </div>
+            <p id="pdfAttachmentStatus" class="pdf-status" role="status"></p>
+          </div>
+
+          <div class="inspector-heading"><span class="eyebrow">BUILD SUMMARY</span><span class="live-badge">PRIVATE</span></div>
+          <h2>Canonical package</h2>
+          <p class="inspector-intro">The preview is rendered from the same JSON structure that will be sent to the reader.</p>
+          <details class="theme-panel">
+            <summary class="section-heading theme-heading"><span>BOOK THEME</span><span id="cssTokenCount">—</span></summary>
+            <label class="theme-field" for="themePreset">Palette</label>
+            <select id="themePreset" class="theme-select">
+              <option value="source">Source CSS palette</option>
+              <option value="classic">Euphoria classic</option>
+              <option value="midnight">Midnight archive</option>
+              <option value="ember">Ember parchment</option>
+              <option value="custom">Custom palette</option>
+            </select>
+            <div id="themeSwatches" class="theme-swatches" aria-label="Current theme colors"></div>
+            <p id="themeNote" class="theme-note">Reads safe color variables from the Markdown header.</p>
+            <div class="palette-color-heading">Set palette colors</div>
+            <div id="paletteColorControls" class="palette-color-controls" aria-label="Set book palette colors"></div>
+          </details>
+          <div class="stat-grid">
+            <div class="stat-card"><b id="statPages">—</b><span>entries</span></div>
+            <div class="stat-card"><b id="statImages">—</b><span>assets</span></div>
+            <div class="stat-card"><b id="statTables">—</b><span>tables</span></div>
+            <div class="stat-card"><b id="statDirectives">—</b><span>blocks</span></div>
+          </div>
+          <div class="support-card"><span class="support-icon">✓</span><div><strong>Ready to export</strong><p>JSON includes content, assets, conversion details, and the palette that colors every image frame.</p></div></div>
+          <div class="support-card muted-card"><span class="support-icon">→</span><div><strong>Next step</strong><p>Open the exported package in index.html to test the independent reader.</p></div></div>
+        </aside>
+      </main>
+      <dialog id="chatSync" class="ai-dialog" aria-labelledby="chatSyncTitle">
+        <div class="heading-dialog-header"><div><span class="eyebrow ai-eyebrow">CHATGPT WORKSPACE</span><h2 id="chatSyncTitle">Live Chat Sync</h2></div><form method="dialog"><button type="submit">Close</button></form></div>
+        <div class="ai-connection-row"><p id="syncConnection" class="ai-connection" role="status"><span class="ai-connection-dot" aria-hidden="true"></span><span id="syncConnectionText">No active session.</span><small id="syncConnectionDetail"></small></p><button id="syncRefresh" type="button">Check now</button></div>
+        <div class="ai-layout">
+          <section class="ai-settings">
+            <h3>1. Pair your chat</h3>
+            <details id="syncLocalHelp" class="ai-setup-help" hidden>
+              <summary>Local connection setup (PowerShell)</summary>
+              <p><strong>For local testing only.</strong> Open a new Windows PowerShell window from the Start menu. VS Code and administrator access are not required.</p>
+              <p>Copy and paste this command, press Enter, and enter the path to your local TTRPGIR project folder (for example, <code>C:\Projects\TTRPGIR</code>). Node.js 24 or newer must be installed.</p>
+              <textarea id="syncLocalCommand" rows="5" readonly aria-label="Local sync PowerShell startup command">&amp; { $folder = (Read-Host 'Full path to your TTRPGIR project folder').Trim().Trim('"'); if (!$folder) { Write-Warning 'No folder provided.'; return }; $entry = Join-Path -Path $folder -ChildPath 'scripts\book-sync-server.mjs'; if (!(Test-Path -LiteralPath $entry -PathType Leaf)) { Write-Warning 'Cannot find the sync server. Check the project folder.'; return }; if (!(Get-Command node -ErrorAction SilentlyContinue)) { Write-Warning 'Install Node.js 24 or newer first.'; return }; node $entry }</textarea>
+              <button id="syncCopyLocalCommand" type="button">Copy PowerShell command</button>
+              <p class="ai-small">Keep PowerShell open. Return here and click Check now; the indicator turns green when the server responds. This local address cannot receive real ChatGPT actions. Once the shared HTTPS service is deployed, hosted Bookmaker users need only their browser.</p>
+            </details>
+            <div id="syncSetup">
+              <p>Use the same Bookmaker GPT conversation to analyze, revise and publish the book. No local AI installation is needed.</p>
+              <details id="syncAdvanced"><summary>Sync service settings</summary><label>Service URL<input id="syncUrl" type="url" autocomplete="off" placeholder="https://your-sync-service.example"></label></details>
+              <label>Session title<input id="syncTitle" maxlength="160" placeholder="Book title"></label>
+              <label id="syncInviteField" hidden>Pilot access code<input id="syncInvite" type="password" maxlength="256" autocomplete="off" placeholder="Supplied by the Bookmaker owner"></label>
+              <p class="ai-small">The service stores only published Markdown revisions and feedback in a private session (expires after 30 days of inactivity).</p>
+              <button id="syncCreate" type="button" disabled>Create private session</button>
+              <p id="syncSetupHint" class="ai-small"></p>
+            </div>
+            <div id="syncPair" hidden>
+              <p id="syncSessionTitle"></p>
+              <p class="ai-small">Copy the private chat code and paste it into your Bookmaker GPT chat with the original book. Keep that conversation for all revisions.</p>
+              <button id="syncCopyCode" type="button">Copy chat code</button>
+              <p id="syncGptStatus" class="ai-small" role="status"></p>
+              <a id="syncOpenGpt" class="sync-link" target="_blank" rel="noopener noreferrer" hidden>Open Bookmaker GPT ↗</a>
+              <details><summary>Show private chat code</summary><textarea id="syncCode" rows="3" readonly aria-label="Private chat code"></textarea></details>
+              <p class="ai-small">Keep the code private. It lets the chat publish revisions and read feedback.</p>
+              <button id="syncDelete" type="button">End and delete session</button>
+              <button id="syncForget" type="button" hidden>Forget disconnected session</button>
+            </div>
+          </section>
+          <section class="ai-work">
+            <h3>2. Preview chat revisions</h3>
+            <p id="syncRevision">Waiting for a published Markdown file.</p>
+            <label class="sync-checkbox"><input id="syncAuto" type="checkbox" checked> Auto-update a clean preview</label>
+            <p id="syncProtection" class="ai-small">The first revision requires approval. Local book edits and images always pause automatic updates.</p>
+            <div class="ai-actions"><button id="syncPreview" type="button" disabled>Preview latest revision</button><button id="syncDownload" type="button" disabled>Download revision</button></div>
+            <h3>3. Send review feedback</h3>
+            <p id="syncFeedbackContext" class="ai-small">Review a revision, then describe the changes for your chat.</p>
+            <label>What should GPT change?<textarea id="syncFeedback" rows="4" maxlength="5000" placeholder="For example: make these two locations separate entries."></textarea></label>
+            <label class="sync-checkbox"><input id="syncEntry" type="checkbox" checked> Include the current entry title</label>
+            <div class="ai-actions"><button id="syncSendFeedback" type="button" disabled>Send feedback</button><button id="syncCopyRequest" type="button" disabled>Copy revision request for chat</button></div>
+            <details id="syncHistory"><summary>Sent feedback</summary><div id="syncFeedbackList"></div></details>
+          </section>
+        </div>
+        <p id="syncStatus" class="ai-status" role="status"></p>
+      </dialog>
+      <dialog id="aiAssistant" class="ai-dialog" aria-labelledby="aiTitle">
+        <div class="heading-dialog-header"><div><span class="eyebrow ai-eyebrow">LOCAL AI WORKSPACE</span><h2 id="aiTitle">AI Assistant</h2></div><form method="dialog"><button type="submit">Close</button></form></div>
+        <div class="ai-connection-row"><p id="aiConnection" class="ai-connection checking" role="status" aria-live="polite"><span id="aiConnectionIndicator" class="ai-connection-dot" aria-hidden="true"></span><span id="aiConnectionText">Checking local companion…</span><small id="aiConnectionDetail"></small></p><button id="aiConnect" type="button">Check connection</button></div>
+        <div id="aiSetupHelp" class="ai-setup-help" hidden>
+          <strong id="aiSetupTitle">Start the companion from your Git checkout</strong>
+          <p id="aiSetupDescription">Pull the latest Git version and run the startup command on this computer. It checks prerequisites, offers to install missing tools, and starts the local service. Keep its terminal open.</p>
+          <div class="ai-start-command"><code id="aiStartCommand">.\Start-Bookmaker-AI.cmd</code><button id="aiCopyStart" type="button">Copy command</button></div>
+          <p class="ai-small" id="aiSetupHint">Connection is checked automatically while this panel is open. A browser cannot run the startup command directly.</p>
+          <a id="aiOpenLocal" href="http://127.0.0.1:5510/bookmaker.html" target="_blank" rel="noopener noreferrer" hidden>Open local AI Bookmaker ↗</a>
+        </div>
+        <div id="aiPairPanel" class="ai-setup-help" hidden>
+          <strong>Connect this browser to your computer</strong>
+          <p>Enter the one-time code printed in the local AI service terminal. This authorizes only this Bookmaker origin to request AI operations; it does not send a book or start a model.</p>
+          <div class="ai-start-command"><input id="aiPairCode" aria-label="One-time pairing code" placeholder="XXXXX-XXXXX" maxlength="12" autocomplete="off"><button id="aiPairButton" type="button">Pair securely</button></div>
+          <p id="aiPairStatus" class="ai-small" role="status"></p>
+        </div>
+        <button id="aiUnpair" type="button" hidden>Disconnect this browser</button>
+        <div class="ai-layout">
+          <section class="ai-settings" aria-label="AI settings">
+            <h3>Settings</h3>
+            <label>Review mode<select id="aiMode"><option value="gpt">GPT only (recommended)</option><option value="claude">Claude only</option><option value="both">Both — cross-review</option></select></label>
+            <label id="aiGptModelField">GPT model<input id="aiGptModel" placeholder="CLI default" autocomplete="off" maxlength="100"></label>
+            <label id="aiClaudeModelField">Claude model<input id="aiClaudeModel" placeholder="CLI default" autocomplete="off" maxlength="100"></label>
+            <p class="ai-small">Uses your locally authenticated subscriptions. Models and mode apply to new jobs; existing jobs retain their original settings.</p>
+            <details id="aiHostedSetup" class="ai-diagnostics"><summary>One-time setup command (hosted site)</summary><p id="aiHostedSetupNote" class="ai-small"></p><textarea id="aiHostedCommand" readonly rows="5" aria-label="Hosted one-time PowerShell setup command"></textarea><button id="aiCopyHosted" type="button">Copy hosted setup command</button></details>
+            <details class="ai-diagnostics"><summary>Setup &amp; diagnostics</summary><button id="aiDiagnose" type="button">Check requirements</button><div id="aiRequirements" role="status"></div></details>
+          </section>
+          <section class="ai-work" aria-label="AI book processing">
+            <h3>1. General preparation</h3><p>Analyze the original Markdown with V2, including heading hierarchy and publication material placement. Review the candidate before replacing the current preview.</p>
+            <button id="aiPrepare" type="button" disabled>Analyze &amp; prepare book</button>
+            <h3>2. Book-specific corrections</h3><label>Scope<select id="aiScope"><option value="entry">Current entry</option><option value="adjacent">Current and neighboring entries</option><option value="book">Entire book</option></select></label>
+            <label>What should the AI fix?<textarea id="aiInstruction" rows="3" maxlength="5000" placeholder="Move the location image into the next entry, above its description."></textarea></label>
+            <button id="aiRepair" type="button" disabled>Propose corrections</button>
+            <p class="ai-small">Only the selected source or entries are sent when you approve a request. Repairs can relocate intact content blocks and adjust subordinate headings; they never invent missing text.</p>
+            <section id="aiJob" class="ai-job" hidden><h3>Job progress</h3><p id="aiJobStatus" role="status"></p><div class="ai-actions"><button id="aiResume" type="button" hidden>Resume job</button><button id="aiCancel" type="button" hidden>Cancel</button></div><details><summary>Progress log</summary><pre id="aiJobLog"></pre></details><details id="aiProviderDetails" hidden><summary>Provider failure details</summary><pre id="aiProviderLog"></pre><button id="aiCopyProviderLog" type="button">Copy provider diagnostics</button></details><p id="aiUsage" class="ai-small"></p></section>
+            <section id="aiReview" class="ai-review" hidden><h3>3. Review proposed changes</h3><p id="aiSummary"></p><div id="aiChanges"></div><h4>Book-specific issues</h4><div id="aiIssues"></div><details id="aiReportDetails" hidden><summary>Complete structural audit</summary><pre id="aiReport"></pre></details><div class="ai-actions"><button id="aiApply" type="button">Apply to preview</button><button id="aiDownload" type="button" hidden>Download Markdown</button><button id="aiUndo" type="button" hidden>Undo AI changes</button></div></section>
+            <p id="aiStatus" role="status" class="ai-status"></p>
+          </section>
+        </div>
+      </dialog>
+      <dialog id="bookRestore" aria-labelledby="restoreTitle">
+        <div class="heading-dialog-header">
+          <h2 id="restoreTitle">Restore from Markdown</h2>
+          <form method="dialog"><button type="submit">Close</button></form>
+        </div>
+        <p>Compare the original Markdown with your open book. Restore missing images or recover monster stat-block grouping. Your existing text, tables and image replacements will not be replaced. Apply each restore type separately.</p>
+        <div class="restore-source">
+          <label>Original Markdown <input id="restoreMarkdownInput" type="file" accept=".md,.markdown,.txt,text/plain,text/markdown"></label>
+          <button id="restoreUseSource" type="button" hidden>Use current Markdown</button>
+        </div>
+        <p id="restoreStatus" class="heading-hint" role="status"></p>
+        <section id="restoreReview" hidden>
+          <p id="restoreSourceWarning" class="heading-hint"></p>
+          <label class="restore-kind">Restore type <select id="restoreKind"><option value="images">Missing images</option><option value="stats">Stat blocks</option></select></label>
+          <section id="restoreImageReview">
+          <p id="restoreSummary"></p>
+          <div class="restore-toolbar">
+            <button id="restoreSelectSuggested" type="button">Select suggested</button>
+            <button id="restoreClearSelection" type="button">Clear selection</button>
+            <span id="restoreSelection" aria-live="polite">0 selected</span>
+          </div>
+          <p class="heading-hint">Some images may have been removed intentionally or replaced with bundled artwork. Review each selection, especially items marked for review.</p>
+          <ul id="restoreRows" class="restore-rows"></ul>
+          <div class="heading-dialog-actions">
+            <button id="applyRestore" type="button" disabled>Restore selected images</button>
+          </div>
+          </section>
+          <section id="restoreStatReview" hidden>
+            <p id="restoreStatSummary"></p>
+            <div class="restore-toolbar">
+              <button id="restoreStatSelectSuggested" type="button">Select suggested</button>
+              <button id="restoreStatClearSelection" type="button">Clear selection</button>
+              <span id="restoreStatSelection" aria-live="polite"></span>
+            </div>
+            <p class="heading-hint">Recover the original monster wrapper by grouping existing blocks. Review the first and last included block. Optional legacy entry merges keep all content in its current order, but remove the old monster entry from navigation.</p>
+            <ul id="restoreStatRows" class="restore-rows"></ul>
+            <div class="heading-dialog-actions">
+              <button id="applyStatRestore" type="button" disabled>Recover selected stat blocks</button>
+            </div>
+          </section>
+        </section>
+      </dialog>
+      <dialog id="bookReprocess" aria-labelledby="reprocessTitle">
+        <div class="heading-dialog-header">
+          <h2 id="reprocessTitle">Reprocess book</h2>
+        </div>
+        <p>Check the loaded book against the latest conversion rules without reimporting its Markdown.</p>
+        <p id="reprocessSummary" role="status"></p>
+        <ul id="reprocessResults" class="reprocess-results"></ul>
+        <p class="heading-hint">Existing content, edits, images, and palette are retained. Your original file is not overwritten; export the updated book after applying.</p>
+        <div class="heading-dialog-actions">
+          <form method="dialog"><button type="submit">Close</button></form>
+          <button id="applyReprocess" type="button" disabled>Apply updates</button>
+        </div>
+      </dialog>
+      <dialog id="headingEditor" aria-labelledby="headingEditorTitle">
+        <div class="heading-dialog-header">
+          <h2 id="headingEditorTitle">Edit headings</h2>
+          <form method="dialog"><button type="submit">Cancel</button></form>
+        </div>
+        <section id="headingEditView">
+          <label class="heading-search">Search headings
+            <input id="headingSearch" type="search" autocomplete="off" autofocus />
+          </label>
+          <div class="heading-bulk">
+            <label><input id="selectHeadings" type="checkbox" /> Select visible</label>
+            <span id="headingSelection" aria-live="polite"></span>
+            <label>Bulk level change
+              <select id="headingBulkOperation">
+                <option value="up">Promote one level</option>
+                <option value="down">Demote one level</option>
+                <option value="1">Set to H1</option>
+                <option value="2">Set to H2</option>
+                <option value="3">Set to H3</option>
+                <option value="4">Set to H4</option>
+                <option value="5">Set to H5</option>
+                <option value="6">Set to H6</option>
+              </select>
+            </label>
+            <button id="updateSelectedHeadings" type="button" disabled>Update selected</button>
+          </div>
+          <p id="headingEntryHint" class="heading-hint"></p>
+          <div id="headingRows" class="heading-columns" role="group" aria-label="Markdown headings by level"></div>
+          <p id="headingEmpty" class="heading-hint" hidden>No matching headings.</p>
+          <p id="headingMessage" class="heading-hint" role="status"></p>
+          <div class="heading-dialog-actions">
+            <button id="previewHeadings" type="button" disabled>Preview changes</button>
+          </div>
+        </section>
+        <section id="headingPreviewView" hidden>
+          <h3 id="headingPreviewTitle" tabindex="-1">Table of contents preview</h3>
+          <p id="headingPreviewSummary" class="heading-hint"></p>
+          <ol id="headingPreviewContents" class="heading-preview-contents"></ol>
+          <div class="heading-dialog-actions">
+            <button id="backToHeadingEdit" type="button">Back to edits</button>
+            <button id="applyHeadings" type="button">Apply changes</button>
+          </div>
+        </section>
+      </dialog>
+      <dialog id="bookEditing" aria-labelledby="bookEditingTitle">
+        <header class="pdf-toolbar"><h2 id="bookEditingTitle"></h2><form method="dialog"><button>Close</button></form></header>
+        <form id="bookEditingForm"><div id="bookEditingFields"></div><p id="bookEditingStatus" role="status"></p></form>
+      </dialog>
+      <dialog id="imageRecovery" aria-labelledby="imageRecoveryTitle">
+        <div class="pdf-toolbar">
+          <h2 id="imageRecoveryTitle">Recover images</h2>
+          <form method="dialog"><button type="submit">Close</button></form>
+        </div>
+        <form id="recoverySetup" hidden>
+          <fieldset>
+            <legend>Suggest filenames for all recovered images using</legend>
+            <label><input type="radio" name="recoveryNaming" value="h2" checked /> H2 heading</label>
+            <label><input type="radio" name="recoveryNaming" value="h3" /> Nearest H3 heading</label>
+          </fieldset>
+          <button type="submit">Start recovery</button>
+        </form>
+        <div id="recoveryActions" class="pdf-toolbar" hidden>
+          <p id="recoveryStatus" class="pdf-status" role="status"></p>
+          <button id="scanImageLinks" type="button">Check image links again</button>
+          <button id="cancelImageScan" type="button" hidden>Cancel scan</button>
+          <button id="viewRecoveredPreview" type="button" hidden>View in preview</button>
+        </div>
+        <div id="recoveryLayout" class="recovery-layout" hidden>
+          <div id="recoveryPdfPane" aria-label="Matching PDF"></div>
+          <div id="recoveryReview" hidden>
+            <nav class="pdf-toolbar" aria-label="Images to recover">
+              <button id="previousRecovery" type="button">Previous image</button>
+              <button id="nextRecovery" type="button">Next image</button>
+              <span id="recoveryPosition" aria-live="polite"></span>
+            </nav>
+            <form id="jumpRecoveryPage" class="pdf-toolbar">
+              <label><span id="recoveryPageLabel">Markdown page</span> <input id="recoveryPageNumber" type="number" min="1" required /></label>
+              <button type="submit">Jump to image</button>
+              <button id="nextRecoveryPage" type="button">Next Markdown page</button>
+            </form>
+            <p id="recoveryContext"></p>
+            <form id="recoveryForm" hidden>
+              <div class="recovery-field">
+                <label for="recoveryFileName">WebP filename</label>
+                <input id="recoveryFileName" type="text" dir="auto" maxlength="96" required />
+                <label for="recoveryCaption">Reader caption</label>
+                <input id="recoveryCaption" type="text" dir="auto" />
+              </div>
+              <img id="recoveryChosenImage" alt="Selected replacement image" hidden />
+              <div class="pdf-toolbar">
+                <button id="applyRecovery" type="submit" disabled>Apply replacement &amp; continue</button>
+                <button id="skipRecovery" type="button">Skip image</button>
+                <button id="restoreRecovery" type="button" hidden>Restore original link</button>
+              </div>
+            </form>
+            <p id="recoveryConfidence" class="pdf-status" role="status"></p>
+            <ul id="recoveryCandidates" aria-label="Suggested PDF images"></ul>
+          </div>
+        </div>
+      </dialog>
+      <dialog id="pdfInspector" aria-labelledby="pdfInspectorTitle">
+        <div class="pdf-toolbar">
+          <h2 id="pdfInspectorTitle">Review PDF</h2>
+          <form method="dialog"><button type="submit">Close</button></form>
+        </div>
+        <div id="pdfInspectorHome"><div id="pdfReviewPane">
+        <div class="pdf-toolbar">
+          <button id="pdfPrevious" type="button">Previous page</button>
+          <form id="jumpPdfPage" class="pdf-page-jump">
+            <label>PDF page <input id="pdfPageNumber" type="number" min="1" value="1" required /></label>
+            <span id="pdfPageTotal"></span>
+            <button type="submit">Go</button>
+          </form>
+          <button id="pdfNext" type="button">Next page</button>
+        </div>
+        <p id="pdfPageStatus" class="pdf-status" role="status"></p>
+        <div id="pdfPageBody" class="pdf-page-layout" hidden>
+          <section aria-label="Page preview">
+            <div class="pdf-toolbar">
+              <button id="pdfCrop" type="button" aria-pressed="false">Select crop</button>
+              <button id="pdfSaveCrop" type="button" disabled>Download crop</button>
+              <button id="pdfUseCrop" type="button" disabled hidden>Use crop as replacement</button>
+            </div>
+            <p id="pdfCropHint" hidden>Drag a rectangle over the figure you want to save.</p>
+            <div id="pdfPreviewStage">
+              <canvas id="pdfPageCanvas" aria-label="Rendered PDF page"></canvas>
+              <div id="pdfImageHighlight" aria-hidden="true" hidden></div>
+              <div id="pdfCropOutline" aria-hidden="true" hidden></div>
+            </div>
+          </section>
+          <section aria-label="PDF page contents">
+            <details id="pdfEmbeddedImages" open>
+              <summary>Embedded images</summary>
+              <p id="pdfImageSummary"></p>
+              <ul id="pdfImages"></ul>
+            </details>
+            <details>
+              <summary>Page text</summary>
+              <pre id="pdfPageText"></pre>
+            </details>
+          </section>
+        </div>
+        </div></div>
+      </dialog>
+      <dialog id="bookZipExport" aria-labelledby="bookZipExportTitle">
+        <h2 id="bookZipExportTitle">Export book ZIP</h2>
+        <p id="bookZipExportStatus" role="status"></p>
+        <div class="heading-dialog-actions">
+          <form method="dialog"><button type="submit">Cancel</button></form>
+          <button id="downloadBookZip" type="button" disabled>Download ZIP</button>
+        </div>
+      </dialog>
+      <div id="notice" class="notice" role="status" hidden></div>
+    </div>
+    <script src="app-version.js?v=3"></script>
+    <script src="image-viewer.js?v=2"></script>
+    <script src="vendor/jszip-3.10.1/jszip.min.js"></script>
+    <script src="book-archive.js?v=4"></script>
+    <script src="book-contents.js?v=6"></script>
+    <script src="app.js?v=36"></script>
+    <script src="book-restore.js?v=4"></script>
+    <script src="book-stat-restore.js?v=2"></script>
+    <script src="book-reprocessing.js?v=4"></script>
+    <script src="book-editing.js?v=15"></script>
+    <script src="pdf-import.js?v=7" data-pdf-engine="https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/"></script>
+    <script src="image-recovery.js?v=7"></script>
+    <script src="book-ai.js?v=5" defer></script>
+    <script src="book-sync-config.js?v=1"></script>
+    <script src="book-sync.js?v=3" defer></script>
+  </body>
+</html>

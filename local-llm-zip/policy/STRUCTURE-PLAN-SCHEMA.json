@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sourceSha256", "status", "bookPurpose", "architecture", "coverage", "headingEdits", "insertions", "moves", "issues", "reviewSummary"],
+  "properties": {
+    "sourceSha256": { "type": "string" },
+    "status": { "type": "string", "enum": ["ready", "incomplete"] },
+    "bookPurpose": { "type": "string" },
+    "architecture": { "type": "string" },
+    "coverage": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["chunk", "summary"], "properties": { "chunk": { "type": "string" }, "summary": { "type": "string" } } } },
+    "headingEdits": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["anchors", "level", "title", "reason"], "properties": { "anchors": { "type": "array", "items": { "type": "string" } }, "level": { "type": "integer" }, "title": { "type": "string" }, "reason": { "type": "string" } } } },
+    "insertions": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["beforeLine", "level", "title", "reason"], "properties": { "beforeLine": { "type": "integer" }, "level": { "type": "integer" }, "title": { "type": "string" }, "reason": { "type": "string" } } } },
+    "moves": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["startLine", "endLine", "beforeLine", "reason"], "properties": { "startLine": { "type": "integer" }, "endLine": { "type": "integer" }, "beforeLine": { "type": "integer" }, "reason": { "type": "string" } } } },
+    "issues": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["line", "description"], "properties": { "line": { "type": "integer" }, "description": { "type": "string" } } } },
+    "reviewSummary": { "type": "string" }
+  }
+}
