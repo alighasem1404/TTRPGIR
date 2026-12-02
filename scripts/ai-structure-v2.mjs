@@ -188,6 +188,20 @@ function frontMatterRange(ctx, plan) {
   return { startLine: start, endLine: boundary - 1, introductionLine: intro };
 }
 
+export function publicationRange(lines) {
+  const structure = scanStructure(lines);
+  const range = frontMatterRange({ lines, structure, anchors: anchorsFor(lines, structure) }, { insertions: [], headingEdits: [] });
+  if (!range) return null;
+  const page = lines.slice(0, range.introductionLine - 1).findLastIndex(isPage) + 1;
+  const prelude = lines.slice(page, range.introductionLine - 1);
+  // Artwork before the heading on the Introduction's own printed page belongs with it.
+  if (page > range.startLine && page <= range.endLine && !crosses(structure.atomic, page) &&
+    prelude.every((line) => !line.trim() || /^\s*(?:!\[|:+\s*$|\{\{(?:pageNumber|insideCover)\b)/i.test(line))) {
+    return { ...range, endLine: page - 1 };
+  }
+  return range;
+}
+
 function chunkIndex(lines) {
   const out = [];
   for (let start = 1; start <= lines.length; start += 400) {

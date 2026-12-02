@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import vm from "node:vm";
-import { scanStructure } from "./ai-structure-v2.mjs";
+import { publicationRange, scanStructure } from "./ai-structure-v2.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -85,6 +85,46 @@ function sourceTargets(engine, source, book, fileName) {
     unmappedLines: [...eligible].filter((line) => !seen.has(line)) };
 }
 
+function frontMatterBoundary(engine, source, book, fileName, config, warnings) {
+  const lines = source.split(/\r?\n/);
+  const range = publicationRange(lines);
+  if (!range) return null;
+  const { startLine, endLine, introductionLine } = range;
+  const parse = (text) => engine.buildBookPackage(text, fileName, engine.parseDocument(text, config), config);
+  const prefix = parse(lines.slice(0, endLine).join("\n"));
+  const rest = parse([...lines.slice(0, startLine - 1), ...lines.slice(endLine)].join("\n"));
+  const blockCount = prefix.entries.reduce((count, entry) => count + entry.blocks.length, 0);
+  const original = book.entries.flatMap(({ blocks }) => blocks);
+  if (!blockCount) return null;
+  // Compare the two independent parses with both sides of the original split.
+  // A change in IDs from parsing separately does not change the source content.
+  const signature = (blocks, assets) => {
+    const sourceById = new Map(assets.map(({ id, src }) => [id, src]));
+    const statGroups = new Map();
+    return JSON.stringify(blocks.map((block) => {
+      const item = { ...block };
+      if (item.type === "image") item.assetId = sourceById.get(item.assetId);
+      if (item.statBlock) {
+        if (!statGroups.has(item.statBlock)) statGroups.set(item.statBlock, statGroups.size);
+        item.statBlock = statGroups.get(item.statBlock);
+      }
+      return item;
+    }));
+  };
+  const matches = (part, blocks) => signature(part.entries.flatMap((entry) => entry.blocks), part.assets) === signature(blocks, book.assets);
+  const splitGroup = original[blockCount - 1]?.statBlock && original[blockCount - 1].statBlock === original[blockCount]?.statBlock;
+  if (!original[blockCount] || splitGroup || !matches(prefix, original.slice(0, blockCount)) || !matches(rest, original.slice(blockCount))) {
+    warnings.push(`Could not verify the boundary before the Introduction at source line ${introductionLine}. Review this move manually.`);
+    return null;
+  }
+  const target = { line: introductionLine, raw: lines[introductionLine - 1], before: lines[introductionLine - 2] ?? "", after: lines[introductionLine] ?? "" };
+  if ([target.raw, target.before, target.after].some((value) => value.length > 4096)) {
+    warnings.push(`The Introduction at source line ${introductionLine} exceeds the locator limits.`);
+    return null;
+  }
+  return { startLine, endLine, target, blockCount };
+}
+
 async function bundleImages(book, mappingDir, sourceSha256, engine) {
   const folder = await realpath(mappingDir);
   const reviewBytes = await readFile(join(folder, "image-review.json"));
@@ -159,17 +199,19 @@ export async function prepareBook(sourcePath, mappingDir) {
   const parsed = engine.parseDocument(source, config);
   const book = JSON.parse(JSON.stringify(engine.buildBookPackage(source, fileName, parsed, config)));
   const { anchors, lineCount, warnings, unmappedLines } = sourceTargets(engine, source, book, fileName);
+  const frontMatter = frontMatterBoundary(engine, source, book, fileName, config, warnings);
   const sourceSha256 = await engine.bookInstructions.digest(sourceBytes);
   const { files, bundled, unresolved } = await bundleImages(book, mappingDir, sourceSha256, engine);
   book.source.sourceHash = sourceSha256;
   engine.validateBookPackage(book);
   const bookSha256 = await engine.bookInstructions.bookDigest(book);
   const images = [...new Map(bundled.map(({ path, sha256 }) => [path, { path, sha256 }])).values()].sort((a, b) => a.path.localeCompare(b.path));
-  const manifest = { format: "ttrpg-bookmaker-prepared", version: 1, sourceSha256, bookSha256, lineCount, anchors, images, unresolvedImages: unresolved.length };
+  const manifest = { format: "ttrpg-bookmaker-prepared", version: 2, sourceSha256, bookSha256, lineCount, anchors, images,
+    unresolvedImages: unresolved.length, frontMatter };
   const blob = await engine.bookArchive.pack(book, files, manifest);
   const reopened = await engine.bookArchive.open(blob, engine.validateBookPackage, new AbortController().signal, { prepared: true });
   await engine.bookInstructions.verifyPrepared(reopened);
-  return { blob, report: { sourceSha256, bookSha256, lineCount, mappedTargets: anchors.length, unmappedLines, bundled, unresolved, warnings } };
+  return { blob, report: { sourceSha256, bookSha256, lineCount, mappedTargets: anchors.length, unmappedLines, bundled, unresolved, warnings, frontMatter } };
 }
 
 async function main([mode, source, input, output]) {

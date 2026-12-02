@@ -6,6 +6,10 @@
   const fields = (object, keys) => object && typeof object === "object" && !Array.isArray(object) &&
     Object.keys(object).length === keys.length && keys.every((key) => Object.hasOwn(object, key));
   const copy = (value) => JSON.parse(JSON.stringify(value));
+  const boundary = (block) => !block.statBlock && block.type === "heading" && block.level <= 2 ? block.level : 0;
+  const locator = (value, max) => fields(value, ["line", "raw", "before", "after"]) && integer(value.line, 1, max) &&
+    [value.raw, value.before, value.after].every((part) => string(part, 4096));
+  const matchesLocator = (left, right) => ["line", "raw", "before", "after"].every((key) => left[key] === right[key]);
 
   window.bookInstructions = { MAX_INSTRUCTIONS, digest, bookDigest, verifyPrepared, analyze, exportReviewed };
 
@@ -26,14 +30,25 @@
 
   async function verifyPrepared({ bookPackage: book, images, manifest }) {
     validateBookPackage(book);
-    if (!fields(manifest, ["format", "version", "sourceSha256", "bookSha256", "lineCount", "anchors", "images", "unresolvedImages"]) ||
-      manifest.format !== "ttrpg-bookmaker-prepared" || manifest.version !== 1 ||
+    const keys = ["format", "version", "sourceSha256", "bookSha256", "lineCount", "anchors", "images", "unresolvedImages"];
+    if (!fields(manifest, manifest?.version === 2 ? [...keys, "frontMatter"] : keys) ||
+      manifest.format !== "ttrpg-bookmaker-prepared" || ![1, 2].includes(manifest.version) ||
       !HASH.test(manifest.sourceSha256) || book.source?.sourceHash !== manifest.sourceSha256 ||
       !HASH.test(manifest.bookSha256) || await bookDigest(book) !== manifest.bookSha256 ||
       book.conversion?.entryHeadingLevel !== 2 || !integer(manifest.lineCount, 1, 1000000) ||
       !Array.isArray(manifest.anchors) || !Array.isArray(manifest.images) ||
       !integer(manifest.unresolvedImages, 0, book.assets.length)) {
       throw new Error("The prepared ZIP and its source map do not match.");
+    }
+    if (manifest.version === 2 && manifest.frontMatter !== null) {
+      const part = manifest.frontMatter;
+      const flat = book.entries.flatMap(({ blocks }) => blocks);
+      if (!fields(part, ["startLine", "endLine", "target", "blockCount"]) || !locator(part.target, manifest.lineCount) ||
+        !integer(part.startLine, 1, part.target.line - 1) || !integer(part.endLine, part.startLine, part.target.line - 1) ||
+        !integer(part.blockCount, 1, flat.length - 1) ||
+        (flat[part.blockCount - 1].statBlock && flat[part.blockCount - 1].statBlock === flat[part.blockCount].statBlock)) {
+        throw new Error("Invalid Back Matter boundary in the prepared ZIP.");
+      }
     }
     if (manifest.images.length !== images.size) throw new Error("The prepared image list does not match the ZIP.");
     const imagePaths = new Set();
@@ -66,7 +81,7 @@
   function analyze(book, manifest, anchors, instructions) {
     const input = instructions;
     if (!fields(input, ["format", "schemaVersion", "sourceSha256", "revision", "status", "operations", "issues"]) ||
-      input.format !== "ttrpg-bookmaker-instructions" || input.schemaVersion !== 1 ||
+      input.format !== "ttrpg-bookmaker-instructions" || ![1, 2].includes(input.schemaVersion) ||
       !integer(input.revision, 1, 1000000) || !["ready", "incomplete"].includes(input.status) ||
       !Array.isArray(input.operations) || input.operations.length > 4096 ||
       !Array.isArray(input.issues) || input.issues.length > 1000 ||
@@ -74,22 +89,33 @@
     if (input.status !== "ready") throw new Error("This instruction file is marked incomplete.");
     if (input.sourceSha256 !== manifest.sourceSha256) throw new Error("This instruction file is for different Markdown bytes.");
     const changes = new Map();
+    const moves = [];
     const report = [];
     const conflicts = [];
+    const flat = book.entries.flatMap(({ blocks }) => blocks);
+    let offset = 0;
+    const offsets = book.entries.map(({ blocks }) => { const start = offset; offset += blocks.length; return start; });
     for (const [index, operation] of input.operations.entries()) {
       try {
         const action = operation?.action;
+        const isMove = input.schemaVersion === 2 && ["move_front_matter", "move_section_to_back_matter"].includes(action);
         const usesLevel = ["set_heading_level", "promote_to_heading"].includes(action);
-        if ((!usesLevel && action !== "demote_to_text") ||
+        if ((!usesLevel && action !== "demote_to_text" && !isMove) ||
           !fields(operation, usesLevel ? ["action", "target", "level", "reason"] : ["action", "target", "reason"]) ||
           (usesLevel && !integer(operation.level, 1, 6)) || !string(operation.reason, 500) || !operation.reason.trim()) {
           throw new Error("Unsupported operation or invalid fields.");
         }
         const target = operation.target;
-        if (!fields(target, ["line", "raw", "before", "after"]) || !integer(target.line, 1, manifest.lineCount) ||
-          ![target.raw, target.before, target.after].every((s) => string(s, 4096))) throw new Error("Invalid source locator.");
+        if (!locator(target, manifest.lineCount)) throw new Error("Invalid source locator.");
+        if (isMove) {
+          const move = resolveMove(book, manifest, anchors, operation, offsets, flat);
+          if (moves.some(({ start, end }) => start < move.end && move.start < end)) throw new Error("Back Matter moves overlap.");
+          if (moves.some((existing) => existing.action !== move.action)) throw new Error("Use the Introduction move or individual administrative moves.");
+          moves.push(move);
+          continue;
+        }
         const anchor = anchors.get(target.line);
-        if (!anchor || ["raw", "before", "after"].some((key) => target[key] !== anchor[key])) {
+        if (!anchor || !matchesLocator(target, anchor)) {
           throw new Error(`Source line ${target.line} is protected, unmapped, or does not match its exact text and neighbors.`);
         }
         if (changes.has(target.line)) throw new Error(`More than one operation targets source line ${target.line}.`);
@@ -111,7 +137,6 @@
     const candidate = copy(book);
     const locate = new Map();
     let regroup = false;
-    const boundary = (block) => !block.statBlock && block.type === "heading" && block.level <= 2 ? block.level : 0;
     for (const { anchor, block } of changes.values()) {
       const original = candidate.entries[anchor.entryIndex].blocks[anchor.blockIndex];
       if (boundary(block) !== boundary(original)) regroup = true;
@@ -123,6 +148,7 @@
     const expected = canonical(candidate.entries.flatMap(({ blocks }) => blocks));
     if (regroup) candidate.entries = regroupEntries(candidate.entries, book.entries, boundary);
     if (canonical(candidate.entries.flatMap(({ blocks }) => blocks)) !== expected) throw new Error("Navigation would change the content sequence.");
+    if (moves.length) candidate.entries = relocate(candidate.entries, moves, locate);
     const entryForLine = new Map();
     for (const [entryIndex, entry] of candidate.entries.entries()) {
       for (const [blockIndex, block] of entry.blocks.entries()) {
@@ -131,7 +157,120 @@
     }
     for (const row of report) Object.assign(row, entryForLine.get(row.line));
     validateBookPackage(candidate);
-    return { conflicts, report, candidate, revision: input.revision, issues: input.issues, outline: candidate.entries.map(({ title }) => title) };
+    return { conflicts, report, moves, candidate, revision: input.revision, issues: input.issues, outline: candidate.entries.map(({ title }) => title) };
+  }
+
+  function resolveMove(book, manifest, anchors, { action, target, reason }, offsets, flat) {
+    if (manifest.version !== 2) throw new Error("Prepare this ZIP again with the current preparation script to apply Back Matter moves.");
+    if (action === "move_front_matter") {
+      const part = manifest.frontMatter;
+      if (!part || !matchesLocator(target, part.target)) {
+        throw new Error("This ZIP has no verified front matter boundary for the requested Introduction.");
+      }
+      return { action, start: 0, end: part.blockCount, line: target.line, title: "Front matter before the Introduction", reason,
+        introTitle: normalizeBreaks(stripMarkup(parseHeadingLine(target.raw)?.title || "")),
+        startLine: part.startLine, endLine: part.endLine };
+    }
+    if (manifest.frontMatter) throw new Error("Use the verified Introduction move for a book with front matter.");
+    const anchor = anchors.get(target.line);
+    const block = anchor && book.entries[anchor.entryIndex].blocks[anchor.blockIndex];
+    const level = block && boundary(block);
+    if (!level || anchor.blockIndex !== 0 || !matchesLocator(anchor, target)) {
+      throw new Error("Choose the heading at the start of a complete administrative part or entry.");
+    }
+    const start = offsets[anchor.entryIndex];
+    const next = flat.findIndex((item, index) => index > start && boundary(item) && boundary(item) <= level);
+    return { action, start, end: next === -1 ? flat.length : next, line: target.line, title: block.text, reason };
+  }
+
+  function relocate(entries, moves, locate) {
+    const ordered = [...moves].sort((a, b) => a.start - b.start);
+    const original = entries.flatMap(({ blocks }) => blocks);
+    const retained = [];
+    const moved = [];
+    let prev = 0;
+    for (const move of ordered) {
+      retained.push(...sliceEntries(entries, prev, move.start));
+      moved.push(...sliceEntries(entries, move.start, move.end));
+      prev = move.end;
+    }
+    retained.push(...sliceEntries(entries, prev, original.length));
+    if (!retained.length) throw new Error("A Back Matter move must leave a main book to read.");
+    if (ordered[0].introTitle) {
+      const isIntro = (block) => block.type === "heading" && !block.statBlock && block.text === ordered[0].introTitle;
+      const intro = retained.findIndex(({ blocks }) => blocks.some(isIntro));
+      if (intro >= 0) {
+        const blocks = retained.slice(0, intro + 1).flatMap((entry) => entry.blocks);
+        const headingIndex = blocks.findIndex(isIntro);
+        const heading = blocks[headingIndex];
+        // An H1 after an artwork prelude would separate it into another page on import.
+        if (headingIndex > 0 && boundary(heading) === 1) {
+          const entryHeading = { ...heading, level: 2 };
+          if (locate.has(heading)) locate.set(entryHeading, locate.get(heading));
+          blocks[headingIndex] = entryHeading;
+          ordered[0].introLevelAdjusted = true;
+        }
+        retained.splice(0, intro + 1, { ...retained[intro], blocks });
+      }
+    }
+
+    const adjusted = new Map();
+    const publicationEntries = moved.map((entry) => ({ ...entry, blocks: entry.blocks.map((block) => {
+      if (boundary(block) !== 1) return block;
+      const heading = { ...block, level: 2 };
+      adjusted.set(block, heading);
+      if (locate.has(block)) locate.set(heading, locate.get(block));
+      return heading;
+    }) }));
+    const section = [];
+    const finalPart = retained.flatMap(({ blocks }) => blocks).findLast((block) => boundary(block) === 1);
+    if (!/^(back matter|publishing and credits|publishing & credits)$/i.test(finalPart?.text || "")) {
+      section.push({ type: "heading", level: 1, text: "Back Matter" });
+    }
+    if (boundary(publicationEntries[0].blocks[0]) !== 2) section.push({ type: "heading", level: 2, text: "Publication material" });
+
+    const pages = regroupEntries(publicationEntries, moved, boundary);
+    if (section.length) {
+      pages[0] = { ...pages[0], title: section.at(-1).level === 2 ? section.at(-1).text : pages[0].title,
+        blocks: [...section, ...pages[0].blocks] };
+    }
+    const ids = new Set();
+    const combined = [...retained, ...pages].map((entry, order) => {
+      let id = entry.id;
+      while (ids.has(id)) id += "-back-matter";
+      ids.add(id);
+      return { ...entry, id, order };
+    });
+    const expected = retained.flatMap(({ blocks }) => blocks).concat(section, moved.flatMap(({ blocks }) => blocks.map((block) => adjusted.get(block) || block)));
+    const actual = combined.flatMap(({ blocks }) => blocks);
+    if (actual.length !== expected.length || actual.some((block, index) => block !== expected[index])) {
+      throw new Error("The Back Matter move would change or duplicate book content.");
+    }
+    for (const move of moves) {
+      const first = original[move.start];
+      const target = adjusted.get(first) || first;
+      move.entryIndex = combined.findIndex(({ blocks }) => blocks.includes(target));
+      move.blockCount = move.end - move.start;
+      move.partHeadings = original.slice(move.start, move.end).filter((block) => adjusted.has(block)).map(({ text }) => text);
+    }
+    return combined;
+  }
+
+  function sliceEntries(entries, start, end) {
+    const slices = [];
+    let offset = 0;
+    for (const entry of entries) {
+      const from = Math.max(0, start - offset);
+      const to = Math.min(entry.blocks.length, end - offset);
+      if (to > from) {
+        const blocks = entry.blocks.slice(from, to);
+        const heading = from ? blocks.find((block) => block.type === "heading" && !block.statBlock) : null;
+        slices.push({ ...entry, title: heading?.text || entry.title, blocks });
+      }
+      offset += entry.blocks.length;
+      if (offset >= end) break;
+    }
+    return slices;
   }
 
   function regroupEntries(entries, originals, boundary) {

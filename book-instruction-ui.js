@@ -76,7 +76,7 @@
     active = { prepared, instructions, zipName, result, book: state.bookPackage };
     flowStatus.textContent = `Revision ${result.revision} applied. Check the contents, pages, and artwork before exporting.`;
     applyDialog.close();
-    showPage(result.report[0]?.entryIndex ?? 0);
+    showPage(result.moves.length ? 0 : result.report[0]?.entryIndex ?? 0);
   }));
 
   reviewButton.addEventListener("click", () => {
@@ -108,9 +108,9 @@
     if (!active) return;
     const { prepared, instructions, result } = active;
     const { sourceSha256, bookSha256, unresolvedImages } = prepared.manifest;
-    const { report, conflicts, outline, issues } = result;
+    const { report, moves, conflicts, outline, issues } = result;
     const audit = { sourceSha256, bookSha256, schemaVersion: instructions.schemaVersion, revision: instructions.revision,
-      analysisPassed: conflicts.length === 0, bundledImages: prepared.images.size, unresolvedImages, report, conflicts, outline, issues };
+      analysisPassed: conflicts.length === 0, bundledImages: prepared.images.size, unresolvedImages, report, moves, conflicts, outline, issues };
     downloadBookFile(new Blob([JSON.stringify(audit, null, 2)], { type: "application/json" }), `${prepared.bookPackage.book.id}-review.json`);
   });
 
@@ -212,7 +212,7 @@
   }
 
   function renderReview({ result, prepared }) {
-    const count = result.report.length;
+    const count = result.report.length + result.moves.length;
     let summary = `Revision ${result.revision} · ${count} ${count === 1 ? "change" : "changes"} · ${prepared.images.size} bundled images checked.`;
     if (prepared.manifest.unresolvedImages) summary += ` ${prepared.manifest.unresolvedImages} image assets still use their original references.`;
     if (result.issues.length) summary += ` Editorial notes: ${result.issues.join(" ")}`;
@@ -220,16 +220,27 @@
     const contents = bookContentsRows(result.candidate.entries);
     $("#instructionContents").replaceChildren(...contents.map(({ title, type, entry }) =>
       item(type === "part" ? `Part · ${title}` : entry.title)));
-    $("#instructionChanges").replaceChildren(...result.report.map((row) => {
+    const relocations = result.moves.map((move) => {
+      let description = `${move.title} → Back Matter · ${move.blockCount} blocks · ${move.reason}`;
+      if (move.introLevelAdjusted) description += " The Introduction is H2 so its opening artwork stays on the same page.";
+      if (move.partHeadings.length) description += ` Part headings moved under Back Matter as entries: ${move.partHeadings.join(", ")}.`;
+      return reviewItem(description, move.entryIndex);
+    });
+    const headings = result.report.map((row) => {
       const describe = (block) => block.type === "heading" ? `H${block.level}` : "Text";
-      const li = item(`Line ${row.line} · ${describe(row.before)} → ${describe(row.after)} · ${row.before.text}. ${row.reason}`);
-      const jump = document.createElement("button");
-      jump.type = "button";
-      jump.textContent = "Show in preview";
-      jump.addEventListener("click", () => { reviewDialog.close(); showPage(row.entryIndex); });
-      li.append(document.createElement("br"), jump);
-      return li;
-    }));
+      return reviewItem(`Line ${row.line} · ${describe(row.before)} → ${describe(row.after)} · ${row.before.text}. ${row.reason}`, row.entryIndex);
+    });
+    $("#instructionChanges").replaceChildren(...relocations, ...headings);
+  }
+
+  function reviewItem(text, entryIndex) {
+    const li = item(text);
+    const jump = document.createElement("button");
+    jump.type = "button";
+    jump.textContent = "Show in preview";
+    jump.addEventListener("click", () => { reviewDialog.close(); showPage(entryIndex); });
+    li.append(document.createElement("br"), jump);
+    return li;
   }
 
   function item(text) {

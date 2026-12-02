@@ -1,8 +1,9 @@
-# Bookmaker structure guide for instruction v1
+# Bookmaker structure guide
 
 - Use H1 for meaningful parts. A part with introductory material can have a clickable page. A part with only child entries serves as a group in contents.
 - Use H2 for independently useful entries. H2 headings can appear directly in a short book that needs no H1 groups. Use H3 through H6 for sections inside the entry and avoid unnecessary depth or skipped levels.
 - Organize around the book’s purpose. An adventure may need browsable locations, encounters, and appendices. A reference book may need consistently scoped entries for creatures, items, or rules. Preserve the original sequence, meaningful names, and numbering.
-- Keep the actual introduction and administrative material recognizable. Demote repeated print labels only when the text can remain in place as a paragraph. If moving front matter or other material would improve the book, put that recommendation in `issues`. V1 preserves block order.
+- Start the web book at its genuine Introduction. Move the entire reader-facing prefix to Back Matter in its original order, including covers and artwork, licensing, credits, publisher information, printed contents, dedications, prefaces, and usage notes. Keep technical metadata and initial CSS or code fences at the start and leave Introduction artwork with the Introduction. If there is no genuine Introduction, keep the substantive opening and move only clearly administrative parts or entries. Report ambiguous boundaries.
+- Keep Back Matter as a group with meaningful entries. Demote repeated print labels when their text can remain as a paragraph. Report needed title insertions, renames, or moves elsewhere in the main book in `issues`.
 - Use a short isolated plain-text line for promotion only when the source clearly uses it as a label. Preserve all following content. Leave headings inside code, HTML, Homebrewery wrappers, tables, lists, or stat blocks out of the instruction set. Report a desired change there as an issue.
 - Keep illustrations, anchors, captions, and layout markup together with their existing content. Inspect nearby text before changing an entry boundary. Bookmaker validates the package and asset bytes, while the reviewer checks whether the resulting pages read well.

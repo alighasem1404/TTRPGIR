@@ -11,7 +11,7 @@ Open Bookmaker to import Markdown, edit headings, and attach a matching PDF to r
 5. In Bookmaker, choose **Apply book instructions**, select the prepared ZIP and instruction JSON, and choose **Apply instructions**. Bookmaker checks both files and opens the applied preview. Inspect the pages and artwork, or choose **Review changes** to see the edited headings. For corrections, ask the same chat for a complete replacement instruction file, then choose **Apply revised instructions**.
 6. After review, choose **Validate and export ZIP**. The resulting ZIP opens in the existing Reader. Keep the prepared ZIP and the instruction set to reproduce any revision. If you make manual edits, use the regular export under **Other book tools** to keep them.
 
-This workflow applies heading levels, promotes eligible labels, and demotes headings while preserving text. The hosted application processes the ZIP and instructions in the browser.
+This workflow applies heading edits and the V2 reading order. It moves the verified material before the Introduction to Back Matter, retaining any artwork that belongs to the Introduction. For books without an Introduction, it can move self-contained administrative parts or entries. Run the current preparation command again on older prepared ZIPs to enable Back Matter moves. Existing heading instruction files still work. The hosted application processes the ZIP and instructions in the browser.
 
 ## Live Chat Sync (GPT prototype)
 
