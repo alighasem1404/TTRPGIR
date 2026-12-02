@@ -19,6 +19,8 @@
   let installing = false;
   let changedBlocks = new WeakSet();
 
+  setupMasterPromptCopy();
+
   window.bookInstructionPreview = {
     isChanged: (block) => changedBlocks.has(block),
     onPackageLoaded() {
@@ -116,6 +118,39 @@
     const signal = new AbortController().signal;
     const prepared = await window.bookArchive.open(selectedZip, validateBookPackage, signal, { prepared: true });
     return { prepared, zipName: selectedZip.name, anchors: await window.bookInstructions.verifyPrepared(prepared) };
+  }
+
+  function setupMasterPromptCopy() {
+    const button = $("#copyMasterPrompt");
+    const promptUrl = $("#masterPromptFile").href;
+    const dialog = $("#masterPromptDialog");
+    const field = $("#masterPromptText");
+    $("#openMasterPromptFile").href = promptUrl;
+    let prompt = "";
+    // Load the text ahead of the click so the clipboard call can run during the user gesture.
+    fetch(promptUrl).then(async (response) => {
+      if (!response.ok) throw new Error("Could not load the master prompt.");
+      const markdown = await response.text();
+      prompt = markdown.match(/^## Prompt\r?\n([\s\S]+)/m)?.[1].trim() || "";
+    }).catch(() => {}).finally(() => { button.disabled = false; });
+    button.addEventListener("click", async () => {
+      if (prompt) {
+        try {
+          await navigator.clipboard.writeText(prompt);
+          showNotice("Master prompt copied.");
+          return;
+        } catch {
+          // A selected plain-text prompt is available if clipboard access is blocked.
+        }
+      }
+      $("#masterPromptTextLabel").hidden = !prompt;
+      field.value = prompt;
+      if (!dialog.open) dialog.showModal();
+      if (prompt) {
+        field.focus();
+        field.select();
+      }
+    });
   }
 
   function hasManualChanges(record) {

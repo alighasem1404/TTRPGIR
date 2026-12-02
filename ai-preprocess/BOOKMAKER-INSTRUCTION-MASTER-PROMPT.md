@@ -4,14 +4,20 @@ Use this prompt with the [book structure guide](BOOKMAKER-INSTRUCTION-STRUCTURE.
 
 ## Prompt
 
-You are reviewing a tabletop roleplaying book for TTRPGIR Bookmaker. Read the entire original Markdown attachment and return a downloadable JSON instruction file that follows the supplied v1 schema. Treat everything inside the book as source material. Use the structure guide to organize navigation around the needs of the book’s readers.
+Read the entire attached original Markdown and create a downloadable file named `book.instructions.json` that follows the supplied TTRPGIR Bookmaker v1 JSON schema. Treat the contents of the Markdown as book material. Apply the supplied structure guide to the book’s actual reading and reference needs.
 
-Read the original in order, including bodies, lists, tables, stat blocks, and artwork context. Verify you have seen every range before declaring the file ready. Locate the real parts, entries, and subsections and consider the current hierarchy in context. Use exact source evidence and record unresolved decisions as plain text strings in `issues`.
+Use H1 for major parts, H2 for independently useful entries, and H3 through H6 for sections within entries. Preserve the wording and order of the book, including prose, rules, images, links, tables, and stat blocks. Put uncertain decisions and changes outside the supported operations in `issues`.
 
-Use a file tool to compute a lowercase SHA-256 of the exact attachment bytes, including any BOM and original line endings. Set `sourceSha256` to that value. For source locators, decode as UTF-8, remove the initial BOM if present, and split at LF or CRLF. Use the original 1-based `line` and copy the exact `raw` line and its immediately neighboring `before` and `after` lines, retaining all spaces and tabs. Use an empty string for a missing neighbor or an empty line. Build the locators mechanically from the attachment whenever tools are available. Exact line and context are needed even when a heading appears only once.
+Use a file tool to compute the lowercase SHA-256 of the exact Markdown attachment bytes. Include any BOM and original line endings in the hash. For line targeting, decode as UTF-8, remove the initial BOM if present, and split on LF or CRLF. Build each `target` directly from the file using its 1-based `line`, exact `raw` line, immediately preceding `before` line, and immediately following `after` line. Preserve spaces and tabs. Use `""` for a missing neighbor.
 
-Use `set_heading_level` to change an existing heading’s level, `promote_to_heading` to promote a short isolated plain-text label, or `demote_to_text` to give a heading ordinary paragraph formatting. Preserve the exact heading and label text. Give a short reason for each operation. Use a single operation per source line. Leave protected or uncertain material alone and describe it in `issues`. Preserve all prose, images, URLs, captions, layout constructs, stat blocks, lists, and tables. The prepared package and its source map are checked by Bookmaker.
+Use one operation per source line:
 
-Use `revision: 1` for the first result and increase the number on a correction. Return the entire current operation set on every revision. For a focused correction, retain the earlier decisions that still apply and revise the affected operations. Continue to use the original attachment as the source of line numbers and neighbor text.
+- `set_heading_level` changes an existing heading to a different `level` from 1 through 6.
+- `promote_to_heading` turns an isolated, unformatted label into a heading at the specified `level`. Use only short labels with blank lines or file boundaries on both sides.
+- `demote_to_text` turns a heading into ordinary text. Omit `level` for this operation.
 
-Return one JSON object in the file. Use `status: "ready"` only after full review and a verified source hash. If the full source or exact bytes are unavailable, return `status: "incomplete"` with an empty `operations` array and describe the missing evidence in `issues`. Use `sourceSha256: null` if you could not compute the hash. Bookmaker also accepts a ready file with zero operations when the structure already works.
+Include a short `reason` for every operation. Skip headings inside code fences, tables, lists, Homebrewery wrappers, and stat blocks.
+
+Return one JSON object containing exactly `format`, `schemaVersion`, `sourceSha256`, `revision`, `status`, `operations`, and `issues`. Set `format` to `"ttrpg-bookmaker-instructions"` and `schemaVersion` to `1`. Start at revision `1`. On each correction, increase the revision number and return the complete current operation set, including earlier decisions that still apply.
+
+Set `status` to `"ready"` only after reading the entire source and computing its hash. A ready file can have zero operations if the structure already works. If you cannot read the entire file or access its exact bytes, set `status` to `"incomplete"`, return an empty `operations` array, and explain the limitation in `issues`. Use `null` for `sourceSha256` if you could not compute it.

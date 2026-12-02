@@ -30,6 +30,7 @@
         </div>
         <div class="instruction-flow-actions">
           <button id="openBookInstructions" class="instruction-primary" type="button">Apply book instructions</button>
+          <button id="copyMasterPrompt" class="file-loader" type="button" disabled>Copy Master Prompt</button>
           <div id="appliedInstructionActions" class="instruction-review-actions" hidden>
             <button id="reviewBookChanges" class="file-loader" type="button">Review changes</button>
             <button id="applyRevisedInstructions" class="file-loader" type="button">Apply revised instructions</button>
@@ -157,10 +158,20 @@
         </div>
         <details>
           <summary>Help with the instruction file</summary>
-          <p><a href="ai-preprocess/BOOKMAKER-INSTRUCTION-MASTER-PROMPT.md" download>Master prompt</a> ·
+          <p><a id="masterPromptFile" href="ai-preprocess/BOOKMAKER-INSTRUCTION-MASTER-PROMPT.md?v=2" download>Master prompt</a> ·
             <a href="ai-preprocess/BOOKMAKER-INSTRUCTION-STRUCTURE.md" download>Book structure guide</a> ·
             <a href="bookmaker-instruction.schema.json" download>Instruction schema</a></p>
         </details>
+      </dialog>
+      <dialog id="masterPromptDialog" class="ai-dialog instruction-dialog" aria-labelledby="masterPromptTitle">
+        <div class="heading-dialog-header">
+          <h2 id="masterPromptTitle">Master prompt</h2>
+          <form method="dialog"><button type="submit">Close</button></form>
+        </div>
+        <label id="masterPromptTextLabel">The prompt is selected. Use your browser’s Copy command.
+          <textarea id="masterPromptText" rows="12" readonly></textarea>
+        </label>
+        <p><a id="openMasterPromptFile" download>Download the master prompt</a></p>
       </dialog>
       <dialog id="bookInstructionReview" class="ai-dialog instruction-dialog" aria-labelledby="bookInstructionReviewTitle">
         <div class="heading-dialog-header">
@@ -485,7 +496,7 @@
     <script src="book-contents.js?v=6"></script>
     <script src="app.js?v=38"></script>
     <script src="book-instructions.js?v=1" defer></script>
-    <script src="book-instruction-ui.js?v=2" defer></script>
+    <script src="book-instruction-ui.js?v=3" defer></script>
     <script src="book-restore.js?v=4"></script>
     <script src="book-stat-restore.js?v=2"></script>
     <script src="book-reprocessing.js?v=4"></script>

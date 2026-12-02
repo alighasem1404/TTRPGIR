@@ -56,6 +56,21 @@ async function smokeInstructions(maker, browser, width) {
       return apply.height > 0 && apply.bottom < innerHeight &&
         document.getElementById("appliedInstructionActions").hidden && !document.getElementById("otherBookTools").open;
     }), "Apply instructions is visible before review and export");
+    const masterPromptFile = await readFile(new URL("../ai-preprocess/BOOKMAKER-INSTRUCTION-MASTER-PROMPT.md", import.meta.url), "utf8");
+    const prompt = masterPromptFile.replace(/\r\n/g, "\n").split("## Prompt\n")[1].trim();
+    await maker.until(() => {
+      const button = document.getElementById("copyMasterPrompt");
+      return button && !button.disabled && button.getBoundingClientRect().bottom < innerHeight;
+    }, "Copy Master Prompt is visible and ready");
+    const copied = await maker.evaluate(async () => {
+      let value;
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => { value = text; } } });
+      document.getElementById("copyMasterPrompt").click();
+      await Promise.resolve();
+      delete navigator.clipboard;
+      return { value: value?.replace(/\r\n/g, "\n"), feedback: document.getElementById("notice").textContent };
+    });
+    assert.deepEqual(copied, { value: prompt, feedback: "Master prompt copied." });
     await maker.evaluate(() => document.getElementById("openBookInstructions").click());
     await maker.upload("instructionZip", "prepared.zip", [...new Uint8Array(await blob.arrayBuffer())]);
     await maker.upload("instructionFile", "instructions.json", JSON.stringify(fixture.first));
