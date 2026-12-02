@@ -29,7 +29,9 @@ jobs:
           tar -xzf "$pdf_dir/pdfjs-dist-${PDFJS_VERSION}.tgz" -C "$pdf_dir"
           node scripts/build-pages.mjs "$pdf_dir/package"
       - name: Test the project site under a repository path
-        run: node scripts/smoke-pages.mjs
+        run: |
+          node --test scripts/test-book-instructions.mjs
+          node scripts/smoke-pages.mjs
       - name: Test ChatGPT revision transfer and browser review loop (no AI calls)
         run: |
           node --test scripts/test-book-sync.mjs

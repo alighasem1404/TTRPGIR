@@ -1133,7 +1133,15 @@ function shouldIgnoreImage(alt, url, config = {}, fullPage = false) {
 
 function renderPackageBlock(block, assets, entryIndex, blockIndex) {
   if (block.type === "link") return renderBookLink(block);
-  if (block.type === "heading") { const level = Math.min(Math.max(Math.trunc(block.level) || 2, 1), 6); const id = level === 3 && !block.statBlock ? ` id="entry-${entryIndex}-section-${blockIndex}"` : ""; const partClass = level === 1 && !block.statBlock ? ' class="book-part-heading"' : ""; return `<h${level}${id}${partClass}>${inlineMarkdown(block.text)}</h${level}>`; }
+  if (block.type === "heading") {
+    const level = Math.min(Math.max(Math.trunc(block.level) || 2, 1), 6);
+    const id = level === 3 && !block.statBlock ? ` id="entry-${entryIndex}-section-${blockIndex}"` : "";
+    const classes = [];
+    if (level === 1 && !block.statBlock) classes.push("book-part-heading");
+    if (window.bookInstructionPreview?.isChanged(block)) classes.push("instruction-heading-changed");
+    const className = classes.length ? ` class="${classes.join(" ")}"` : "";
+    return `<h${level}${id}${className}>${inlineMarkdown(block.text)}</h${level}>`;
+  }
   if (block.type === "paragraph") {
     const text = inlineMarkdown(block.statBlock ? statBlockText(block.text) : block.text);
     if (block.style === "book-quote") return `<blockquote class="book-quote">${text}</blockquote>`;

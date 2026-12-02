@@ -1,5 +1,7 @@
 (() => {
   const BOOK_PATH = "book.json";
+  const WORKFLOW_PATH = "bookmaker-workflow.json";
+  const MAX_WORKFLOW_BYTES = 8 * 1024 ** 2;
   const MAX_FILES = 4096;
   const MAX_BOOK_BYTES = 32 * 1024 ** 2;
   const MAX_ARCHIVE_BYTES = 512 * 1024 ** 2;
@@ -7,7 +9,7 @@
   const imagePath = (path) => /^images\/[^/\\:\x00-\x1f]+\.(webp|png)$/i.exec(path);
   const WEBP_QUALITY = 0.85;
 
-  window.bookArchive = { create, open, reservedImagePaths, uniqueWebpName, encodeWebp };
+  window.bookArchive = { create, open, pack, reservedImagePaths, uniqueWebpName, encodeWebp };
 
   function encodeWebp(surface) {
     if (!surface?.width || !surface.height) return Promise.reject(new Error("The image has no pixels to save."));
@@ -48,22 +50,32 @@
 
   async function create(book, recoveryForBlock, bundledFiles = new Map()) {
     const { output, files } = prepareBook(book, recoveryForBlock, bundledFiles);
-    const json = JSON.stringify(output, null, 2);
+    return { blob: await pack(output, files), imageCount: files.size };
+  }
+
+  async function pack(book, files, workflow) {
+    const json = JSON.stringify(book, null, 2);
     const bookSize = new Blob([json]).size;
     if (bookSize > MAX_BOOK_BYTES) throw new Error("The book JSON exceeds 32 MiB.");
+    const sidecar = workflow ? JSON.stringify(workflow) : "";
+    const sidecarSize = new Blob([sidecar]).size;
+    if (sidecarSize > MAX_WORKFLOW_BYTES) throw new Error("The prepared source map exceeds 8 MiB.");
     const imageSize = [...files.values()].reduce((size, file) => size + file.size, 0);
-    if (bookSize + imageSize > MAX_ARCHIVE_BYTES || files.size + 2 > MAX_FILES) {
+    if (bookSize + imageSize + sidecarSize > MAX_ARCHIVE_BYTES || files.size + 1 + Number(Boolean(sidecar)) > MAX_FILES) {
       throw new Error("The book exceeds the Reader’s ZIP size or file count limit.");
     }
 
     const zip = new JSZip();
-    zip.file(BOOK_PATH, json, { compression: "DEFLATE" });
+    const options = { date: new Date(Date.UTC(2000, 0, 1)), createFolders: false };
+    zip.file(BOOK_PATH, json, { ...options, compression: "DEFLATE" });
+    if (sidecar) zip.file(WORKFLOW_PATH, sidecar, { ...options, compression: "DEFLATE" });
     for (const [path, file] of files) {
-      zip.file(path, new Uint8Array(await file.arrayBuffer()), { compression: "STORE" });
+      if (!imagePath(path)) throw new Error("Invalid bundled image path.");
+      zip.file(path, new Uint8Array(await file.arrayBuffer()), { ...options, compression: "STORE" });
     }
     const blob = await zip.generateAsync({ type: "blob" });
     if (blob.size > MAX_ARCHIVE_BYTES) throw new Error("The finished ZIP exceeds 512 MiB.");
-    return { blob, imageCount: files.size };
+    return blob;
   }
 
   function prepareBook(book, recoveryForBlock, bundledFiles) {
@@ -110,7 +122,7 @@
     return { output: { ...book, entries, assets: [...assets, ...recovered] }, files };
   }
 
-  async function open(file, validateBook, signal) {
+  async function open(file, validateBook, signal, { prepared = false } = {}) {
     if (file.size > MAX_ARCHIVE_BYTES) throw new Error("The ZIP exceeds the 512 MiB size limit.");
     signal.throwIfAborted();
     const zip = await JSZip.loadAsync(new Uint8Array(await file.arrayBuffer()));
@@ -125,6 +137,14 @@
 
     const images = new Map();
     let remaining = MAX_ARCHIVE_BYTES - json.size;
+    let manifest;
+    if (prepared) {
+      const member = zip.file(WORKFLOW_PATH);
+      if (member?.unsafeOriginalName !== WORKFLOW_PATH) throw new Error("Choose an original ZIP created by the preparation command.");
+      const payload = await readEntry(member, Math.min(remaining, MAX_WORKFLOW_BYTES), signal);
+      remaining -= payload.size;
+      manifest = JSON.parse(await payload.text());
+    }
     const paths = new Set(bookPackage.assets.map(({ src }) => src).filter(imagePath));
     for (const path of paths) {
       const member = zip.file(path);
@@ -139,7 +159,7 @@
       remaining -= image.size;
       images.set(path, image);
     }
-    return { bookPackage, images };
+    return { bookPackage, images, manifest };
   }
 
   function readEntry(entry, maxBytes, signal, type) {

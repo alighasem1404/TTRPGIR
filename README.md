@@ -2,6 +2,17 @@
 
 Open Bookmaker to import Markdown, edit headings, and attach a matching PDF to recover missing artwork. The Reader opens both Bookmaker ZIPs and standalone Book JSON files. See [Book JSON and ZIP format](BOOK_FORMAT.md) for the package layout.
 
+## Prepare a book with ChatGPT instructions
+
+1. With Node.js 24 and Python 3.10 or newer, install the extraction dependency with `python -m pip install PyMuPDF`. Set `BOOKMAKER_PYTHON` to the full Python executable path if needed.
+2. Run `node scripts/prepare-bookmaker.mjs extract "book.md" "book.pdf" "book-review"` with matching source and PDF revisions. Open `book-review/review.html`, choose the PDF artwork that matches each source reference, and save the downloaded `image-approvals.json` in that same folder. Unselected references keep their original links. Extraction reports images without supported PDF raster objects.
+3. Run `node scripts/prepare-bookmaker.mjs pack "book.md" "book-review" "book-prepared.zip"`. Read the adjacent report for unresolved images or unmapped source lines. Conflicting approvals for a reused URL keep its original link.
+4. In the book’s ChatGPT conversation, upload the original Markdown with the [master prompt](ai-preprocess/BOOKMAKER-INSTRUCTION-MASTER-PROMPT.md), [structure guide](ai-preprocess/BOOKMAKER-INSTRUCTION-STRUCTURE.md), and [instruction schema](bookmaker-instruction.schema.json). Save the returned instruction JSON. The exact original bytes identify the book source. The prepared ZIP carries its source-to-block map for Bookmaker.
+5. In Bookmaker, open **Apply book instructions** and choose the prepared ZIP and instruction JSON. Analyze the instructions, review the changes, apply, and inspect the pages and artwork. For corrections, ask the same chat for a complete replacement instruction file and repeat from the same prepared ZIP.
+6. Return to **Apply book instructions** and choose **Validate and export revision**. The resulting ZIP opens in the existing Reader. Keep the prepared ZIP and the instruction set to reproduce any revision. The regular Maker export is also available if you make manual edits after applying a revision.
+
+This workflow applies heading levels, promotes eligible labels, and demotes headings while preserving text. The hosted application processes the ZIP and instructions in the browser.
+
 ## Live Chat Sync (GPT prototype)
 
 Use the same Custom GPT chat to analyze and edit a complete Markdown book, publish revisions directly to Bookmaker, and read user feedback for the next revision. Bookmaker is the live preview and manual editing tool. No provider CLI, local installation, or model API key is required once the owner deploys the shared HTTPS sync service. The existing local AI workflow remains optional. See the [setup and Demo test](ai-preprocess/CHATGPT-SYNC-SETUP.md) and [Bookmaker GPT instructions](ai-preprocess/CHATGPT-BOOKMAKER-GPT.md).

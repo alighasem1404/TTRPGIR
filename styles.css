@@ -471,6 +471,12 @@ button { cursor: pointer; }
 .ai-dialog label { display: grid; gap: 5px; margin: 10px 0; font-size: 12px; font-weight: 650; }
 .ai-dialog input, .ai-dialog select, .ai-dialog textarea { min-width: 0; width: 100%; box-sizing: border-box; font-weight: 400; }
 .ai-dialog textarea { resize: vertical; }
+.instruction-changes { padding-inline-start: 24px; }
+.instruction-changes li { margin: 0 0 12px; overflow-wrap: anywhere; }
+.instruction-changes code { white-space: pre-wrap; }
+.instruction-changes button { margin-block-start: 5px; }
+.instruction-dialog summary { cursor: pointer; }
+.instruction-heading-changed { outline: 2px solid currentColor; outline-offset: 3px; }
 .ai-dialog [hidden] { display: none !important; }
 .ai-connection { padding: 10px 12px; border-radius: 4px; background: #e7decb; color: #594531; }
 .ai-connection.connected { background: #e1ead8; color: #35552f; }

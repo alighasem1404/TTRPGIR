@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book Maker · Euphoria Content Lab</title>
     <meta name="description" content="Private Markdown to JSON book preparation tool." />
-    <link rel="stylesheet" href="styles.css?v=37" />
+    <link rel="stylesheet" href="styles.css?v=38" />
   </head>
   <body>
     <div class="app-shell maker-page">
@@ -79,6 +79,7 @@
             </div>
             <div class="heading-actions">
               <button id="reprocessBook" type="button" disabled>Reprocess book</button>
+              <button id="openBookInstructions" type="button" class="ai-launch-button">Apply book instructions</button>
               <button id="openChatSync" type="button" class="ai-launch-button">Live Chat Sync</button>
               <button id="openAiAssistant" type="button">Local AI Assistant</button>
               <button id="restoreFromMarkdown" type="button" disabled>Restore from Markdown</button>
@@ -134,6 +135,35 @@
           <div class="support-card muted-card"><span class="support-icon">→</span><div><strong>Next step</strong><p>Open the exported package in index.html to test the independent reader.</p></div></div>
         </aside>
       </main>
+      <dialog id="bookInstructionsDialog" class="ai-dialog instruction-dialog" aria-labelledby="bookInstructionsTitle">
+        <div class="heading-dialog-header">
+          <h2 id="bookInstructionsTitle">Book instructions</h2>
+          <form method="dialog"><button type="submit">Close</button></form>
+        </div>
+        <p>Choose the prepared ZIP and the complete instruction JSON from your book’s chat.</p>
+        <label>Prepared Bookmaker ZIP <input id="instructionZip" type="file" accept=".zip,application/zip" /></label>
+        <label>Instruction JSON <input id="instructionFile" type="file" accept=".json,application/json" /></label>
+        <p id="instructionStatus" role="status" aria-live="polite"></p>
+        <div id="instructionReview" hidden>
+          <h3>Proposed changes</h3>
+          <ol id="instructionChanges" class="instruction-changes"></ol>
+          <details>
+            <summary>Proposed contents</summary>
+            <ol id="instructionContents"></ol>
+          </details>
+          <p>Applying loads these changes in the Maker preview. Check the contents, pages, and artwork before exporting.</p>
+        </div>
+        <div class="heading-dialog-actions">
+          <button id="analyzeBookInstructions" type="button" disabled>Analyze instructions</button>
+          <button id="applyBookInstructions" type="button" disabled>Apply and open preview</button>
+          <button id="resetBookInstructions" type="button" disabled>Reset to prepared ZIP</button>
+          <button id="exportBookInstructions" type="button" disabled>Validate and export ZIP</button>
+          <button id="downloadInstructionReport" type="button" disabled>Download review report</button>
+        </div>
+        <p><a href="ai-preprocess/BOOKMAKER-INSTRUCTION-MASTER-PROMPT.md" download>Master prompt</a> ·
+          <a href="ai-preprocess/BOOKMAKER-INSTRUCTION-STRUCTURE.md" download>Book structure guide</a> ·
+          <a href="bookmaker-instruction.schema.json" download>Instruction schema</a></p>
+      </dialog>
       <dialog id="chatSync" class="ai-dialog" aria-labelledby="chatSyncTitle">
         <div class="heading-dialog-header"><div><span class="eyebrow ai-eyebrow">CHATGPT WORKSPACE</span><h2 id="chatSyncTitle">Live Chat Sync</h2></div><form method="dialog"><button type="submit">Close</button></form></div>
         <div class="ai-connection-row"><p id="syncConnection" class="ai-connection" role="status"><span class="ai-connection-dot" aria-hidden="true"></span><span id="syncConnectionText">No active session.</span><small id="syncConnectionDetail"></small></p><button id="syncRefresh" type="button">Check now</button></div>
@@ -437,9 +467,11 @@
     <script src="app-version.js?v=3"></script>
     <script src="image-viewer.js?v=2"></script>
     <script src="vendor/jszip-3.10.1/jszip.min.js"></script>
-    <script src="book-archive.js?v=4"></script>
+    <script src="book-archive.js?v=5"></script>
     <script src="book-contents.js?v=6"></script>
-    <script src="app.js?v=36"></script>
+    <script src="app.js?v=37"></script>
+    <script src="book-instructions.js?v=1" defer></script>
+    <script src="book-instruction-ui.js?v=1" defer></script>
     <script src="book-restore.js?v=4"></script>
     <script src="book-stat-restore.js?v=2"></script>
     <script src="book-reprocessing.js?v=4"></script>

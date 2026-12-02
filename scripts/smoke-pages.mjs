@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { instructionFixture } from "./book-instruction-fixture.mjs";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const mount = "/TTRPGIR/";
@@ -46,15 +47,71 @@ async function serveSite(request, response) {
   }
 }
 
+async function smokeInstructions(maker, browser, width) {
+  const fixture = await instructionFixture();
+  try {
+    const { blob } = await fixture.prepare();
+    await maker.evaluate(() => document.getElementById("openBookInstructions").click());
+    await maker.upload("instructionZip", "prepared.zip", [...new Uint8Array(await blob.arrayBuffer())]);
+    await maker.upload("instructionFile", "instructions.json", JSON.stringify(fixture.first));
+    const click = (id) => maker.evaluate((button) => document.getElementById(button).click(), id);
+    await click("analyzeBookInstructions");
+    await maker.until(() => !document.getElementById("applyBookInstructions").disabled, "First instruction analysis");
+    assert.match(await maker.evaluate(() => document.getElementById("instructionChanges").textContent), /Line 12.*H3 → H2/);
+    await click("applyBookInstructions");
+    await maker.until(() => state.entries.some(({ title }) => title === "Ruins") &&
+      document.querySelector(".instruction-heading-changed"), "First instruction preview");
+
+    await click("openBookInstructions");
+    await maker.upload("instructionFile", "conflict.json", JSON.stringify(fixture.conflict));
+    await click("analyzeBookInstructions");
+    await maker.until(() => /1 conflicts/.test(document.getElementById("instructionStatus").textContent), "Protected heading conflict");
+    assert.ok(await maker.evaluate(() => document.getElementById("applyBookInstructions").disabled &&
+      state.entries.some(({ title }) => title === "Ruins")));
+
+    await maker.upload("instructionFile", "revised.json", JSON.stringify(fixture.second));
+    await click("analyzeBookInstructions");
+    await maker.until(() => !document.getElementById("applyBookInstructions").disabled, "Revised instruction analysis");
+    await click("applyBookInstructions");
+    await maker.until(() => !state.entries.some(({ title }) => title === "Ruins" || title === "End"), "Rebuild from prepared ZIP");
+    await click("openBookInstructions");
+    await maker.evaluate(() => {
+      const create = URL.createObjectURL;
+      URL.createObjectURL = (blob) => {
+        window.instructionTestDownload = blob;
+        return create.call(URL, blob);
+      };
+      HTMLAnchorElement.prototype.click = function () {};
+    });
+    await click("exportBookInstructions");
+    await maker.until(() => /passed validation and was exported/.test(document.getElementById("instructionStatus").textContent),
+      "Validated instruction ZIP download");
+    const exported = await maker.evaluate(async () => [...new Uint8Array(await window.instructionTestDownload.arrayBuffer())]);
+    const reader = await browser.page("index.html", width);
+    await reader.until(() => readerState.bookPackage?.book.title === "Euphoria Demo", "Instruction Reader demo");
+    await reader.upload("jsonInput", "reviewed.zip", exported);
+    await reader.until(() => readerState.bookPackage?.book.title === "Instruction Trial" &&
+      readerState.bundledImages.size === 1, "Reader opens reviewed instructions output");
+    await click("resetBookInstructions");
+    await maker.until(() => state.entries.some(({ title }) => title === "End"), "Reset restores the prepared headings");
+  } finally {
+    await fixture.cleanup();
+  }
+}
+
 async function smoke(width) {
   const browser = startChrome();
   try {
     const maker = await browser.page("bookmaker.html", width);
     await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Maker demo");
+    if (process.argv.includes("--instructions-only")) { await smokeInstructions(maker, browser, width); return; }
     if (process.argv.includes("--chat-sync-only")) { await smokeChatSync(maker); return; }
     await smokeAiSettings(maker);
     if (process.argv.includes('--ai-only')) { await smokeAiConnection(maker); await smokeAiReviewFlow(maker); if(base.protocol==='file:')await smokeHostedPairing(browser,width); return; }
     await smokeDemoSampleAndVersion(maker, browser, width);
+    const instructionMaker = await browser.page("bookmaker.html", width);
+    await instructionMaker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Instruction Maker demo");
+    await smokeInstructions(instructionMaker, browser, width);
     const layout = await maker.evaluate(() => {
       const workflow = document.querySelector(".maker-panel");
       const theme = document.querySelector("details.theme-panel");
