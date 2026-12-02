@@ -51,30 +51,34 @@ async function smokeInstructions(maker, browser, width) {
   const fixture = await instructionFixture();
   try {
     const { blob } = await fixture.prepare();
+    assert.ok(await maker.evaluate(() => {
+      const apply = document.getElementById("openBookInstructions").getBoundingClientRect();
+      return apply.height > 0 && apply.bottom < innerHeight &&
+        document.getElementById("appliedInstructionActions").hidden && !document.getElementById("otherBookTools").open;
+    }), "Apply instructions is visible before review and export");
     await maker.evaluate(() => document.getElementById("openBookInstructions").click());
     await maker.upload("instructionZip", "prepared.zip", [...new Uint8Array(await blob.arrayBuffer())]);
     await maker.upload("instructionFile", "instructions.json", JSON.stringify(fixture.first));
     const click = (id) => maker.evaluate((button) => document.getElementById(button).click(), id);
-    await click("analyzeBookInstructions");
-    await maker.until(() => !document.getElementById("applyBookInstructions").disabled, "First instruction analysis");
-    assert.match(await maker.evaluate(() => document.getElementById("instructionChanges").textContent), /Line 12.*H3 → H2/);
     await click("applyBookInstructions");
     await maker.until(() => state.entries.some(({ title }) => title === "Ruins") &&
-      document.querySelector(".instruction-heading-changed"), "First instruction preview");
+      document.querySelector(".instruction-heading-changed") &&
+      !document.getElementById("appliedInstructionActions").hidden, "One click applies and opens the review stage");
+    await click("reviewBookChanges");
+    assert.match(await maker.evaluate(() => document.getElementById("instructionChanges").textContent), /Line 12.*H3 → H2/);
+    await maker.evaluate(() => document.getElementById("bookInstructionReview").close());
 
-    await click("openBookInstructions");
+    await click("applyRevisedInstructions");
     await maker.upload("instructionFile", "conflict.json", JSON.stringify(fixture.conflict));
-    await click("analyzeBookInstructions");
-    await maker.until(() => /1 conflicts/.test(document.getElementById("instructionStatus").textContent), "Protected heading conflict");
-    assert.ok(await maker.evaluate(() => document.getElementById("applyBookInstructions").disabled &&
+    await click("applyBookInstructions");
+    await maker.until(() => /1 conflict/.test(document.getElementById("instructionStatus").textContent), "Protected heading conflict");
+    assert.ok(await maker.evaluate(() => document.getElementById("bookInstructionsDialog").open &&
+      /source line 20/i.test(document.getElementById("instructionConflicts").textContent) &&
       state.entries.some(({ title }) => title === "Ruins")));
 
     await maker.upload("instructionFile", "revised.json", JSON.stringify(fixture.second));
-    await click("analyzeBookInstructions");
-    await maker.until(() => !document.getElementById("applyBookInstructions").disabled, "Revised instruction analysis");
     await click("applyBookInstructions");
     await maker.until(() => !state.entries.some(({ title }) => title === "Ruins" || title === "End"), "Rebuild from prepared ZIP");
-    await click("openBookInstructions");
     await maker.evaluate(() => {
       const create = URL.createObjectURL;
       URL.createObjectURL = (blob) => {
@@ -84,7 +88,7 @@ async function smokeInstructions(maker, browser, width) {
       HTMLAnchorElement.prototype.click = function () {};
     });
     await click("exportBookInstructions");
-    await maker.until(() => /passed validation and was exported/.test(document.getElementById("instructionStatus").textContent),
+    await maker.until(() => /passed validation and was exported/.test(document.getElementById("instructionFlowStatus").textContent),
       "Validated instruction ZIP download");
     const exported = await maker.evaluate(async () => [...new Uint8Array(await window.instructionTestDownload.arrayBuffer())]);
     const reader = await browser.page("index.html", width);
@@ -92,8 +96,10 @@ async function smokeInstructions(maker, browser, width) {
     await reader.upload("jsonInput", "reviewed.zip", exported);
     await reader.until(() => readerState.bookPackage?.book.title === "Instruction Trial" &&
       readerState.bundledImages.size === 1, "Reader opens reviewed instructions output");
+    await click("reviewBookChanges");
     await click("resetBookInstructions");
-    await maker.until(() => state.entries.some(({ title }) => title === "End"), "Reset restores the prepared headings");
+    await maker.until(() => state.entries.some(({ title }) => title === "End") &&
+      document.getElementById("appliedInstructionActions").hidden, "Reset restores the prepared headings and the apply stage");
   } finally {
     await fixture.cleanup();
   }
@@ -511,7 +517,11 @@ async function smokeReopenBook(browser, width, originalZip, legacyZip) {
   const maker = await browser.page("bookmaker.html", width);
   await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Maker ready to reopen exports");
   const standalone = await maker.evaluate(() => JSON.stringify(state.bookPackage));
-  assert.equal(await maker.evaluate(() => document.querySelector('label[for="jsonInput"]').getBoundingClientRect().width > 0), true);
+  assert.ok(await maker.evaluate(() => {
+    document.getElementById("jumpToBookTools").click();
+    return document.getElementById("otherBookTools").open &&
+      document.getElementById("openPackageFile").getBoundingClientRect().width > 0;
+  }), "The secondary tools expose the existing book import");
   await maker.upload("jsonInput", "saved-book.zip", originalZip);
   await maker.until(() => {
     const images = [...document.querySelectorAll("#pageViewport img[src^='blob:']")];

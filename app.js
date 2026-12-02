@@ -42,6 +42,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("#mdInput").addEventListener("change", loadSelectedMarkdown);
   $("#jsonInput").addEventListener("change", loadSelectedBook);
+  $("#openMarkdownFile").addEventListener("click", () => $("#mdInput").click());
+  $("#openPackageFile").addEventListener("click", () => $("#jsonInput").click());
   $("#exportButton").addEventListener("click", exportBook);
   $("#downloadBookZip").addEventListener("click", downloadBookZip);
   $("#bookZipExport").addEventListener("close", (event) => {
@@ -256,6 +258,7 @@ function loadPackage(bookPackage, fileName, source = "", config = {}, images = n
   $("#restoreFromMarkdown").disabled = false;
   updateExportLabel();
   for (const image of previousImages.values()) URL.revokeObjectURL(image.url);
+  window.bookInstructionPreview?.onPackageLoaded?.();
   saveBookmakerDraft();
 }
 

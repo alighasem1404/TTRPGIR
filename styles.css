@@ -37,15 +37,13 @@ button { cursor: pointer; }
 .source-status i, .status-dot { width: 7px; height: 7px; display: inline-block; border-radius: 99px; background: #8ba87a; box-shadow: 0 0 0 4px rgba(139,168,122,.14); }
 .file-loader, .export-button { color: #f4d89e; font-size: 11px; font-weight: 700; border: 1px solid rgba(217,184,108,.4); border-radius: 5px; padding: 9px 12px; cursor: pointer; background: transparent; }
 .export-button:disabled { opacity: .4; cursor: default; }
+.maker-page { display: flex; flex-direction: column; }
+.maker-page > .topbar { flex: none; }
+.maker-page > .maker-workspace { flex: 1; height: auto; }
 .maker-page .maker-sidebar { background: #efe0c0; }
 .maker-panel { margin: 0 0 24px; padding: 14px 12px; border: 1px solid rgba(224,189,120,.22); border-radius: 6px; background: rgba(255,255,255,.045); }
-.inspector .maker-panel h2 { margin: 7px 0 5px; color: #f8e9d0; font: 20px Georgia, serif; }
+.maker-panel > summary { color: #f8e9d0; font: 16px Georgia, serif; cursor: pointer; }
 .maker-panel p { margin: 0; color: #c3aaa3; font: 11px/1.45 Georgia, serif; }
-.maker-steps { margin-top: 14px; }
-.maker-step { display: flex; align-items: center; gap: 9px; padding: 7px 0; color: #a48d7c; font-size: 10px; }
-.maker-step b { width: 21px; height: 21px; display: grid; place-items: center; border: 1px solid rgba(224,189,120,.25); border-radius: 50%; font-size: 9px; }
-.maker-step.active { color: #f2dcc3; font-weight: 700; }
-.maker-step.active b { color: #fbf4e5; border-color: var(--wine); background: var(--wine); }
 .heading-actions, .heading-dialog-actions, .heading-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .heading-actions { margin-top: 10px; }
 .heading-actions button, #headingEditor button, #headingEditor input:not([type="checkbox"]), #headingEditor select,
@@ -471,12 +469,38 @@ button { cursor: pointer; }
 .ai-dialog label { display: grid; gap: 5px; margin: 10px 0; font-size: 12px; font-weight: 650; }
 .ai-dialog input, .ai-dialog select, .ai-dialog textarea { min-width: 0; width: 100%; box-sizing: border-box; font-weight: 400; }
 .ai-dialog textarea { resize: vertical; }
+.instruction-flow {
+  flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 12px 24px; padding: 14px 32px; background: #302027; color: #f8e9d0; border-bottom: 1px solid rgba(224,189,120,.28);
+}
+.instruction-flow-copy { flex: 1 1 255px; min-width: 0; }
+.instruction-flow h2 { margin: 0 0 3px; font: 23px/1.2 Georgia, serif; }
+.instruction-flow p { margin: 0; color: #e0d2c0; font-size: 12px; line-height: 1.4; }
+.instruction-flow-actions, .instruction-review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.instruction-flow [hidden] { display: none; }
+.instruction-primary {
+  min-height: 42px; padding: 10px 15px; border: 1px solid #f7d99b; border-radius: 5px;
+  background: #f4d89e; color: #33221e; font-size: 13px; font-weight: 750;
+}
+.instruction-primary:hover:not(:disabled) { background: #ffe9bb; }
+.instruction-primary:disabled { opacity: .65; cursor: wait; }
+.instruction-tools-link { padding: 8px 4px; color: #f4d89e; font-size: 12px; text-underline-offset: 3px; }
+.instruction-dialog { width: min(560px, calc(100% - 24px)); }
+.instruction-dialog #applyBookInstructions { min-height: 42px; padding-inline: 16px; font-weight: 700; }
+.instruction-dialog details { margin-block-start: 16px; }
+#instructionStatus:empty { display: none; }
+#instructionStatus, #instructionFlowStatus { overflow-wrap: anywhere; }
 .instruction-changes { padding-inline-start: 24px; }
 .instruction-changes li { margin: 0 0 12px; overflow-wrap: anywhere; }
-.instruction-changes code { white-space: pre-wrap; }
 .instruction-changes button { margin-block-start: 5px; }
 .instruction-dialog summary { cursor: pointer; }
 .instruction-heading-changed { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 740px) {
+  .maker-page > .maker-workspace { flex: none; }
+  .instruction-flow { padding: 12px 18px; }
+  .instruction-flow[data-reviewing] { position: sticky; top: 0; z-index: 3; }
+  .maker-page #currentLabel { scroll-margin-top: 175px; }
+}
 .ai-dialog [hidden] { display: none !important; }
 .ai-connection { padding: 10px 12px; border-radius: 4px; background: #e7decb; color: #594531; }
 .ai-connection.connected { background: #e1ead8; color: #35552f; }

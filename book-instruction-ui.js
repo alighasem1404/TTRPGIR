@@ -1,82 +1,122 @@
 (() => {
-  const dialog = $("#bookInstructionsDialog");
+  const applyDialog = $("#bookInstructionsDialog");
+  const reviewDialog = $("#bookInstructionReview");
   const zip = $("#instructionZip");
   const file = $("#instructionFile");
-  const analyzeButton = $("#analyzeBookInstructions");
   const applyButton = $("#applyBookInstructions");
-  const resetButton = $("#resetBookInstructions");
+  const startButton = $("#openBookInstructions");
+  const reviseButton = $("#applyRevisedInstructions");
+  const reviewButton = $("#reviewBookChanges");
   const exportButton = $("#exportBookInstructions");
-  const reportButton = $("#downloadInstructionReport");
+  const closeButton = $("#closeBookInstructions");
   const status = $("#instructionStatus");
-  let prepared, instructions, result, active, busy;
+  const conflicts = $("#instructionConflicts");
+  const flow = $("#instructionFlow");
+  const flowStatus = $("#instructionFlowStatus");
+  const tools = $("#otherBookTools");
+  const initialStatus = flowStatus.textContent;
+  let selection, active, busy;
+  let installing = false;
   let changedBlocks = new WeakSet();
 
-  window.bookInstructionPreview = { isChanged: (block) => changedBlocks.has(block) };
-  $("#openBookInstructions").addEventListener("click", () => {
-    render();
-    dialog.showModal();
+  window.bookInstructionPreview = {
+    isChanged: (block) => changedBlocks.has(block),
+    onPackageLoaded() {
+      if (!installing && active) {
+        active = null;
+        changedBlocks = new WeakSet();
+        flowStatus.textContent = initialStatus;
+        render();
+      }
+    }
+  };
+
+  for (const button of [startButton, reviseButton]) button.addEventListener("click", () => {
+    $("#bookInstructionsTitle").textContent = active ? "Apply revised instructions" : "Apply book instructions";
+    clearApplyFeedback();
+    applyDialog.showModal();
+    if (active && zip.files.length) file.focus();
   });
-  for (const input of [zip, file]) {
-    input.addEventListener("change", () => {
-      if (input === zip) prepared = null;
-      result = null;
-      instructions = null;
-      status.textContent = "Analyze the selected files to check that they match.";
-      render();
-    });
-  }
-  analyzeButton.addEventListener("click", () => run(async () => {
-    result = null;
-    instructions = null;
-    status.textContent = "Checking source targets and packaged images…";
+  applyDialog.addEventListener("cancel", (event) => { if (busy) event.preventDefault(); });
+  for (const input of [zip, file]) input.addEventListener("change", () => {
+    if (input === zip) selection = null;
+    clearApplyFeedback();
+    render();
+  });
+  $("#jumpToBookTools").addEventListener("click", (event) => {
+    event.preventDefault();
+    tools.open = true;
+    tools.querySelector("summary").focus();
+  });
+
+  applyButton.addEventListener("click", () => run(status, async () => {
+    clearApplyFeedback();
+    status.textContent = "Checking the files and applying instructions…";
     if (file.files[0].size > window.bookInstructions.MAX_INSTRUCTIONS) throw new Error("The instructions exceed 2 MiB.");
-    instructions = JSON.parse(await file.files[0].text());
-    const signal = new AbortController().signal;
-    prepared ||= await window.bookArchive.open(zip.files[0], validateBookPackage, signal, { prepared: true });
-    const anchors = await window.bookInstructions.verifyPrepared(prepared);
-    result = window.bookInstructions.analyze(prepared.bookPackage, prepared.manifest, anchors, instructions);
+    let instructions;
+    try { instructions = JSON.parse(await file.files[0].text()); }
+    catch { throw new Error("Choose a valid instruction JSON file."); }
+    selection ||= await readPrepared(zip.files[0]);
+    const { prepared, anchors, zipName } = selection;
+    const result = window.bookInstructions.analyze(prepared.bookPackage, prepared.manifest, anchors, instructions);
     if (result.conflicts.length) {
-      status.textContent = `${result.conflicts.length} conflicts. ${result.conflicts.join(" ")}`;
+      status.textContent = result.conflicts.length === 1 ? "Could not apply instructions. 1 conflict." :
+        `Could not apply instructions. ${result.conflicts.length} conflicts.`;
+      conflicts.replaceChildren(...result.conflicts.map(item));
+      conflicts.hidden = false;
       return;
     }
-    status.textContent = `${prepared.bookPackage.book.title} · Revision ${result.revision} · ${result.report.length} changes · ${prepared.images.size} bundled images checked.`;
-    if (prepared.manifest.unresolvedImages) status.textContent += ` ${prepared.manifest.unresolvedImages} image assets still use their original references.`;
-    if (result.issues.length) status.textContent += ` Editorial notes: ${result.issues.join(" ")}`;
+    if (!canReplacePreview()) {
+      status.textContent = "The current preview is still open.";
+      return;
+    }
+    installPreview(result.candidate, prepared, zipName, result.report);
+    active = { prepared, instructions, zipName, result, book: state.bookPackage };
+    flowStatus.textContent = `Revision ${result.revision} applied. Check the contents, pages, and artwork before exporting.`;
+    applyDialog.close();
+    showPage(result.report[0]?.entryIndex ?? 0);
   }));
-  applyButton.addEventListener("click", () => run(() => {
-    if (!result?.candidate || !canReplacePreview()) return;
-    installPreview(result.candidate, result.report);
-    active = { prepared, instructions, result, book: state.bookPackage };
-    status.textContent = `Revision ${result.revision} is in the Maker preview. Review the pages and artwork, then return here to validate and export.`;
-    dialog.close();
-    goToPage(result.report[0]?.entryIndex ?? 0);
-  }));
-  resetButton.addEventListener("click", () => run(() => {
-    if (!prepared || !active || !canReplacePreview()) return;
-    installPreview(prepared.bookPackage, []);
+
+  reviewButton.addEventListener("click", () => {
+    if (!active) return;
+    renderReview(active);
+    reviewDialog.showModal();
+  });
+  $("#resetBookInstructions").addEventListener("click", () => {
+    if (!active || !canReplacePreview()) return;
+    installPreview(active.prepared.bookPackage, active.prepared, active.zipName, []);
     active = null;
-    status.textContent = "The prepared book is back in the Maker preview.";
-    dialog.close();
-  }));
-  exportButton.addEventListener("click", () => run(async () => {
+    flowStatus.textContent = "Prepared ZIP restored. Apply instructions to review a revision.";
+    reviewDialog.close();
+    render();
+    startButton.focus();
+  });
+  exportButton.addEventListener("click", () => run(flowStatus, async () => {
     if (!active || state.bookPackage !== active.book || hasManualChanges(active)) {
-      throw new Error("The preview has changed. Reapply the instructions to validate this revision, or use the regular Maker export to keep your edits.");
+      throw new Error("The preview has manual edits. Use Export under Other book tools to keep them, or reapply the instructions.");
     }
     const reviewed = active;
-    status.textContent = "Validating the reviewed book and reopening its ZIP…";
+    flowStatus.textContent = `Validating revision ${reviewed.result.revision}…`;
     const blob = await window.bookInstructions.exportReviewed(reviewed.prepared, reviewed.instructions, state.bookPackage);
     if (state.bookPackage !== reviewed.book || hasManualChanges(reviewed)) throw new Error("The preview changed during export.");
     downloadBookFile(blob, `${reviewed.book.book.id}-r${reviewed.result.revision}.zip`);
-    status.textContent = `Revision ${reviewed.result.revision} passed validation and was exported.`;
+    flowStatus.textContent = `Revision ${reviewed.result.revision} passed validation and was exported.`;
   }));
-  reportButton.addEventListener("click", () => {
-    if (!result || !prepared) return;
+  $("#downloadInstructionReport").addEventListener("click", () => {
+    if (!active) return;
+    const { prepared, instructions, result } = active;
     const { sourceSha256, bookSha256, unresolvedImages } = prepared.manifest;
     const { report, conflicts, outline, issues } = result;
     const audit = { sourceSha256, bookSha256, schemaVersion: instructions.schemaVersion, revision: instructions.revision,
       analysisPassed: conflicts.length === 0, bundledImages: prepared.images.size, unresolvedImages, report, conflicts, outline, issues };
     downloadBookFile(new Blob([JSON.stringify(audit, null, 2)], { type: "application/json" }), `${prepared.bookPackage.book.id}-review.json`);
   });
+
+  async function readPrepared(selectedZip) {
+    const signal = new AbortController().signal;
+    const prepared = await window.bookArchive.open(selectedZip, validateBookPackage, signal, { prepared: true });
+    return { prepared, zipName: selectedZip.name, anchors: await window.bookInstructions.verifyPrepared(prepared) };
+  }
 
   function hasManualChanges(record) {
     return JSON.stringify(state.bookPackage) !== JSON.stringify(record.result.candidate) ||
@@ -92,51 +132,67 @@
     return window.confirm("Replace the current Maker preview? Cancel to export the current book first.");
   }
 
-  function installPreview(book, report) {
+  function installPreview(book, prepared, zipName, report) {
     const preview = structuredClone(book);
     changedBlocks = new WeakSet(report.map(({ entryIndex, blockIndex }) => preview.entries[entryIndex].blocks[blockIndex]));
     bookImport?.abort();
     importVersion += 1;
     state.sourceTheme = preview.theme;
     state.paletteMode = "custom";
-    loadPackage(preview, zip.files[0].name, "", { rules: { entryHeadingLevel: 2 } }, prepared.images);
+    installing = true;
+    try { loadPackage(preview, zipName, "", { rules: { entryHeadingLevel: 2 } }, prepared.images); }
+    finally { installing = false; }
   }
 
-  async function run(action) {
+  function showPage(index) {
+    goToPage(index);
+    $("#currentLabel").focus();
+  }
+
+  async function run(feedback, action) {
     if (busy) return;
     busy = true;
     render();
     try { await action(); }
-    catch (error) { status.textContent = error.message; }
+    catch (error) { feedback.textContent = error.message; }
     finally { busy = false; render(); }
   }
 
+  function clearApplyFeedback() {
+    status.textContent = "";
+    conflicts.hidden = true;
+    conflicts.replaceChildren();
+  }
+
   function render() {
-    zip.disabled = file.disabled = Boolean(busy);
-    analyzeButton.disabled = Boolean(busy || !zip.files.length || !file.files.length);
-    applyButton.disabled = Boolean(busy || !result?.candidate);
-    resetButton.disabled = Boolean(busy || !active || !prepared || active.prepared !== prepared);
-    exportButton.disabled = Boolean(busy || !active || active.book !== state.bookPackage);
-    exportButton.textContent = active ? `Validate and export revision ${active.result.revision}` : "Validate and export ZIP";
-    reportButton.disabled = Boolean(busy || !result);
-    $("#instructionReview").hidden = !result?.candidate;
-    if (!result?.candidate) return;
+    const reviewing = Boolean(active);
+    flow.toggleAttribute("data-reviewing", reviewing);
+    $("#instructionFlowTitle").textContent = reviewing ? "Review applied instructions" : "Prepare a book";
+    startButton.hidden = reviewing;
+    $("#appliedInstructionActions").hidden = !reviewing;
+    $("#jumpToBookTools").hidden = reviewing;
+    zip.disabled = file.disabled = closeButton.disabled = Boolean(busy);
+    applyButton.disabled = Boolean(busy || !zip.files.length || !file.files.length);
+    exportButton.disabled = reviseButton.disabled = reviewButton.disabled = Boolean(busy);
+  }
+
+  function renderReview({ result, prepared }) {
+    const count = result.report.length;
+    let summary = `Revision ${result.revision} · ${count} ${count === 1 ? "change" : "changes"} · ${prepared.images.size} bundled images checked.`;
+    if (prepared.manifest.unresolvedImages) summary += ` ${prepared.manifest.unresolvedImages} image assets still use their original references.`;
+    if (result.issues.length) summary += ` Editorial notes: ${result.issues.join(" ")}`;
+    $("#appliedInstructionSummary").textContent = summary;
     const contents = bookContentsRows(result.candidate.entries);
     $("#instructionContents").replaceChildren(...contents.map(({ title, type, entry }) =>
       item(type === "part" ? `Part · ${title}` : entry.title)));
     $("#instructionChanges").replaceChildren(...result.report.map((row) => {
       const describe = (block) => block.type === "heading" ? `H${block.level}` : "Text";
       const li = item(`Line ${row.line} · ${describe(row.before)} → ${describe(row.after)} · ${row.before.text}. ${row.reason}`);
-      const context = document.createElement("code");
-      context.textContent = [row.previous, row.raw, row.next].join("\n");
-      li.append(document.createElement("br"), context);
-      if (active?.result === result && state.bookPackage === active.book) {
-        const jump = document.createElement("button");
-        jump.type = "button";
-        jump.textContent = "Show in preview";
-        jump.addEventListener("click", () => { dialog.close(); goToPage(row.entryIndex); });
-        li.append(document.createElement("br"), jump);
-      }
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.textContent = "Show in preview";
+      jump.addEventListener("click", () => { reviewDialog.close(); showPage(row.entryIndex); });
+      li.append(document.createElement("br"), jump);
       return li;
     }));
   }

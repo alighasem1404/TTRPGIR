@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book Maker · Euphoria Content Lab</title>
     <meta name="description" content="Private Markdown to JSON book preparation tool." />
-    <link rel="stylesheet" href="styles.css?v=38" />
+    <link rel="stylesheet" href="styles.css?v=39" />
   </head>
   <body>
     <div class="app-shell maker-page">
@@ -19,13 +19,25 @@
           <span class="source-status" id="sourceStatus"><i></i> Loading demo…</span>
         </div>
         <a class="file-loader" href="index.html">Open reader</a>
-        <label class="file-loader" for="mdInput">Import Markdown</label>
-        <label class="file-loader" for="jsonInput">Open ZIP or JSON</label>
-        <button id="reloadImages" class="file-loader" type="button">Reload images</button>
-        <button id="exportButton" class="export-button" type="button" disabled>Export JSON</button>
         <input id="mdInput" type="file" accept=".txt,.md,text/plain,text/markdown" />
         <input id="jsonInput" type="file" accept=".json,.zip,application/json,application/zip,application/x-zip-compressed" hidden />
       </header>
+
+      <section id="instructionFlow" class="instruction-flow" aria-labelledby="instructionFlowTitle">
+        <div class="instruction-flow-copy">
+          <h2 id="instructionFlowTitle">Prepare a book</h2>
+          <p id="instructionFlowStatus" role="status">Use your prepared ZIP and instruction JSON to start.</p>
+        </div>
+        <div class="instruction-flow-actions">
+          <button id="openBookInstructions" class="instruction-primary" type="button">Apply book instructions</button>
+          <div id="appliedInstructionActions" class="instruction-review-actions" hidden>
+            <button id="reviewBookChanges" class="file-loader" type="button">Review changes</button>
+            <button id="applyRevisedInstructions" class="file-loader" type="button">Apply revised instructions</button>
+            <button id="exportBookInstructions" class="instruction-primary" type="button">Validate and export ZIP</button>
+          </div>
+          <a id="jumpToBookTools" class="instruction-tools-link" href="#otherBookTools">Other book tools</a>
+        </div>
+      </section>
 
       <main class="workspace maker-workspace">
         <aside class="sidebar maker-sidebar">
@@ -54,7 +66,7 @@
 
         <section class="reader-area">
           <div class="reader-toolbar">
-            <div><span class="eyebrow">PACKAGE PREVIEW</span><strong id="currentLabel">Welcome</strong></div>
+            <div><span class="eyebrow">PACKAGE PREVIEW</span><strong id="currentLabel" tabindex="-1">Welcome</strong></div>
             <div class="page-controls">
               <button id="toggleBookEditing" class="export-button" type="button" aria-pressed="false">Edit preview</button>
               <button id="previousButton" class="icon-button" type="button" aria-label="Previous content entry">←</button>
@@ -68,18 +80,16 @@
         </section>
 
         <aside class="inspector maker-inspector" aria-label="Book preparation and settings">
-          <div class="maker-panel">
-            <span class="eyebrow">WORKFLOW</span>
-            <h2>Prepare this book</h2>
-            <p>Source decisions stay here. The published reader only receives the finished package.</p>
-            <div class="maker-steps">
-              <div class="maker-step active"><b>01</b><span>Import Markdown</span></div>
-              <div class="maker-step active"><b>02</b><span>Edit headings</span></div>
-              <div class="maker-step"><b>03</b><span>Export to reader</span></div>
+          <details id="otherBookTools" class="maker-panel">
+            <summary>Other book tools</summary>
+            <div class="heading-actions">
+              <button id="openMarkdownFile" type="button">Import Markdown</button>
+              <button id="openPackageFile" type="button">Open ZIP or JSON</button>
+              <button id="reloadImages" type="button">Reload images</button>
+              <button id="exportButton" type="button" disabled>Export JSON</button>
             </div>
             <div class="heading-actions">
               <button id="reprocessBook" type="button" disabled>Reprocess book</button>
-              <button id="openBookInstructions" type="button" class="ai-launch-button">Apply book instructions</button>
               <button id="openChatSync" type="button" class="ai-launch-button">Live Chat Sync</button>
               <button id="openAiAssistant" type="button">Local AI Assistant</button>
               <button id="restoreFromMarkdown" type="button" disabled>Restore from Markdown</button>
@@ -105,7 +115,7 @@
               <input id="pdfInput" type="file" accept=".pdf,application/pdf" hidden />
             </div>
             <p id="pdfAttachmentStatus" class="pdf-status" role="status"></p>
-          </div>
+          </details>
 
           <div class="inspector-heading"><span class="eyebrow">BUILD SUMMARY</span><span class="live-badge">PRIVATE</span></div>
           <h2>Canonical package</h2>
@@ -131,38 +141,42 @@
             <div class="stat-card"><b id="statTables">—</b><span>tables</span></div>
             <div class="stat-card"><b id="statDirectives">—</b><span>blocks</span></div>
           </div>
-          <div class="support-card"><span class="support-icon">✓</span><div><strong>Ready to export</strong><p>JSON includes content, assets, conversion details, and the palette that colors every image frame.</p></div></div>
-          <div class="support-card muted-card"><span class="support-icon">→</span><div><strong>Next step</strong><p>Open the exported package in index.html to test the independent reader.</p></div></div>
         </aside>
       </main>
       <dialog id="bookInstructionsDialog" class="ai-dialog instruction-dialog" aria-labelledby="bookInstructionsTitle">
         <div class="heading-dialog-header">
-          <h2 id="bookInstructionsTitle">Book instructions</h2>
-          <form method="dialog"><button type="submit">Close</button></form>
+          <h2 id="bookInstructionsTitle">Apply book instructions</h2>
+          <form method="dialog"><button id="closeBookInstructions" type="submit">Close</button></form>
         </div>
-        <p>Choose the prepared ZIP and the complete instruction JSON from your book’s chat.</p>
-        <label>Prepared Bookmaker ZIP <input id="instructionZip" type="file" accept=".zip,application/zip" /></label>
+        <label>Prepared Bookmaker ZIP <input id="instructionZip" type="file" accept=".zip,application/zip" autofocus /></label>
         <label>Instruction JSON <input id="instructionFile" type="file" accept=".json,application/json" /></label>
         <p id="instructionStatus" role="status" aria-live="polite"></p>
-        <div id="instructionReview" hidden>
-          <h3>Proposed changes</h3>
-          <ol id="instructionChanges" class="instruction-changes"></ol>
-          <details>
-            <summary>Proposed contents</summary>
-            <ol id="instructionContents"></ol>
-          </details>
-          <p>Applying loads these changes in the Maker preview. Check the contents, pages, and artwork before exporting.</p>
-        </div>
+        <ul id="instructionConflicts" class="instruction-changes" hidden></ul>
         <div class="heading-dialog-actions">
-          <button id="analyzeBookInstructions" type="button" disabled>Analyze instructions</button>
-          <button id="applyBookInstructions" type="button" disabled>Apply and open preview</button>
-          <button id="resetBookInstructions" type="button" disabled>Reset to prepared ZIP</button>
-          <button id="exportBookInstructions" type="button" disabled>Validate and export ZIP</button>
-          <button id="downloadInstructionReport" type="button" disabled>Download review report</button>
+          <button id="applyBookInstructions" type="button" disabled>Apply instructions</button>
         </div>
-        <p><a href="ai-preprocess/BOOKMAKER-INSTRUCTION-MASTER-PROMPT.md" download>Master prompt</a> ·
-          <a href="ai-preprocess/BOOKMAKER-INSTRUCTION-STRUCTURE.md" download>Book structure guide</a> ·
-          <a href="bookmaker-instruction.schema.json" download>Instruction schema</a></p>
+        <details>
+          <summary>Help with the instruction file</summary>
+          <p><a href="ai-preprocess/BOOKMAKER-INSTRUCTION-MASTER-PROMPT.md" download>Master prompt</a> ·
+            <a href="ai-preprocess/BOOKMAKER-INSTRUCTION-STRUCTURE.md" download>Book structure guide</a> ·
+            <a href="bookmaker-instruction.schema.json" download>Instruction schema</a></p>
+        </details>
+      </dialog>
+      <dialog id="bookInstructionReview" class="ai-dialog instruction-dialog" aria-labelledby="bookInstructionReviewTitle">
+        <div class="heading-dialog-header">
+          <h2 id="bookInstructionReviewTitle">Applied changes</h2>
+          <form method="dialog"><button type="submit">Close</button></form>
+        </div>
+        <p id="appliedInstructionSummary"></p>
+        <ol id="instructionChanges" class="instruction-changes"></ol>
+        <details>
+          <summary>Book contents</summary>
+          <ol id="instructionContents"></ol>
+        </details>
+        <div class="heading-dialog-actions">
+          <button id="resetBookInstructions" type="button">Reset to prepared ZIP</button>
+          <button id="downloadInstructionReport" type="button">Download review report</button>
+        </div>
       </dialog>
       <dialog id="chatSync" class="ai-dialog" aria-labelledby="chatSyncTitle">
         <div class="heading-dialog-header"><div><span class="eyebrow ai-eyebrow">CHATGPT WORKSPACE</span><h2 id="chatSyncTitle">Live Chat Sync</h2></div><form method="dialog"><button type="submit">Close</button></form></div>
@@ -469,9 +483,9 @@
     <script src="vendor/jszip-3.10.1/jszip.min.js"></script>
     <script src="book-archive.js?v=5"></script>
     <script src="book-contents.js?v=6"></script>
-    <script src="app.js?v=37"></script>
+    <script src="app.js?v=38"></script>
     <script src="book-instructions.js?v=1" defer></script>
-    <script src="book-instruction-ui.js?v=1" defer></script>
+    <script src="book-instruction-ui.js?v=2" defer></script>
     <script src="book-restore.js?v=4"></script>
     <script src="book-stat-restore.js?v=2"></script>
     <script src="book-reprocessing.js?v=4"></script>
