@@ -36,7 +36,7 @@ const files = [
   "index.html", "styles.css", "reader.js", "app.js", "app-version.js", "image-viewer.js",
   "book-contents.js", "book-reprocessing.js", "book-restore.js", "book-stat-restore.js", "book-archive.js", "book-editing.js", "image-recovery.js", "pdf-import.js", "book-format.schema.json",
   "book-ai.js", "book-ai-repair.mjs", "book-sync.js", "book-sync-config.js",
-  "book-instructions.js", "book-instruction-ui.js", "bookmaker-instruction.schema.json",
+  "book-instructions.js", "book-instruction-ui.js", "book-field-ids.js", "bookmaker-instruction.schema.json",
   "ai-preprocess/BOOKMAKER-INSTRUCTION-MASTER-PROMPT.md", "ai-preprocess/BOOKMAKER-INSTRUCTION-STRUCTURE.md",
   "Test text/Euphoria Demo.txt", "books/euphoria-demo/conversion.json",
   "books/euphoria-demo/book.json", "books/euphoria-demo/book-fa.json",

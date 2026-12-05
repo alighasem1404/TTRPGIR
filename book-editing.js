@@ -12,6 +12,8 @@
   let active = false;
   let releaseImagePreview;
   let draggedOrder;
+  let indexedEntries;
+  let fieldCatalog;
   const replacementHistory = [];
 
   window.bookEditing = { reset, wrapBlock, exportPackage, clearReplacementHistory, get active() { return active; } };
@@ -45,6 +47,16 @@
   $("#reviewSourceItems").addEventListener("click", reviewSourceItems);
   $("#replaceBookText").addEventListener("click", findAndReplace);
   $("#undoBookReplacement").addEventListener("click", undoReplacement);
+  $("#undoFieldEdit").addEventListener("click", undoReplacement);
+  $("#openFieldTools").addEventListener("click", openFieldTools);
+  $("#startManualImport").addEventListener("click", () => $("#openMarkdownFile").click());
+  $("#startManualOpen").addEventListener("click", () => $("#openPackageFile").click());
+  $("#jumpToManualTools").addEventListener("click", (event) => {
+    event.preventDefault();
+    const tools = $("#otherBookTools");
+    tools.open = true;
+    tools.querySelector("summary").focus();
+  });
   $("#setImageCaptions").addEventListener("click", setImageCaptions);
   $("#exportEdition").addEventListener("change", updateExportLabel);
   dialog.addEventListener("close", () => { if (!dialog.open) releaseImagePreview?.(); });
@@ -72,6 +84,7 @@
     toggle.textContent = "Edit preview";
     order = [];
     hiddenSections = new Set();
+    indexedEntries = null;
     clearReplacementHistory();
     $("#exportEdition").value = "full";
   }
@@ -86,7 +99,9 @@
         <label>Image URLs — one per line<textarea name="captionUrls" rows="8" dir="auto" spellcheck="false"></textarea></label>
         <label>Corresponding captions — one per line<textarea name="captionValues" rows="8" dir="auto"></textarea></label>
       </div>
-      <p>Applies across the book. URL line 1 pairs with caption line 1, URL line 2 with caption line 2, and so on.</p>
+      <label>Apply to <select name="captionScope">${displayOptions(bookFieldScopes(), "book")}</select></label>
+      <label>Image field ID (optional) <input name="captionFieldId" autocomplete="off" dir="ltr" placeholder="Local or global ID"></label>
+      <p>Each URL pairs with the caption on the same line.</p>
       <p id="captionSummary" role="status"></p>
       <ul id="captionExamples" class="book-source-list" aria-label="Caption preview"></ul>
       <div class="book-edit-actions"><button type="submit" value="save" disabled>Apply captions</button></div>`, () => {
@@ -125,7 +140,8 @@
       }
     };
     source.addEventListener("change", preview);
-    for (const control of [form.elements.captionUrls, form.elements.captionValues]) control.addEventListener("input", preview);
+    form.elements.captionScope.addEventListener("change", preview);
+    for (const control of [form.elements.captionUrls, form.elements.captionValues, form.elements.captionFieldId]) control.addEventListener("input", preview);
     preview();
   }
 
@@ -134,6 +150,7 @@
     const matched = new Set();
     const updates = new Map();
     const source = form.elements.captionSource.value;
+    const inScope = filterFields(form.elements.captionFieldId.value, form.elements.captionScope.value);
     if (source === "mapping") {
       const urls = form.elements.captionUrls.value.trim().split(/\r?\n/).map((value) => value.trim());
       const captions = form.elements.captionValues.value.replace(/\r\n/g, "\n").split("\n");
@@ -151,7 +168,7 @@
       let h2 = entry.title;
       for (const block of entry.blocks) {
         if (!block.statBlock && block.type === "heading" && block.level === 2) h2 = block.text;
-        if (block.type !== "image" || block[sourceHidden]) continue;
+        if (block.type !== "image" || block[sourceHidden] || !inScope(block)) continue;
         const asset = assets.get(block.assetId);
         const urls = [...new Set([asset?.src, block[markdownImage]?.url, block[imageSlotContext]?.url].filter(Boolean))];
         const keys = urls.filter((url) => mapping.has(url));
@@ -185,7 +202,12 @@
 
   function clearReplacementHistory() {
     replacementHistory.length = 0;
-    $("#undoBookReplacement").disabled = true;
+    updateUndoControls();
+  }
+
+  function updateUndoControls() {
+    $("#undoBookReplacement").disabled = !replacementHistory.length;
+    $("#undoFieldEdit").hidden = !replacementHistory.length;
   }
 
   function undoReplacement() {
@@ -198,14 +220,182 @@
       if (image) state.recoveredImages.set(key, { ...image, caption });
     }
     state.currentPage = previous.currentPage;
-    save(previous.entries, "Replacement undone.", true);
-    $("#undoBookReplacement").disabled = !replacementHistory.length;
+    save(previous.entries, previous.notice || "Replacement undone.", true);
+    updateUndoControls();
   }
 
   function wrapBlock(block, index, content) {
     const label = block.type === "list" && block.ordered ? "Edit numbered list" : editLabels.get(block.type);
     const control = label ? `<button type="button" data-book-edit="${index}">${label}</button>` : "";
-    return `<div class="book-edit-block"${label ? ` data-edit-block="${index}"` : ""}>${content}<div class="book-block-actions">${control}<button type="button" data-book-add="${index + 1}">Add below</button></div></div>`;
+    const row = getFieldCatalog().byBlock.get(block);
+    const ids = row ? `<span class="book-field-id">Local <b>${row.local}</b> · Global <code>${row.global}</code></span>` : "";
+    return `<div class="book-edit-block"${label ? ` data-edit-block="${index}"` : ""}>${content}<div class="book-block-actions">${ids}${control}<button type="button" data-book-add="${index + 1}">Add below</button></div></div>`;
+  }
+
+  function getFieldCatalog() {
+    if (indexedEntries !== state.entries) {
+      indexedEntries = state.entries;
+      fieldCatalog = window.bookFieldIds.index(state.entries);
+    }
+    return fieldCatalog;
+  }
+
+  function bookFieldScopes() {
+    return [["book", "Entire book"], ...[...getFieldCatalog().parts].map(([id, title]) => [id, `H1 · ${normalizeBreaks(title)} · ${id}`])];
+  }
+
+  function filterFields(value, scope) {
+    const id = value.trim();
+    const part = ["book", "entry"].includes(scope) ? null : scope;
+    if (!id && part === null) return () => true;
+    const catalog = getFieldCatalog();
+    if (!id) return (block) => catalog.byBlock.get(block)?.part === part;
+    const matched = new Set(window.bookFieldIds.matches(catalog, id, part).map(({ block }) => block));
+    return (block) => matched.has(block);
+  }
+
+  function openFieldTools() {
+    if (!state.bookPackage) return;
+    const catalog = getFieldCatalog();
+    const scopes = bookFieldScopes();
+    const visible = catalog.rows.filter(({ entry }) => entry === currentEntry());
+    const assets = new Map(state.bookPackage.assets.map((asset) => [asset.id, asset]));
+    const describe = ({ block }) => {
+      if (block.type === "heading") return `H${block.level} · ${block.text}`;
+      if (block.type === "image") return `Image · ${block.caption || block.alt || block.assetId}`;
+      if (block.type === "table") return `Table · ${block.columns.join(" | ")}`;
+      if (block.type === "list") return `List · ${block.items[0] || ""}`;
+      return block.text || block.title || block.type;
+    };
+    open("Edit by field ID", `
+      <label>Action <select name="fieldAction"><option value="merge">Merge fields</option><option value="caption">Move to caption</option></select></label>
+      <label>Apply to <select name="fieldScope">${displayOptions(scopes, "book")}</select></label>
+      <div class="book-edit-grid">
+        <label><span id="batchFirstLabel">First field ID</span><input name="fieldFirst" required autocomplete="off" dir="ltr" placeholder="Local or global ID"></label>
+        <label><span id="batchSecondLabel">Second field ID</span><input name="fieldSecond" required autocomplete="off" dir="ltr" placeholder="Local or global ID"></label>
+      </div>
+      <p id="batchFieldHint"></p>
+      <p>Local IDs start at 1 for each H2. Global IDs identify one field in this book. IDs follow the current field order, so check them again after an edit that moves or removes fields.</p>
+      <details><summary>Field IDs on this page</summary>
+        <ul class="book-source-list book-field-preview">${visible.map((row) => `<li>Local <b>${row.local}</b> · Global <code>${row.global}</code> · ${escapeHtml(describe(row).slice(0, 100))}</li>`).join("") || "<li>No fields on this page.</li>"}</ul>
+      </details>
+      <p id="batchFieldSummary" role="status"></p>
+      <ul id="batchFieldExamples" class="book-source-list book-field-preview" aria-label="Batch edit preview"></ul>
+      <div class="book-edit-actions"><button type="submit" value="save" disabled>Apply batch edit</button></div>`, () => {
+      if (getFieldCatalog() !== catalog) throw new Error("The book changed. Reopen the dialog to use its current IDs.");
+      const { changes } = plan();
+      if (!changes.length) throw new Error("No pairs can be changed.");
+      const replacements = new Map();
+      const captions = new Map();
+      for (const { kept, removed, updated, recovery } of changes) {
+        replacements.set(kept.block, updated);
+        replacements.set(removed.block, null);
+        if (recovery) captions.set(kept.block[imageSlotContext].key, recovery.caption);
+      }
+      const entries = replaceFields(replacements);
+      validateBookPackage({ ...state.bookPackage, entries });
+      replacementHistory.push({ entries: state.entries, currentPage: state.currentPage, order: [...order],
+        hiddenSections: new Set(hiddenSections), captions, notice: "Field edit undone." });
+      for (const { kept, updated, recovery } of changes) {
+        if (recovery) state.recoveredImages.set(kept.block[imageSlotContext].key, { ...recovery, caption: updated.caption });
+      }
+      save(entries, `Updated ${changes.length} ${changes.length === 1 ? "pair" : "pairs"}.`, true);
+      updateUndoControls();
+    });
+
+    function plan() {
+      const { fieldAction, fieldScope, fieldFirst, fieldSecond } = form.elements;
+      const part = fieldScope.value === "book" ? null : fieldScope.value;
+      const changes = [];
+      const skipped = [];
+      for (const [first, second] of window.bookFieldIds.pairs(catalog, fieldFirst.value, fieldSecond.value, part)) {
+        const label = normalizeBreaks((first || second).entry.title);
+        try {
+          if (!first || !second) throw new Error("Only one ID was found in this sequence.");
+          if (first === second) throw new Error("Both IDs point to the same field.");
+          if (first.block[sourceHidden] || second.block[sourceHidden]) throw new Error("A selected field is hidden.");
+          if (fieldAction.value === "caption") {
+            if (!["paragraph", "heading"].includes(first.block.type) || !first.block.text.trim() ||
+              second.block.type !== "image" || second.block.placement === "asset-only") {
+              throw new Error("Choose a heading or text field and a visible image.");
+            }
+            if (first.block.statBlock !== second.block.statBlock) throw new Error("The fields are in different stat block contexts.");
+            const recovery = state.previewImages.get(second.block);
+            const previous = recovery?.caption ?? second.block.caption ?? assets.get(second.block.assetId)?.alt ?? "";
+            changes.push({ kept: second, removed: first, updated: { ...second.block, caption: first.block.text }, recovery,
+              note: `Caption: ${previous ? `“${previous.slice(0, 100)}”` : "(empty)"} → “${first.block.text.slice(0, 140)}”. Remove the source field.` });
+          } else {
+            const sameSequence = first.group === second.group;
+            const [kept, removed] = (sameSequence ? first.local < second.local : first.position < second.position)
+              ? [first, second] : [second, first];
+            const updated = mergeFields(kept.block, removed.block);
+            changes.push({ kept, removed, updated, note: `Combine “${describe(kept).slice(0, 95)}” with “${describe(removed).slice(0, 95)}”.` });
+          }
+        } catch (error) {
+          skipped.push(`${label} · ${error.message}`);
+        }
+      }
+      return { changes, skipped };
+    }
+
+    function preview() {
+      const { fieldAction, fieldFirst, fieldSecond } = form.elements;
+      const caption = fieldAction.value === "caption";
+      $("#batchFirstLabel").textContent = caption ? "Text field ID" : "First field ID";
+      $("#batchSecondLabel").textContent = caption ? "Image field ID" : "Second field ID";
+      $("#batchFieldHint").textContent = caption
+        ? "Replaces the image caption and removes the source field. Local IDs pair within each H2 sequence."
+        : "Keeps the smaller ID in each pair. If two global IDs span different sequences, the earlier field is kept. Tables need the same columns, and lists need the same style.";
+      const ready = fieldFirst.value.trim() && fieldSecond.value.trim();
+      const { changes, skipped } = ready ? plan() : { changes: [], skipped: [] };
+      $("#batchFieldSummary").textContent = !ready ? "Enter both IDs to preview the changes." : changes.length || skipped.length
+        ? `${changes.length} to apply · ${skipped.length} skipped.`
+        : "No matching pairs in this scope.";
+      const examples = changes.map(({ kept, removed, note }) => `${kept.global} ← ${removed.global}. ${note}`);
+      examples.push(...skipped.map((reason) => `Skipped · ${reason}`));
+      $("#batchFieldExamples").replaceChildren(...examples.map((value) => {
+        const row = document.createElement("li");
+        row.textContent = value;
+        return row;
+      }));
+      form.querySelector('button[value="save"]').disabled = !changes.length;
+    }
+    for (const control of [form.elements.fieldAction, form.elements.fieldScope]) control.addEventListener("change", preview);
+    for (const control of [form.elements.fieldFirst, form.elements.fieldSecond]) control.addEventListener("input", preview);
+    preview();
+  }
+
+  function mergeFields(kept, removed) {
+    if (kept.statBlock !== removed.statBlock) throw new Error("The fields are in different stat block contexts.");
+    const plainText = (block) => ["paragraph", "heading"].includes(block.type);
+    if (plainText(kept) && plainText(removed) || kept.type === "link" && removed.type === "link" && kept.url === removed.url) {
+      const separator = kept.type === "paragraph" ? "\n\n" : " ";
+      return { ...kept, text: [kept.text, removed.text].filter(Boolean).join(separator) };
+    }
+    if (kept.type === "table" && removed.type === "table" &&
+      JSON.stringify(kept.columns) === JSON.stringify(removed.columns)) {
+      return { ...kept, rows: [...kept.rows, ...removed.rows] };
+    }
+    if (kept.type === "list" && removed.type === "list" && Boolean(kept.ordered) === Boolean(removed.ordered)) {
+      return { ...kept, items: [...kept.items, ...removed.items] };
+    }
+    throw new Error("These fields cannot be merged. Choose text fields, links with the same destination, tables with the same columns, or lists with the same style.");
+  }
+
+  function replaceFields(replacements) {
+    const level = entryHeadingLevel(state.config);
+    return state.entries.flatMap((entry) => {
+      if (!entry.blocks.some((block) => replacements.has(block))) return [entry];
+      const lead = entry.blocks[entryHeadingIndex(entry.blocks, level)];
+      const blocks = entry.blocks.flatMap((block) => {
+        const updated = replacements.has(block) ? replacements.get(block) : block;
+        return updated ? [updated] : [];
+      });
+      if (!blocks.length) return [];
+      const nextLead = blocks[entryHeadingIndex(blocks, level)];
+      const title = replacements.has(lead) ? normalizeBreaks(nextLead?.text || "Untitled entry") : entry.title;
+      return [{ ...entry, title, blocks }];
+    });
   }
 
   function withBlocks(entry, blocks) {
@@ -219,10 +409,12 @@
   function findAndReplace() {
     const entry = currentEntry();
     if (!entry) return;
+    const scopes = [["entry", `Current entry · ${entry.title}`], ...bookFieldScopes()];
     open("Find and replace", `
       <label>Find <input name="query" type="text" required autocomplete="off" dir="auto"></label>
       <label>Replace with <input name="replacement" type="text" autocomplete="off" dir="auto"></label>
-      <label>Search in <select name="replaceScope">${displayOptions([["entry", `Current entry — ${entry.title}`], ["book", "Entire book"]], "entry")}</select></label>
+      <label>Search in <select name="replaceScope">${displayOptions(scopes, "entry")}</select></label>
+      <label>Field ID (optional) <input name="replaceFieldId" autocomplete="off" dir="ltr" placeholder="Local or global ID"></label>
       <label class="book-edit-check"><input name="matchCase" type="checkbox"> Match case</label>
       <p>Replaces literal text in headings, paragraphs, link labels, lists, tables, image captions, and alt text. Link destinations are edited separately. Leave the replacement empty to delete matching text.</p>
       <p id="replaceSummary" role="status">Enter text to find.</p>
@@ -243,7 +435,7 @@
         if (index !== -1 && !order.includes(after)) order.splice(index + 1, 0, after);
       }
       save(result.entries, `Replaced ${result.count} matches in ${result.entryCount} ${result.entryCount === 1 ? "entry" : "entries"}.`, true);
-      $("#undoBookReplacement").disabled = false;
+      updateUndoControls();
     });
     function preview() {
       const result = replacementPreview(entry);
@@ -264,7 +456,7 @@
       }));
       form.querySelector('button[value="save"]').disabled = !result.count || result.emptyTitle;
     }
-    for (const input of [form.elements.query, form.elements.replacement, form.elements.replaceScope, form.elements.matchCase]) {
+    for (const input of [form.elements.query, form.elements.replacement, form.elements.replaceScope, form.elements.matchCase, form.elements.replaceFieldId]) {
       input.addEventListener("input", preview);
       input.addEventListener("change", preview);
     }
@@ -272,7 +464,7 @@
   }
 
   function replacementPreview(selectedEntry) {
-    const { query, replacement, replaceScope, matchCase } = form.elements;
+    const { query, replacement, replaceScope, matchCase, replaceFieldId } = form.elements;
     if (!query.value) return { count: 0, entryCount: 0, examples: [] };
     const expression = new RegExp(query.value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), matchCase.checked ? "g" : "gi");
     const examples = [];
@@ -286,6 +478,8 @@
       return replacement.value;
     });
     const assets = new Map(state.bookPackage.assets.map((asset) => [asset.id, asset]));
+    const limited = replaceFieldId.value.trim() || !["entry", "book"].includes(replaceScope.value);
+    const inScope = filterFields(replaceFieldId.value, replaceScope.value);
     const entries = state.entries.map((entry) => {
       if (replaceScope.value === "entry" && entry !== selectedEntry) return entry;
       const previousCount = count;
@@ -295,7 +489,7 @@
         return after;
       };
       const blocks = entry.blocks.map((block) => {
-        if (block[sourceHidden]) return block;
+        if (block[sourceHidden] || !inScope(block)) return block;
         if (block.type === "heading" || block.type === "paragraph" || block.type === "link") {
           const text = change(block.text);
           if (["heading", "link"].includes(block.type) && !normalizeBreaks(text).trim()) emptyTitle = true;
@@ -321,7 +515,7 @@
       const leadIndex = entryHeadingIndex(entry.blocks, entryHeadingLevel(state.config));
       const lead = entry.blocks[leadIndex];
       const syncedTitle = lead?.type === "heading" && lead.level === entryHeadingLevel(state.config) && entry.title === lead.text;
-      const title = syncedTitle ? blocks[leadIndex].text : change(entry.title);
+      const title = syncedTitle ? blocks[leadIndex].text : limited ? entry.title : change(entry.title);
       if (!title.trim()) emptyTitle = true;
       if (count > previousCount) entryCount += 1;
       return { ...entry, title, blocks };
@@ -344,6 +538,14 @@
     function add(value, label, test) {
       const targets = candidates.filter(test);
       if (targets.length > 1) matches.set(value, { label, targets });
+    }
+    const catalog = getFieldCatalog();
+    const field = catalog.byBlock.get(selected);
+    if (field) {
+      const matchesLocalId = ({ block }) => catalog.byBlock.get(block)?.local === field.local;
+      if (field.part) add("field-id-part", `Local ID ${field.local} in this H1`,
+        (target) => matchesLocalId(target) && catalog.byBlock.get(target.block)?.part === field.part);
+      add("field-id-book", `Local ID ${field.local} in the entire book`, matchesLocalId);
     }
     if (selected.type === "image") {
       if (label) add("image-label", `Same image label: ${selected[markdownImage]?.alt ?? (selected.alt || assets.get(selected.assetId)?.alt)}`,

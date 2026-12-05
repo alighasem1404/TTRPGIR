@@ -8,7 +8,7 @@ import { instructionFixture } from "./book-instruction-fixture.mjs";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const mount = "/TTRPGIR/";
-const arg = process.argv[2];
+const arg = process.argv.slice(2).find((value) => !value.startsWith("--") || ["--source-file", "--file"].includes(value));
 let server;
 let base;
 if (arg === "--source-file") base = pathToFileURL(fileURLToPath(new URL("../", import.meta.url)));
@@ -51,9 +51,10 @@ async function smokeInstructions(maker, browser, width) {
   const fixture = await instructionFixture();
   try {
     const { blob } = await fixture.prepare();
+    await maker.evaluate(() => { document.getElementById("optionalInstructionTools").open = true; });
     assert.ok(await maker.evaluate(() => {
       const apply = document.getElementById("openBookInstructions").getBoundingClientRect();
-      return apply.height > 0 && apply.bottom < innerHeight &&
+      return apply.height > 0 &&
         document.getElementById("appliedInstructionActions").hidden && !document.getElementById("otherBookTools").open;
     }), "Apply instructions is visible before review and export");
     const masterPromptFile = await readFile(new URL("../ai-preprocess/BOOKMAKER-INSTRUCTION-MASTER-PROMPT.md", import.meta.url), "utf8");
@@ -125,6 +126,7 @@ async function smoke(width) {
   try {
     const maker = await browser.page("bookmaker.html", width);
     await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Maker demo");
+    if (process.argv.includes("--fields-only")) { await smokeFieldIds(maker); return; }
     if (process.argv.includes("--instructions-only")) { await smokeInstructions(maker, browser, width); return; }
     if (process.argv.includes("--chat-sync-only")) { await smokeChatSync(maker); return; }
     await smokeAiSettings(maker);
@@ -325,6 +327,9 @@ async function smoke(width) {
     }
     await smokeBookEditing(browser, width);
     await smokeBulkEditing(browser, width);
+    const fieldMaker = await browser.page("bookmaker.html", width);
+    await fieldMaker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Field tools demo");
+    await smokeFieldIds(fieldMaker);
     await smokeTableAndListEditing(browser, width);
     await smokeFindAndReplace(browser, width);
     await smokeOrganizationAndCaptions(browser, width);
@@ -691,6 +696,81 @@ async function inspectPdfDownload(maker, crop) {
       HTMLAnchorElement.prototype.click = click;
     }
   }, crop);
+}
+
+async function smokeFieldIds(maker) {
+  const entry = (name) => [
+    `## ${name}`, "", `First ${name}.`, "", `Caption ${name}.`, "", `![Original ${name}](https://example.invalid/${name}.png)`, "",
+    "### Details", "", "| Name |", "| --- |", `| ${name} row one |`, "", "| Name |", "| --- |", `| ${name} row two |`
+  ];
+  await maker.upload("mdInput", "field-ids.md", ["# North", ...entry("Alpha"), ...entry("Beta"), "# South", ...entry("Gamma")].join("\n"));
+  await maker.until(() => state.entries.some(({ title }) => title === "Gamma"), "Three field sequences imported");
+  const result = await maker.evaluate(() => {
+    const byId = (id) => document.getElementById(id);
+    const form = byId("bookEditingForm");
+    const set = (name, value, event = "input") => {
+      form.elements[name].value = value;
+      form.elements[name].dispatchEvent(new Event(event, { bubbles: true }));
+    };
+    const apply = () => form.querySelector('button[value="save"]').click();
+    const open = () => byId("openFieldTools").click();
+    const structure = () => window.bookFieldIds.index(state.entries);
+    const content = () => state.entries.map(({ blocks }) => blocks.filter(({ type }) => type === "paragraph").map(({ text }) => text));
+    const captions = () => state.entries.flatMap(({ blocks }) => blocks.filter(({ type }) => type === "image").map(({ caption }) => caption));
+    const original = JSON.stringify(window.bookEditing.exportPackage());
+    const catalog = structure();
+    const north = [...catalog.parts.keys()][0];
+    const ids = catalog.rows.filter(({ block }) => block.type === "heading" && block.level > 1)
+      .map(({ local, global }) => [local, global]);
+    byId("toggleBookEditing").click();
+    const badge = document.querySelector(".book-field-id")?.textContent;
+    open();
+    set("fieldScope", north, "change");
+    set("fieldFirst", "3");
+    set("fieldSecond", "2");
+    const mergePreview = byId("batchFieldSummary").textContent;
+    const previewUnchanged = JSON.stringify(window.bookEditing.exportPackage()) === original;
+    apply();
+    const merged = content();
+    byId("undoFieldEdit").click();
+    const restored = JSON.stringify(window.bookEditing.exportPackage()) === original;
+    open();
+    set("fieldAction", "caption", "change");
+    set("fieldFirst", "3");
+    set("fieldSecond", "4");
+    const captionPreview = byId("batchFieldExamples").textContent;
+    apply();
+    const moved = { captions: captions(), text: content() };
+    byId("undoFieldEdit").click();
+    open();
+    const tables = catalog.rows.filter(({ block }) => block.type === "table").slice(0, 2);
+    set("fieldFirst", tables[1].global);
+    set("fieldSecond", tables[0].global);
+    apply();
+    const rows = state.entries.flatMap(({ blocks }) => blocks.filter(({ type }) => type === "table")).map(({ rows }) => rows.length);
+    byId("undoFieldEdit").click();
+    byId("replaceBookText").click();
+    set("replaceScope", north);
+    set("replaceFieldId", "2");
+    set("query", "First");
+    set("replacement", "Changed");
+    apply();
+    const replaced = content();
+    return { badge, ids, merged, mergePreview, moved, captionPreview, previewUnchanged, restored, replaced, rows,
+      canonical: !JSON.stringify(window.bookEditing.exportPackage()).includes("h1-1.h2-2") };
+  });
+  assert.match(result.badge, /Local 1 · Global h1-\d+\.h2-\d+/);
+  assert.deepEqual(result.ids.map(([local]) => local), [1, 5, 1, 5, 1, 5]);
+  assert.ok(result.ids.every(([, global]) => /^h1-\d+\.h2-\d+(?:\.h3-\d+)?$/.test(global)));
+  assert.equal(new Set(result.ids.map(([, id]) => id)).size, result.ids.length);
+  assert.match(result.mergePreview, /2 to apply/);
+  assert.ok(result.previewUnchanged && result.restored && result.canonical);
+  assert.deepEqual(result.merged, [["First Alpha.\n\nCaption Alpha."], ["First Beta.\n\nCaption Beta."], ["First Gamma.", "Caption Gamma."]]);
+  assert.match(result.captionPreview, /Original Alpha.*Caption Alpha/);
+  assert.deepEqual(result.moved, { captions: ["Caption Alpha.", "Caption Beta.", "Caption Gamma."],
+    text: [["First Alpha."], ["First Beta."], ["First Gamma."]] });
+  assert.deepEqual(result.rows, [2, 1, 1, 1, 1]);
+  assert.deepEqual(result.replaced, [["Changed Alpha.", "Caption Alpha."], ["Changed Beta.", "Caption Beta."], ["First Gamma.", "Caption Gamma."]]);
 }
 
 async function smokeBulkEditing(browser, width) {

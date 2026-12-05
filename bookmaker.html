@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book Maker · Euphoria Content Lab</title>
     <meta name="description" content="Private Markdown to JSON book preparation tool." />
-    <link rel="stylesheet" href="styles.css?v=39" />
+    <link rel="stylesheet" href="styles.css?v=40" />
   </head>
   <body>
     <div class="app-shell maker-page">
@@ -23,21 +23,33 @@
         <input id="jsonInput" type="file" accept=".json,.zip,application/json,application/zip,application/x-zip-compressed" hidden />
       </header>
 
-      <section id="instructionFlow" class="instruction-flow" aria-labelledby="instructionFlowTitle">
-        <div class="instruction-flow-copy">
-          <h2 id="instructionFlowTitle">Prepare a book</h2>
-          <p id="instructionFlowStatus" role="status">Use your prepared ZIP and instruction JSON to start.</p>
-        </div>
+      <section class="instruction-flow" aria-label="Manual book editing">
         <div class="instruction-flow-actions">
-          <button id="openBookInstructions" class="instruction-primary" type="button">Apply book instructions</button>
-          <button id="copyMasterPrompt" class="file-loader" type="button" disabled>Copy Master Prompt</button>
-          <div id="appliedInstructionActions" class="instruction-review-actions" hidden>
-            <button id="reviewBookChanges" class="file-loader" type="button">Review changes</button>
-            <button id="applyRevisedInstructions" class="file-loader" type="button">Apply revised instructions</button>
-            <button id="exportBookInstructions" class="instruction-primary" type="button">Validate and export ZIP</button>
-          </div>
-          <a id="jumpToBookTools" class="instruction-tools-link" href="#otherBookTools">Other book tools</a>
+          <button id="startManualImport" class="file-loader" type="button">Import Markdown</button>
+          <button id="startManualOpen" class="file-loader" type="button">Open ZIP or JSON</button>
+          <button id="openFieldTools" class="instruction-primary" type="button">Edit by field ID</button>
+          <button id="undoFieldEdit" class="file-loader" type="button" hidden>Undo batch edit</button>
+          <a class="instruction-tools-link" href="#otherBookTools" id="jumpToManualTools">Other book tools</a>
         </div>
+        <details id="optionalInstructionTools">
+          <summary>Instruction files</summary>
+          <section id="instructionFlow" class="instruction-flow" aria-labelledby="instructionFlowTitle">
+            <div class="instruction-flow-copy">
+              <h2 id="instructionFlowTitle">Prepare a book</h2>
+              <p id="instructionFlowStatus" role="status">Use your prepared ZIP and instruction JSON to start.</p>
+            </div>
+            <div class="instruction-flow-actions">
+              <button id="openBookInstructions" class="instruction-primary" type="button">Apply book instructions</button>
+              <button id="copyMasterPrompt" class="file-loader" type="button" disabled>Copy Master Prompt</button>
+              <div id="appliedInstructionActions" class="instruction-review-actions" hidden>
+                <button id="reviewBookChanges" class="file-loader" type="button">Review changes</button>
+                <button id="applyRevisedInstructions" class="file-loader" type="button">Apply revised instructions</button>
+                <button id="exportBookInstructions" class="instruction-primary" type="button">Validate and export ZIP</button>
+              </div>
+              <a id="jumpToBookTools" class="instruction-tools-link" href="#otherBookTools">Other book tools</a>
+            </div>
+          </section>
+        </details>
       </section>
 
       <main class="workspace maker-workspace">
@@ -501,7 +513,8 @@
     <script src="book-restore.js?v=4"></script>
     <script src="book-stat-restore.js?v=2"></script>
     <script src="book-reprocessing.js?v=4"></script>
-    <script src="book-editing.js?v=15"></script>
+    <script src="book-field-ids.js?v=1"></script>
+    <script src="book-editing.js?v=16"></script>
     <script src="pdf-import.js?v=7" data-pdf-engine="https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/"></script>
     <script src="image-recovery.js?v=7"></script>
     <script src="book-ai.js?v=5" defer></script>

@@ -23,7 +23,7 @@ const modes = ['gpt','claude','both'];
 export const hostedOrigin='https://alighasem1404.github.io';
 const selectedProviders = mode => mode === 'both' ? ['claude','gpt'] : [mode];
 const powershell = ['-NoProfile','-NonInteractive'];
-const publicFiles = new Set(['bookmaker.html','index.html','styles.css','app.js','app-version.js','book-contents.js','book-editing.js','book-reprocessing.js','book-restore.js','book-stat-restore.js','book-archive.js','image-recovery.js','image-viewer.js','pdf-import.js','reader.js','book-format.schema.json','book-ai.js','book-ai-repair.mjs','Test text/Euphoria Demo.txt','books/euphoria-demo/conversion.json','books/euphoria-demo/book.json','books/euphoria-demo/book-fa.json','vendor/jszip-3.10.1/jszip.min.js','vendor/jszip-3.10.1/LICENSE.markdown']);
+const publicFiles = new Set(['bookmaker.html','index.html','styles.css','app.js','app-version.js','book-contents.js','book-editing.js','book-field-ids.js','book-reprocessing.js','book-restore.js','book-stat-restore.js','book-archive.js','image-recovery.js','image-viewer.js','pdf-import.js','reader.js','book-format.schema.json','book-ai.js','book-ai-repair.mjs','Test text/Euphoria Demo.txt','books/euphoria-demo/conversion.json','books/euphoria-demo/book.json','books/euphoria-demo/book-fa.json','vendor/jszip-3.10.1/jszip.min.js','vendor/jszip-3.10.1/LICENSE.markdown']);
 const types = { '.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8' };
 async function atomicJson(file,value){
   const tmp=file+'.'+randomUUID()+'.tmp';
