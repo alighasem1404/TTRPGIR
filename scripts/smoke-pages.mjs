@@ -713,15 +713,19 @@ async function smokeFieldIds(maker) {
       form.elements[name].dispatchEvent(new Event(event, { bubbles: true }));
     };
     const apply = () => form.querySelector('button[value="save"]').click();
-    const open = () => byId("openFieldTools").click();
+    const open = () => byId("mergeFieldsById").click();
+    const buttonsVisible = ["mergeFieldsById", "moveFieldToCaption"].every((id) => {
+      const rect = byId(id).getBoundingClientRect();
+      return rect.height > 0 && rect.bottom <= innerHeight && rect.right <= innerWidth;
+    });
     const structure = () => window.bookFieldIds.index(state.entries);
     const content = () => state.entries.map(({ blocks }) => blocks.filter(({ type }) => type === "paragraph").map(({ text }) => text));
     const captions = () => state.entries.flatMap(({ blocks }) => blocks.filter(({ type }) => type === "image").map(({ caption }) => caption));
     const original = JSON.stringify(window.bookEditing.exportPackage());
     const catalog = structure();
     const north = [...catalog.parts.keys()][0];
-    const ids = catalog.rows.filter(({ block }) => block.type === "heading" && block.level > 1)
-      .map(({ local, global }) => [local, global]);
+    const ids = catalog.rows.filter(({ block }) => block.type === "heading").map(({ local, global }) => [local, global]);
+    const betaCaptionId = catalog.rows.find(({ block }) => block.text === "Caption Beta.").global;
     byId("toggleBookEditing").click();
     const badge = document.querySelector(".book-field-id")?.textContent;
     open();
@@ -734,8 +738,8 @@ async function smokeFieldIds(maker) {
     const merged = content();
     byId("undoFieldEdit").click();
     const restored = JSON.stringify(window.bookEditing.exportPackage()) === original;
-    open();
-    set("fieldAction", "caption", "change");
+    byId("moveFieldToCaption").click();
+    const captionDialog = byId("bookEditingTitle").textContent;
     set("fieldFirst", "3");
     set("fieldSecond", "4");
     const captionPreview = byId("batchFieldExamples").textContent;
@@ -756,12 +760,15 @@ async function smokeFieldIds(maker) {
     set("replacement", "Changed");
     apply();
     const replaced = content();
-    return { badge, ids, merged, mergePreview, moved, captionPreview, previewUnchanged, restored, replaced, rows,
-      canonical: !JSON.stringify(window.bookEditing.exportPackage()).includes("h1-1.h2-2") };
+    return { badge, betaCaptionId, buttonsVisible, captionDialog, ids, merged, mergePreview, moved, captionPreview,
+      previewUnchanged, restored, replaced, rows, canonical: !JSON.stringify(window.bookEditing.exportPackage()).includes('"1.2.3"') };
   });
-  assert.match(result.badge, /Local 1 · Global h1-\d+\.h2-\d+/);
-  assert.deepEqual(result.ids.map(([local]) => local), [1, 5, 1, 5, 1, 5]);
-  assert.ok(result.ids.every(([, global]) => /^h1-\d+\.h2-\d+(?:\.h3-\d+)?$/.test(global)));
+  assert.equal(result.buttonsVisible, true);
+  assert.equal(result.captionDialog, "Move to image caption");
+  assert.match(result.badge, /Local 1 · Global 1\.1\.1/);
+  assert.equal(result.betaCaptionId, "1.2.3");
+  assert.deepEqual(result.ids, [[1, "1.0.1"], [1, "1.1.1"], [5, "1.1.5"], [1, "1.2.1"], [5, "1.2.5"],
+    [1, "2.0.1"], [1, "2.1.1"], [5, "2.1.5"]]);
   assert.equal(new Set(result.ids.map(([, id]) => id)).size, result.ids.length);
   assert.match(result.mergePreview, /2 to apply/);
   assert.ok(result.previewUnchanged && result.restored && result.canonical);

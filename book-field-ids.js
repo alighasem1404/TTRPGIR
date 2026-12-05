@@ -6,29 +6,31 @@
     const byBlock = new Map();
     const byGlobal = new Map();
     const parts = new Map();
-    const headings = [];
+    let h1 = 0;
+    let h2 = 0;
     let part = "";
-    let group = "";
     let local = 0;
     for (const entry of entries) {
       for (const [blockIndex, block] of entry.blocks.entries()) {
         const position = rows.length + 1;
-        const level = block.type === "heading" ? block.level : 0;
-        if (level && !block.statBlock) {
-          while (headings.at(-1)?.level >= level) headings.pop();
+        const level = block.type === "heading" && !block.statBlock ? block.level : 0;
+        if (level === 1) {
+          h1 += 1;
+          h2 = 0;
+          local = 0;
+        } else if (level === 2) {
+          h2 += 1;
+          local = 0;
         }
-        const segment = level ? `h${level}-${position}` : `f-${position}`;
-        const global = [...headings.map((heading) => heading.segment), segment].join(".");
-        if (!block.statBlock && level === 1) {
+        // Zero marks material before the first H1 or H2. Every field, including
+        // the H1 and H2 themselves, uses the same three numeric components.
+        const group = `${h1}.${h2}`;
+        const global = `${group}.${++local}`;
+        if (level === 1) {
           part = global;
           parts.set(part, block.text);
         }
-        if (!block.statBlock && (level === 1 || level === 2)) {
-          group = global;
-          local = 0;
-        }
-        if (level && !block.statBlock) headings.push({ level, segment });
-        const row = { global, local: ++local, part, group, position, entry, index: blockIndex, block };
+        const row = { global, local, part, group, position, entry, index: blockIndex, block };
         rows.push(row);
         byGlobal.set(global, row);
         byBlock.set(block, row);

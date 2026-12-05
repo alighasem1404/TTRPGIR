@@ -48,7 +48,8 @@
   $("#replaceBookText").addEventListener("click", findAndReplace);
   $("#undoBookReplacement").addEventListener("click", undoReplacement);
   $("#undoFieldEdit").addEventListener("click", undoReplacement);
-  $("#openFieldTools").addEventListener("click", openFieldTools);
+  $("#mergeFieldsById").addEventListener("click", () => openFieldTools("merge"));
+  $("#moveFieldToCaption").addEventListener("click", () => openFieldTools("caption"));
   $("#startManualImport").addEventListener("click", () => $("#openMarkdownFile").click());
   $("#startManualOpen").addEventListener("click", () => $("#openPackageFile").click());
   $("#jumpToManualTools").addEventListener("click", (event) => {
@@ -254,8 +255,9 @@
     return (block) => matched.has(block);
   }
 
-  function openFieldTools() {
+  function openFieldTools(mode) {
     if (!state.bookPackage) return;
+    const caption = mode === "caption";
     const catalog = getFieldCatalog();
     const scopes = bookFieldScopes();
     const visible = catalog.rows.filter(({ entry }) => entry === currentEntry());
@@ -267,21 +269,22 @@
       if (block.type === "list") return `List · ${block.items[0] || ""}`;
       return block.text || block.title || block.type;
     };
-    open("Edit by field ID", `
-      <label>Action <select name="fieldAction"><option value="merge">Merge fields</option><option value="caption">Move to caption</option></select></label>
+    open(caption ? "Move to image caption" : "Merge fields", `
       <label>Apply to <select name="fieldScope">${displayOptions(scopes, "book")}</select></label>
       <div class="book-edit-grid">
-        <label><span id="batchFirstLabel">First field ID</span><input name="fieldFirst" required autocomplete="off" dir="ltr" placeholder="Local or global ID"></label>
-        <label><span id="batchSecondLabel">Second field ID</span><input name="fieldSecond" required autocomplete="off" dir="ltr" placeholder="Local or global ID"></label>
+        <label>${caption ? "Text field ID" : "First field ID"}<input name="fieldFirst" required autocomplete="off" dir="ltr" placeholder="Local or global ID"></label>
+        <label>${caption ? "Image field ID" : "Second field ID"}<input name="fieldSecond" required autocomplete="off" dir="ltr" placeholder="Local or global ID"></label>
       </div>
-      <p id="batchFieldHint"></p>
-      <p>Local IDs start at 1 for each H2. Global IDs identify one field in this book. IDs follow the current field order, so check them again after an edit that moves or removes fields.</p>
-      <details><summary>Field IDs on this page</summary>
-        <ul class="book-source-list book-field-preview">${visible.map((row) => `<li>Local <b>${row.local}</b> · Global <code>${row.global}</code> · ${escapeHtml(describe(row).slice(0, 100))}</li>`).join("") || "<li>No fields on this page.</li>"}</ul>
-      </details>
+      <p>${caption
+        ? "This replaces the image caption and removes the text field."
+        : "This combines the fields into the smaller ID. Tables need matching columns, and lists need the same style."}</p>
+      <p>Use a local ID like <code>3</code> to match a field in each H2, or a global ID like <code>1.2.3</code> to pick one field. The numbers are H1, H2 within that H1, and local field ID. A zero means the field has no H1 or H2 at that level. Check IDs again after moving or removing fields.</p>
       <p id="batchFieldSummary" role="status"></p>
       <ul id="batchFieldExamples" class="book-source-list book-field-preview" aria-label="Batch edit preview"></ul>
-      <div class="book-edit-actions"><button type="submit" value="save" disabled>Apply batch edit</button></div>`, () => {
+      <div class="book-edit-actions"><button type="submit" value="save" disabled>${caption ? "Move to image caption" : "Merge fields"}</button></div>
+      <details open><summary>Field IDs on this page</summary>
+        <ul class="book-source-list book-field-preview">${visible.map((row) => `<li>Local <b>${row.local}</b> · Global <code>${row.global}</code> · ${escapeHtml(describe(row).slice(0, 100))}</li>`).join("") || "<li>No fields on this page.</li>"}</ul>
+      </details>`, () => {
       if (getFieldCatalog() !== catalog) throw new Error("The book changed. Reopen the dialog to use its current IDs.");
       const { changes } = plan();
       if (!changes.length) throw new Error("No pairs can be changed.");
@@ -304,7 +307,7 @@
     });
 
     function plan() {
-      const { fieldAction, fieldScope, fieldFirst, fieldSecond } = form.elements;
+      const { fieldScope, fieldFirst, fieldSecond } = form.elements;
       const part = fieldScope.value === "book" ? null : fieldScope.value;
       const changes = [];
       const skipped = [];
@@ -314,7 +317,7 @@
           if (!first || !second) throw new Error("Only one ID was found in this sequence.");
           if (first === second) throw new Error("Both IDs point to the same field.");
           if (first.block[sourceHidden] || second.block[sourceHidden]) throw new Error("A selected field is hidden.");
-          if (fieldAction.value === "caption") {
+          if (caption) {
             if (!["paragraph", "heading"].includes(first.block.type) || !first.block.text.trim() ||
               second.block.type !== "image" || second.block.placement === "asset-only") {
               throw new Error("Choose a heading or text field and a visible image.");
@@ -339,13 +342,7 @@
     }
 
     function preview() {
-      const { fieldAction, fieldFirst, fieldSecond } = form.elements;
-      const caption = fieldAction.value === "caption";
-      $("#batchFirstLabel").textContent = caption ? "Text field ID" : "First field ID";
-      $("#batchSecondLabel").textContent = caption ? "Image field ID" : "Second field ID";
-      $("#batchFieldHint").textContent = caption
-        ? "Replaces the image caption and removes the source field. Local IDs pair within each H2 sequence."
-        : "Keeps the smaller ID in each pair. If two global IDs span different sequences, the earlier field is kept. Tables need the same columns, and lists need the same style.";
+      const { fieldFirst, fieldSecond } = form.elements;
       const ready = fieldFirst.value.trim() && fieldSecond.value.trim();
       const { changes, skipped } = ready ? plan() : { changes: [], skipped: [] };
       $("#batchFieldSummary").textContent = !ready ? "Enter both IDs to preview the changes." : changes.length || skipped.length
@@ -360,7 +357,7 @@
       }));
       form.querySelector('button[value="save"]').disabled = !changes.length;
     }
-    for (const control of [form.elements.fieldAction, form.elements.fieldScope]) control.addEventListener("change", preview);
+    form.elements.fieldScope.addEventListener("change", preview);
     for (const control of [form.elements.fieldFirst, form.elements.fieldSecond]) control.addEventListener("input", preview);
     preview();
   }
