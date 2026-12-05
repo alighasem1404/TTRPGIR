@@ -747,6 +747,27 @@ async function smokeFieldIds(maker) {
     const moved = { captions: captions(), text: content() };
     byId("undoFieldEdit").click();
     open();
+    set("fieldScope", "h2:1.2", "change");
+    const h2Scope = form.elements.fieldScope.selectedOptions[0].textContent;
+    const h2Fields = byId("batchFieldList").textContent;
+    set("fieldFirst", "1.1.2");
+    set("fieldSecond", "1.2.3");
+    const outsideScopeRejected = form.querySelector('button[value="save"]').disabled;
+    set("fieldFirst", "2");
+    set("fieldSecond", "3");
+    const oneMergePreview = byId("batchFieldSummary").textContent;
+    apply();
+    const oneMerge = content();
+    byId("undoFieldEdit").click();
+    byId("moveFieldToCaption").click();
+    set("fieldScope", "h2:1.2", "change");
+    set("fieldFirst", "3");
+    set("fieldSecond", "4");
+    const oneCaptionPreview = byId("batchFieldSummary").textContent;
+    apply();
+    const oneCaption = { captions: captions(), text: content() };
+    byId("undoFieldEdit").click();
+    open();
     const tables = catalog.rows.filter(({ block }) => block.type === "table").slice(0, 2);
     set("fieldFirst", tables[1].global);
     set("fieldSecond", tables[0].global);
@@ -761,6 +782,7 @@ async function smokeFieldIds(maker) {
     apply();
     const replaced = content();
     return { badge, betaCaptionId, buttonsVisible, captionDialog, ids, merged, mergePreview, moved, captionPreview,
+      h2Scope, h2Fields, outsideScopeRejected, oneMergePreview, oneMerge, oneCaptionPreview, oneCaption,
       previewUnchanged, restored, replaced, rows, canonical: !JSON.stringify(window.bookEditing.exportPackage()).includes('"1.2.3"') };
   });
   assert.equal(result.buttonsVisible, true);
@@ -776,6 +798,15 @@ async function smokeFieldIds(maker) {
   assert.match(result.captionPreview, /Original Alpha.*Caption Alpha/);
   assert.deepEqual(result.moved, { captions: ["Caption Alpha.", "Caption Beta.", "Caption Gamma."],
     text: [["First Alpha."], ["First Beta."], ["First Gamma."]] });
+  assert.equal(result.h2Scope, "H2 · Beta · 1.2");
+  assert.match(result.h2Fields, /Caption Beta/);
+  assert.doesNotMatch(result.h2Fields, /Alpha|Gamma/);
+  assert.equal(result.outsideScopeRejected, true);
+  assert.match(result.oneMergePreview, /^1 to apply/);
+  assert.deepEqual(result.oneMerge, [["First Alpha.", "Caption Alpha."], ["First Beta.\n\nCaption Beta."], ["First Gamma.", "Caption Gamma."]]);
+  assert.match(result.oneCaptionPreview, /^1 to apply/);
+  assert.deepEqual(result.oneCaption, { captions: [null, "Caption Beta.", null],
+    text: [["First Alpha.", "Caption Alpha."], ["First Beta."], ["First Gamma.", "Caption Gamma."]] });
   assert.deepEqual(result.rows, [2, 1, 1, 1, 1]);
   assert.deepEqual(result.replaced, [["Changed Alpha.", "Caption Alpha."], ["Changed Beta.", "Caption Beta."], ["First Gamma.", "Caption Gamma."]]);
 }

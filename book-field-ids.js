@@ -39,18 +39,18 @@
     return { rows, byBlock, byGlobal, parts };
   }
 
-  function matches(catalog, id, part) {
+  function matches(catalog, id, part, group = null) {
     id = id.trim().toLowerCase();
     const one = catalog.byGlobal.get(id);
     const rows = one ? [one] : /^[1-9]\d*$/.test(id) ? catalog.rows.filter((row) => row.local === Number(id)) : [];
-    return rows.filter((row) => part === null || row.part === part);
+    return rows.filter((row) => (part === null || row.part === part) && (group === null || row.group === group));
   }
 
   // Pair local IDs only within one numbering sequence. Two exact IDs can
   // point across entries, as long as both are in the selected scope.
-  function pairs(catalog, firstId, secondId, part) {
-    const first = matches(catalog, firstId, part);
-    const second = matches(catalog, secondId, part);
+  function pairs(catalog, firstId, secondId, part, group = null) {
+    const first = matches(catalog, firstId, part, group);
+    const second = matches(catalog, secondId, part, group);
     const exactFirst = catalog.byGlobal.has(firstId.trim().toLowerCase());
     const exactSecond = catalog.byGlobal.has(secondId.trim().toLowerCase());
     if (exactFirst && exactSecond) {

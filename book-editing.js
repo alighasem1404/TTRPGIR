@@ -259,8 +259,11 @@
     if (!state.bookPackage) return;
     const caption = mode === "caption";
     const catalog = getFieldCatalog();
-    const scopes = bookFieldScopes();
-    const visible = catalog.rows.filter(({ entry }) => entry === currentEntry());
+    const entry = currentEntry();
+    const h2Scopes = new Map(catalog.rows.filter(({ block }) => isBookHeading(block, 2))
+      .map((row) => [`h2:${row.group}`, row]));
+    const h2Options = [...h2Scopes].map(([id, row]) =>
+      [id, `${row.entry === entry ? "Current H2" : "H2"} · ${normalizeBreaks(row.block.text)} · ${row.group}`]);
     const assets = new Map(state.bookPackage.assets.map((asset) => [asset.id, asset]));
     const describe = ({ block }) => {
       if (block.type === "heading") return `H${block.level} · ${block.text}`;
@@ -270,7 +273,9 @@
       return block.text || block.title || block.type;
     };
     open(caption ? "Move to image caption" : "Merge fields", `
-      <label>Apply to <select name="fieldScope">${displayOptions(scopes, "book")}</select></label>
+      <label>Apply to <select name="fieldScope">${displayOptions(bookFieldScopes(), "book")}
+        ${h2Options.length ? `<optgroup label="One H2 entry">${displayOptions(h2Options, "")}</optgroup>` : ""}
+      </select></label>
       <div class="book-edit-grid">
         <label>${caption ? "Text field ID" : "First field ID"}<input name="fieldFirst" required autocomplete="off" dir="ltr" placeholder="Local or global ID"></label>
         <label>${caption ? "Image field ID" : "Second field ID"}<input name="fieldSecond" required autocomplete="off" dir="ltr" placeholder="Local or global ID"></label>
@@ -282,8 +287,8 @@
       <p id="batchFieldSummary" role="status"></p>
       <ul id="batchFieldExamples" class="book-source-list book-field-preview" aria-label="Batch edit preview"></ul>
       <div class="book-edit-actions"><button type="submit" value="save" disabled>${caption ? "Move to image caption" : "Merge fields"}</button></div>
-      <details open><summary>Field IDs on this page</summary>
-        <ul class="book-source-list book-field-preview">${visible.map((row) => `<li>Local <b>${row.local}</b> · Global <code>${row.global}</code> · ${escapeHtml(describe(row).slice(0, 100))}</li>`).join("") || "<li>No fields on this page.</li>"}</ul>
+      <details open><summary id="batchFieldListLabel">Field IDs on this page</summary>
+        <ul id="batchFieldList" class="book-source-list book-field-preview"></ul>
       </details>`, () => {
       if (getFieldCatalog() !== catalog) throw new Error("The book changed. Reopen the dialog to use its current IDs.");
       const { changes } = plan();
@@ -308,10 +313,11 @@
 
     function plan() {
       const { fieldScope, fieldFirst, fieldSecond } = form.elements;
-      const part = fieldScope.value === "book" ? null : fieldScope.value;
+      const group = h2Scopes.get(fieldScope.value)?.group ?? null;
+      const part = fieldScope.value === "book" || group !== null ? null : fieldScope.value;
       const changes = [];
       const skipped = [];
-      for (const [first, second] of window.bookFieldIds.pairs(catalog, fieldFirst.value, fieldSecond.value, part)) {
+      for (const [first, second] of window.bookFieldIds.pairs(catalog, fieldFirst.value, fieldSecond.value, part, group)) {
         const label = normalizeBreaks((first || second).entry.title);
         try {
           if (!first || !second) throw new Error("Only one ID was found in this sequence.");
@@ -357,8 +363,15 @@
       }));
       form.querySelector('button[value="save"]').disabled = !changes.length;
     }
-    form.elements.fieldScope.addEventListener("change", preview);
+    function updateFieldList() {
+      const heading = h2Scopes.get(form.elements.fieldScope.value);
+      const visible = catalog.rows.filter((row) => heading ? row.group === heading.group : row.entry === entry);
+      $("#batchFieldListLabel").textContent = heading ? `Field IDs in ${normalizeBreaks(heading.block.text)}` : "Field IDs on this page";
+      $("#batchFieldList").innerHTML = visible.map((row) => `<li>Local <b>${row.local}</b> · Global <code>${row.global}</code> · ${escapeHtml(describe(row).slice(0, 100))}</li>`).join("") || "<li>No fields on this page.</li>";
+    }
+    form.elements.fieldScope.addEventListener("change", () => { updateFieldList(); preview(); });
     for (const control of [form.elements.fieldFirst, form.elements.fieldSecond]) control.addEventListener("input", preview);
+    updateFieldList();
     preview();
   }
 
