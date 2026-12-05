@@ -133,13 +133,17 @@ def main(source_path, pdf_path, output):
     source = Path(source_path).read_bytes()
     pages = markdown_pages(source.decode("utf-8-sig"))
     directory = Path(output)
+    pdf_hash = hashlib.sha256()
+    with open(pdf_path, "rb") as pdf_file:
+        for chunk in iter(lambda: pdf_file.read(1024 * 1024), b""):
+            pdf_hash.update(chunk)
     with pymupdf.open(pdf_path) as pdf:
         if len(pdf) != len(pages):
             raise ValueError(f"Markdown has {len(pages)} pages, but the PDF has {len(pdf)}. Use the matching PDF revision.")
         directory.mkdir(parents=True)
         (directory / "candidates").mkdir()
         review = [page_review(number, refs, pdf, directory) for number, refs in enumerate(pages, 1)]
-    report = {"version": 1, "sourceSha256": hashlib.sha256(source).hexdigest(), "pages": review}
+    report = {"version": 1, "sourceSha256": hashlib.sha256(source).hexdigest(), "pdfSha256": pdf_hash.hexdigest(), "pages": review}
     payload = (json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     (directory / "image-review.json").write_bytes(payload)
     (directory / "review.html").write_text(review_sheet(review, hashlib.sha256(payload).hexdigest()), encoding="utf-8")

@@ -22,6 +22,8 @@ Use one heading edit per source line and give each operation a short `reason`.
 - `move_front_matter` moves the verified content before the target Introduction to the end. Omit `level`.
 - `move_section_to_back_matter` moves a clearly administrative part or entry to the end when there is no genuine Introduction. Omit `level`.
 
+Each operation must contain exactly its schema fields, with no extras: heading-level edits use `action`, `target`, `level`, and `reason`; the other actions use only `action`, `target`, and `reason`. Do not add `title`, `newLevel`, `confidence`, comments, or other convenience fields. Match property names and action names exactly as written above.
+
 Skip heading edits inside code fences, tables, lists, Homebrewery wrappers, and stat blocks. Review the whole proposed contents for consistency and skipped levels before finalizing.
 
 Return one JSON object containing exactly `format`, `schemaVersion`, `sourceSha256`, `revision`, `status`, `operations`, and `issues`. Set `format` to `"ttrpg-bookmaker-instructions"` and `schemaVersion` to `2`. Start at revision `1`. On each correction, increase the revision number and return the complete current operation set, including earlier decisions that still apply.

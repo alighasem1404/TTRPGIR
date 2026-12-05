@@ -100,11 +100,15 @@
         const action = operation?.action;
         const isMove = input.schemaVersion === 2 && ["move_front_matter", "move_section_to_back_matter"].includes(action);
         const usesLevel = ["set_heading_level", "promote_to_heading"].includes(action);
-        if ((!usesLevel && action !== "demote_to_text" && !isMove) ||
-          !fields(operation, usesLevel ? ["action", "target", "level", "reason"] : ["action", "target", "reason"]) ||
-          (usesLevel && !integer(operation.level, 1, 6)) || !string(operation.reason, 500) || !operation.reason.trim()) {
-          throw new Error("Unsupported operation or invalid fields.");
+        const supported = ["set_heading_level", "promote_to_heading", "demote_to_text", ...(input.schemaVersion === 2 ? ["move_front_matter", "move_section_to_back_matter"] : [])];
+        if (!supported.includes(action)) throw new Error(`Unsupported action ${JSON.stringify(action)}.`);
+        const expectedFields = usesLevel ? ["action", "target", "level", "reason"] : ["action", "target", "reason"];
+        if (!fields(operation, expectedFields)) {
+          const actual = Object.keys(operation ?? {}).sort();
+          throw new Error(`Invalid fields for ${action}. Expected exactly ${expectedFields.sort().join(", ")}; received ${actual.join(", ") || "none"}.`);
         }
+        if (usesLevel && !integer(operation.level, 1, 6)) throw new Error(`${action} requires a level from 1 to 6.`);
+        if (!string(operation.reason, 500) || !operation.reason.trim()) throw new Error(`${action} requires a nonempty reason of at most 500 characters.`);
         const target = operation.target;
         if (!locator(target, manifest.lineCount)) throw new Error("Invalid source locator.");
         if (isMove) {

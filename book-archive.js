@@ -140,7 +140,9 @@
     let manifest;
     if (prepared) {
       const member = zip.file(WORKFLOW_PATH);
-      if (member?.unsafeOriginalName !== WORKFLOW_PATH) throw new Error("Choose an original ZIP created by the preparation command.");
+      if (member?.unsafeOriginalName !== WORKFLOW_PATH) {
+        throw new Error("This ZIP is missing bookmaker-workflow.json. Choose the ZIP made by the preparation command’s pack step; regular Bookmaker/Reader exports and older ZIPs must be prepared again.");
+      }
       const payload = await readEntry(member, Math.min(remaining, MAX_WORKFLOW_BYTES), signal);
       remaining -= payload.size;
       manifest = JSON.parse(await payload.text());

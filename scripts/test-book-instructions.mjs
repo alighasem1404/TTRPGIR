@@ -40,6 +40,10 @@ test("preparation and revisions are reproducible and preserve the original data"
   assert.equal(analyze(fixture.conflict).candidate, undefined);
   assert.equal(analyze(fixture.conflict).conflicts.length, 1);
   assert.equal(analyze({ ...fixture.first, operations: [fixture.first.operations[0], fixture.first.operations[0]] }).conflicts.length, 1);
+  assert.match(analyze({ ...fixture.first, operations: [{ ...fixture.first.operations[0], extra: "unexpected" }] }).conflicts[0],
+    /Invalid fields for set_heading_level/);
+  assert.match(analyze({ ...fixture.first, operations: [{ ...fixture.first.operations[0], action: "rename_heading" }] }).conflicts[0],
+    /Unsupported action/);
   assert.equal(analyze({ ...fixture.first, operations: [{ ...fixture.first.operations[0], level: 7 }] }).conflicts.length, 1);
   assert.equal(analyze({ ...fixture.first, operations: [{ ...fixture.first.operations[0], target: { ...fixture.first.operations[0].target, after: "Wrong" } }] }).conflicts.length, 1);
   assert.throws(() => analyze({ ...fixture.first, sourceSha256: "00".repeat(32) }), /different Markdown/);

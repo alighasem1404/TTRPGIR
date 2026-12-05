@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
-import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import vm from "node:vm";
 import { publicationRange, scanStructure } from "./ai-structure-v2.mjs";
@@ -125,7 +126,22 @@ function frontMatterBoundary(engine, source, book, fileName, config, warnings) {
   return { startLine, endLine, target, blockCount };
 }
 
-async function bundleImages(book, mappingDir, sourceSha256, engine) {
+async function optimizeCandidates(folder, candidatePaths) {
+  const temp = await mkdtemp(join(tmpdir(), "ttrpgir-bookmaker-webp-"));
+  const output = join(temp, "images");
+  await mkdir(output);
+  const request = join(temp, "candidates.json");
+  await writeFile(request, JSON.stringify([...new Set(candidatePaths)]));
+  const result = spawnSync(process.env.BOOKMAKER_PYTHON || "python", [join(root, "scripts", "optimize-bookmaker-images.py"), folder, request, output],
+    { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  if (result.error || result.status !== 0) {
+    await rm(temp, { recursive: true, force: true });
+    throw new Error(`WebP optimization failed: ${(result.stderr || result.stdout || result.error?.message || "unknown error").trim().slice(-500)}`);
+  }
+  return { temp, output, optimized: JSON.parse(result.stdout) };
+}
+
+async function bundleImages(book, mappingDir, sourceSha256, engine, { webp = false } = {}) {
   const folder = await realpath(mappingDir);
   const reviewBytes = await readFile(join(folder, "image-review.json"));
   const review = JSON.parse(reviewBytes.toString("utf8"));
@@ -134,6 +150,7 @@ async function bundleImages(book, mappingDir, sourceSha256, engine) {
   }
   const files = new Map();
   const choices = new Map();
+  const validatedCandidates = new Map();
   const observed = new Set();
   const approvalText = await readFile(join(folder, "image-approvals.json"), "utf8").catch((error) => {
     if (error.code !== "ENOENT") throw error;
@@ -161,17 +178,24 @@ async function bundleImages(book, mappingDir, sourceSha256, engine) {
       const path = await realpath(join(folder, approved));
       const local = relative(folder, path);
       if (isAbsolute(local) || local === ".." || local.startsWith(`..${sep}`)) throw new Error("An approved image points outside the review folder.");
-      const bytes = await readFile(path);
-      const sha = await engine.bookInstructions.digest(bytes);
+      let candidate = validatedCandidates.get(approved);
+      if (!candidate) {
+        const bytes = await readFile(path);
+        const sha = await engine.bookInstructions.digest(bytes);
+        candidate = { sha, path: approved };
+        validatedCandidates.set(approved, candidate);
+      }
+      const { sha } = candidate;
       if (page.candidates.find(({ path }) => path === approved).sha256 !== sha) throw new Error(`An approved candidate changed on page ${page.page}.`);
       const choicesForUrl = choices.get(occurrence.url) ?? new Map();
-      choicesForUrl.set(sha, bytes);
+      choicesForUrl.set(sha, approved);
       choices.set(occurrence.url, choicesForUrl);
     }
   }
   if (selections.size) throw new Error("An image approval points to a source line outside the review.");
   const unresolved = [];
   const bundled = [];
+  const toBundle = [];
   for (const asset of book.assets) {
     const original = asset.src;
     const matches = choices.get(original);
@@ -180,16 +204,30 @@ async function bundleImages(book, mappingDir, sourceSha256, engine) {
         observed.has(original) ? "No approved PDF candidate" : "URL absent from the PDF image review" });
       continue;
     }
-    const [sha, bytes] = matches.entries().next().value;
-    const path = `images/${sha}.png`;
-    if (!files.has(path)) files.set(path, new Blob([bytes], { type: "image/png" }));
-    asset.src = path;
-    bundled.push({ assetId: asset.id, url: original, path, sha256: sha });
+    const [candidateSha, candidatePath] = matches.entries().next().value;
+    toBundle.push({ asset, original, candidateSha, candidatePath });
+  }
+  let conversion;
+  try {
+    if (webp) conversion = await optimizeCandidates(folder, toBundle.map(({ candidatePath }) => candidatePath));
+    for (const { asset, original, candidateSha, candidatePath } of toBundle) {
+      const imageSha = webp ? conversion.optimized[candidatePath].sha256 : candidateSha;
+      const path = `images/${imageSha}.${webp ? "webp" : "png"}`;
+      if (!files.has(path)) {
+        const bytes = webp ? await readFile(join(conversion.output, conversion.optimized[candidatePath].file)) :
+          await readFile(join(folder, candidatePath));
+        files.set(path, new Blob([bytes], { type: webp ? "image/webp" : "image/png" }));
+      }
+      asset.src = path;
+      bundled.push({ assetId: asset.id, url: original, path, sha256: imageSha, ...(webp && { sourceCandidateSha256: candidateSha }) });
+    }
+  } finally {
+    if (conversion) await rm(conversion.temp, { recursive: true, force: true });
   }
   return { files, bundled, unresolved };
 }
 
-export async function prepareBook(sourcePath, mappingDir) {
+export async function prepareBook(sourcePath, mappingDir, options = {}) {
   const sourceBytes = await readFile(sourcePath);
   const source = new TextDecoder("utf-8", { fatal: true }).decode(sourceBytes);
   if (/\r(?!\n)/.test(source)) throw new Error("Use a UTF-8 Markdown file with LF or CRLF line endings.");
@@ -201,7 +239,7 @@ export async function prepareBook(sourcePath, mappingDir) {
   const { anchors, lineCount, warnings, unmappedLines } = sourceTargets(engine, source, book, fileName);
   const frontMatter = frontMatterBoundary(engine, source, book, fileName, config, warnings);
   const sourceSha256 = await engine.bookInstructions.digest(sourceBytes);
-  const { files, bundled, unresolved } = await bundleImages(book, mappingDir, sourceSha256, engine);
+  const { files, bundled, unresolved } = await bundleImages(book, mappingDir, sourceSha256, engine, options);
   book.source.sourceHash = sourceSha256;
   engine.validateBookPackage(book);
   const bookSha256 = await engine.bookInstructions.bookDigest(book);
@@ -211,10 +249,26 @@ export async function prepareBook(sourcePath, mappingDir) {
   const blob = await engine.bookArchive.pack(book, files, manifest);
   const reopened = await engine.bookArchive.open(blob, engine.validateBookPackage, new AbortController().signal, { prepared: true });
   await engine.bookInstructions.verifyPrepared(reopened);
-  return { blob, report: { sourceSha256, bookSha256, lineCount, mappedTargets: anchors.length, unmappedLines, bundled, unresolved, warnings, frontMatter } };
+  return { blob, report: { sourceSha256, bookSha256, lineCount, mappedTargets: anchors.length, unmappedLines, imageFormat: options.webp ? "webp" : "png", bundled, unresolved, warnings, frontMatter } };
 }
 
-async function main([mode, source, input, output]) {
+export async function validatePrepared(zipPath, sourcePath) {
+  const engine = await loadMaker();
+  const blob = new Blob([await readFile(zipPath)]);
+  const prepared = await engine.bookArchive.open(blob, engine.validateBookPackage, new AbortController().signal, { prepared: true });
+  const anchors = await engine.bookInstructions.verifyPrepared(prepared);
+  if (sourcePath) {
+    const sourceHash = await engine.bookInstructions.digest(await readFile(sourcePath));
+    if (sourceHash !== prepared.manifest.sourceSha256) throw new Error("The prepared ZIP belongs to different Markdown bytes.");
+  }
+  return { sourceSha256: prepared.manifest.sourceSha256, mappedTargets: anchors.size,
+    bundledImages: prepared.images.size, unresolvedImages: prepared.manifest.unresolvedImages };
+}
+
+async function main(args) {
+  const [mode, ...rest] = args;
+  const webp = rest.includes("--webp");
+  const [source, input, output] = rest.filter((value) => value !== "--webp");
   if (mode === "extract" && source && input && output) {
     const run = spawnSync(process.env.BOOKMAKER_PYTHON || "python", [join(root, "scripts", "extract-bookmaker-images.py"), source, input, output],
       { stdio: "inherit" });
@@ -227,13 +281,16 @@ async function main([mode, source, input, output]) {
         throw new Error(`Choose a new output filename. ${name} already exists.`);
       }
     }
-    const { blob, report } = await prepareBook(resolve(source), resolve(input));
+    const { blob, report } = await prepareBook(resolve(source), resolve(input), { webp });
     await mkdir(dirname(resolve(output)), { recursive: true });
     await writeFile(output, Buffer.from(await blob.arrayBuffer()), { flag: "wx" });
     await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
     console.log(`Prepared ${output}. ${report.mappedTargets} targets, ${report.bundled.length} bundled assets, ${report.unresolved.length} unresolved. See ${reportPath}.`);
+  } else if (mode === "validate" && source) {
+    const result = await validatePrepared(resolve(source), input ? resolve(input) : undefined);
+    console.log(`Valid prepared ZIP: ${result.mappedTargets} mapped targets, ${result.bundledImages} bundled images, ${result.unresolvedImages} unresolved. Source ${result.sourceSha256}.`);
   } else {
-    throw new Error("Usage: node scripts/prepare-bookmaker.mjs extract book.md book.pdf review-dir\n       node scripts/prepare-bookmaker.mjs pack book.md review-dir prepared.zip");
+    throw new Error("Usage: node scripts/prepare-bookmaker.mjs extract book.md book.pdf review-dir\n       node scripts/prepare-bookmaker.mjs pack book.md review-dir prepared.zip [--webp]\n       node scripts/prepare-bookmaker.mjs validate prepared.zip [book.md]");
   }
 }
 
