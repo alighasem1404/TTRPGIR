@@ -45,7 +45,7 @@ These rules apply to every book unless a future format version changes them:
 
 ## Paragraph emphasis
 
-A paragraph can include an optional `emphasis` field set to `bold`, `italic`, or `bold-italic`. The Maker and Reader apply it to the whole paragraph, keeping its inline Markdown and block style. Packages that use this field use schema version 5.
+A paragraph can include an optional `emphasis` field set to `bold`, `italic`, or `bold-italic`. The Maker and Reader apply it to the whole paragraph, keeping its inline Markdown and block style. Converting a paragraph to bullet points carries its emphasis to every item in the resulting list. Packages that use this field use schema version 5.
 
 ## Image blending
 

@@ -101,11 +101,7 @@ function renderBlock(block, assets, entryIndex, blockIndex) {
   if (block.type === "link") return renderBookLink(block);
   if (block.type === "heading") { const level = Math.min(Math.max(Math.trunc(block.level) || 2, 1), 6); const id = level === 3 && !block.statBlock ? ` id="entry-${entryIndex}-section-${blockIndex}"` : ""; const partClass = level === 1 && !block.statBlock ? ' class="book-part-heading"' : ""; return `<h${level}${id}${partClass}>${inlineMarkdown(block.text)}</h${level}>`; }
   if (block.type === "paragraph") return renderBookParagraph(block);
-  if (block.type === "list") {
-    const tag = block.ordered ? "ol" : "ul";
-    const start = block.ordered && Number.isSafeInteger(block.start) ? ` start="${block.start}"` : "";
-    return `<${tag}${start}>${block.items.map((item) => `<li>${inlineMarkdown(item)}</li>`).join("")}</${tag}>`;
-  }
+  if (block.type === "list") return renderBookList(block);
   if (block.type === "table") return `<table><thead><tr>${block.columns.map((cell) => `<th>${inlineMarkdown(cell)}</th>`).join("")}</tr></thead><tbody>${block.rows.map((row) => `<tr>${row.map((cell) => `<td>${inlineMarkdown(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   if (block.type === "divider") return block.style === "rule" ? '<hr class="book-rule">' : `<div class="column-marker" aria-hidden="true"></div>`;
   if (block.type === "image") {
@@ -175,11 +171,11 @@ function validateBookPackage(bookPackage) {
 
 function isReadableBlock(block) {
   if (!block || typeof block.type !== "string" || block.statBlock !== undefined && (typeof block.statBlock !== "string" || !block.statBlock.trim())) return false;
-  if (block.type === "paragraph") return isBookParagraphEmphasis(block.emphasis);
+  if (block.type === "paragraph") return isBookEmphasis(block.emphasis);
   if (block.type === "link") return typeof block.text === "string" && Boolean(block.text.trim()) && Boolean(safeBookLinkUrl(block.url));
   if (block.type === "image") return [block.className, block.alt, block.caption].every((value) => value === undefined || typeof value === "string") &&
     (block.blendMode === undefined || ["normal", "multiply"].includes(block.blendMode));
-  if (block.type === "list") return Array.isArray(block.items);
+  if (block.type === "list") return Array.isArray(block.items) && isBookEmphasis(block.emphasis);
   if (block.type === "table") return Array.isArray(block.columns) && Array.isArray(block.rows) && block.rows.every(Array.isArray);
   if (block.type === "embed" && block.kind === "video-grid") return Array.isArray(block.items) && block.items.every((item) => item && typeof item === "object");
   return true;

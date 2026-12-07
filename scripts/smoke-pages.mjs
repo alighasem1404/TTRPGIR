@@ -126,6 +126,7 @@ async function smoke(width) {
   try {
     const maker = await browser.page("bookmaker.html", width);
     await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Maker demo");
+    if (process.argv.includes("--bullets-only")) { await smokeParagraphBullets(maker, browser, width); return; }
     if (process.argv.includes("--emphasis-only")) { await smokeParagraphEmphasis(maker, browser, width); return; }
     if (process.argv.includes("--fields-only")) { await smokeFieldIds(maker); return; }
     if (process.argv.includes("--instructions-only")) { await smokeInstructions(maker, browser, width); return; }
@@ -332,6 +333,7 @@ async function smoke(width) {
     await fieldMaker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Field tools demo");
     await smokeFieldIds(fieldMaker);
     await smokeParagraphEmphasis(fieldMaker, browser, width);
+    await smokeParagraphBullets(fieldMaker, browser, width);
     await smokeTableAndListEditing(browser, width);
     await smokeFindAndReplace(browser, width);
     await smokeOrganizationAndCaptions(browser, width);
@@ -867,6 +869,55 @@ async function smokeParagraphEmphasis(maker, browser, width) {
   await reader.upload("jsonInput", "paragraph-emphasis.json", JSON.stringify(result.book));
   await reader.until(() => document.querySelector(".book-callout > strong > em")?.textContent === "First note.",
     "Reader displays exported paragraph emphasis and callout formatting");
+}
+
+async function smokeParagraphBullets(maker, browser, width) {
+  await maker.upload("mdInput", "paragraph-bullets.md", [
+    "## First Route", "", "### Checklist", "", "Check the gate. Read the **sign**.", "", "Keep this paragraph.", "",
+    "## Second Route", "", "### Checklist", "", "Find the road. **Look both ways. Then cross.**", "", "Keep this one too."
+  ].join("\n"));
+  await maker.until(() => state.entries[0]?.title === "First Route", "Paragraph conversion fixture");
+  const result = await maker.evaluate(() => {
+    const form = document.getElementById("bookEditingForm");
+    const set = (name, value) => {
+      form.elements[name].value = value;
+      form.elements[name].dispatchEvent(new Event("change"));
+    };
+    const save = () => form.querySelector('button[value="save"]').click();
+    const edit = () => document.querySelector("#pageViewport p").click();
+    document.getElementById("toggleBookEditing").click();
+    edit();
+    set("format", "list");
+    const conversion = form.querySelector('button[value="save"]').textContent;
+    form.elements.text.value = "**First line**\n\nSecond line";
+    save();
+    const single = state.entries.map(({ blocks }) => blocks.find(({ type }) => type === "list")?.items ?? null);
+    document.getElementById("undoFieldEdit").click();
+    const restored = state.entries[0].blocks.find(({ type }) => type === "paragraph").text;
+    edit();
+    set("scope", "section-position");
+    set("format", "list");
+    set("bulletSplit", "sentence");
+    set("emphasis", "italic");
+    save();
+    const rendered = document.querySelector("#pageViewport li > em > strong")?.textContent;
+    return { conversion, single, restored, rendered, book: window.bookEditing.exportPackage() };
+  });
+  assert.equal(result.conversion, "Convert to bullet points");
+  assert.deepEqual(result.single, [["**First line**", "Second line"], null]);
+  assert.equal(result.restored, "Check the gate. Read the **sign**.");
+  assert.equal(result.rendered, "sign");
+  assert.deepEqual(result.book.entries.map(({ blocks }) => blocks.filter(({ type }) => ["list", "paragraph"].includes(type))), [
+    [{ type: "list", items: ["Check the gate.", "Read the **sign**."], emphasis: "italic" },
+      { type: "paragraph", text: "Keep this paragraph." }],
+    [{ type: "list", items: ["Find the road.", "**Look both ways. Then cross.**"], emphasis: "italic" },
+      { type: "paragraph", text: "Keep this one too." }]
+  ]);
+  const reader = await browser.page("index.html", width);
+  await reader.until(() => readerState.bookPackage?.book.title === "Euphoria Demo", "Reader bullet conversion demo");
+  await reader.upload("jsonInput", "paragraph-bullets.json", JSON.stringify(result.book));
+  await reader.until(() => document.querySelector(".page-content ul > li > em > strong")?.textContent === "sign",
+    "Reader opens the converted bullet list with emphasis");
 }
 
 async function smokeBulkEditing(browser, width) {

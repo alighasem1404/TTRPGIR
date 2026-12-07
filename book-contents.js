@@ -188,16 +188,27 @@ function renderBookContents(entries, current, search, entryAttribute, navigate, 
   document.getElementById("contentsCount").textContent = `${filtered.filter((row) => row.type === "entry" || row.pageMatched).length}/${rows.filter((row) => row.index !== undefined).length}`;
 }
 
-function isBookParagraphEmphasis(value) {
+function isBookEmphasis(value) {
   return value === undefined || ["bold", "italic", "bold-italic"].includes(value);
 }
 
+function renderBookEmphasis(text, emphasis) {
+  if (emphasis === "italic" || emphasis === "bold-italic") text = `<em>${text}</em>`;
+  if (emphasis === "bold" || emphasis === "bold-italic") text = `<strong>${text}</strong>`;
+  return text;
+}
+
 function renderBookParagraph(block) {
-  let text = inlineMarkdown(block.statBlock ? statBlockText(block.text) : block.text);
-  if (block.emphasis === "italic" || block.emphasis === "bold-italic") text = `<em>${text}</em>`;
-  if (block.emphasis === "bold" || block.emphasis === "bold-italic") text = `<strong>${text}</strong>`;
+  const text = renderBookEmphasis(inlineMarkdown(block.statBlock ? statBlockText(block.text) : block.text), block.emphasis);
   if (block.style === "book-quote") return `<blockquote class="book-quote">${text}</blockquote>`;
   return `<p${block.style ? ` class="${escapeAttribute(block.style)}"` : ""}>${text}</p>`;
+}
+
+function renderBookList(block) {
+  const tag = block.ordered ? "ol" : "ul";
+  const start = block.ordered && Number.isSafeInteger(block.start) ? ` start="${block.start}"` : "";
+  const items = block.items.map((item) => `<li>${renderBookEmphasis(inlineMarkdown(item), block.emphasis)}</li>`).join("");
+  return `<${tag}${start}>${items}</${tag}>`;
 }
 
 // A stat block stays a group of normal, individually editable content blocks.

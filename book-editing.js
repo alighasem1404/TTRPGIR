@@ -620,7 +620,7 @@
       const remove = fields.querySelector('button[value="remove"]');
       if (remove) remove.textContent = count > 1 ? `Remove ${count} matching ${noun}s` : `Remove ${noun}`;
       const selection = fields.querySelector('button[value="selection"]');
-      if (selection) selection.disabled = !["single", "text"].includes(selector.value);
+      if (selection) selection.disabled = form.elements.format?.value === "list" || !["single", "text"].includes(selector.value);
     });
   }
 
@@ -635,6 +635,7 @@
     if (add || block?.type === "paragraph" || block?.type === "link") formats.push(["link", "Link"]);
     if (!formats.some(([value]) => value === format)) formats.push([format, "Current style"]);
     if (add) formats.push(["image", "Image"], ["table", "Table"], ["list", "Bullet list"]);
+    else if (block?.type === "paragraph") formats.push(["list", "Bullet points"]);
     const otherEntries = state.entries.filter((item) => item !== entry).map(({ id, title }) => [id, title]);
     const scopes = add ? new Map() : editScope(entry, index);
     const existingEmphasis = emphasisOptions.find(([value]) => value === block?.emphasis)?.[1];
@@ -645,6 +646,10 @@
           ["", "Clear emphasis"], ...emphasisOptions], "keep")}</select>
       </label>
       <label id="editTextField">Text <textarea name="text" rows="6" dir="auto" required>${escapeHtml(block?.text || "")}</textarea></label>
+      ${block?.type === "paragraph" ? `<label id="editBulletSplit" hidden>Make one bullet per
+        <select name="bulletSplit">${displayOptions([["line", "Non-empty line"],
+          ...(typeof Intl.Segmenter === "function" ? [["sentence", "Sentence"]] : [])], "line")}</select>
+      </label>` : ""}
       <label id="editLinkUrlField"${format === "link" ? "" : " hidden"}>Destination URL <input name="url" type="url" dir="ltr" placeholder="https://example.com" value="${escapeAttribute(block?.url || "")}"${format === "link" ? " required" : " disabled"}></label>
       ${isSection ? `<label>Player edition <select name="visibility">${displayOptions([["default", "Follow section rule"], ["include", "Include this section"], ["exclude", "Hide this section"]], block[sectionVisibility] || "default")}</select></label>
         ${otherEntries.length ? `<label>Move section to <select name="destination">${displayOptions([["", "Keep in this entry"], ...otherEntries], "")}</select></label>` : ""}` : ""}
@@ -656,13 +661,18 @@
       </div>`, (command) => {
       const selected = form.elements.format.value;
       const scope = form.elements.scope?.value || "single";
+      const convertingList = selected === "list" && block?.type === "paragraph";
+      if (convertingList && command === "save") {
+        convertParagraphsToBullets(scopes.get(scope).targets, scope === "single" || form.elements.replaceText?.checked);
+        return;
+      }
       if (scope !== "single") {
         if (selected === "link") throw new Error("Choose This item only when creating a link.");
         editMatchingText(scopes.get(scope).targets, block, command);
         return;
       }
       if (selected === "image") { editImage(index, true); return; }
-      if (selected === "table" || selected === "list") { editStructuredBlock(selected, index, true); return; }
+      if (selected === "table" || selected === "list" && !convertingList) { editStructuredBlock(selected, index, true); return; }
       const textField = form.elements.text;
       const value = textField.value;
       const emphasis = paragraphEmphasis(block, form.elements.emphasis.value);
@@ -723,9 +733,14 @@
     wireScope(scopes, "block");
     const selector = form.elements.format;
     selector.addEventListener("change", () => {
-      const hasText = !["image", "table", "list"].includes(selector.value);
+      const convertingList = selector.value === "list" && block?.type === "paragraph";
+      const hasText = convertingList || !["image", "table", "list"].includes(selector.value);
       const isLink = selector.value === "link";
-      $("#editEmphasisField").hidden = !isParagraphFormat(selector.value);
+      $("#editEmphasisField").hidden = !isParagraphFormat(selector.value) && !convertingList;
+      if (form.elements.bulletSplit) {
+        $("#editBulletSplit").hidden = !convertingList;
+        form.querySelector('button[value="save"]').textContent = convertingList ? "Convert to bullet points" : "Save edits";
+      }
       $("#editTextField").hidden = !hasText;
       form.elements.text.required = hasText;
       $("#editLinkUrlField").hidden = !isLink;
@@ -740,8 +755,41 @@
         scope.closest("fieldset").hidden = isLink;
       }
       const selection = form.querySelector('button[value="selection"]');
-      if (selection) selection.disabled = isLink || (scope && !["single", "text"].includes(scope.value));
+      if (selection) selection.disabled = isLink || convertingList || (scope && !["single", "text"].includes(scope.value));
     });
+  }
+
+  function convertParagraphsToBullets(targets, replaceText) {
+    const { bulletSplit, text, emphasis } = form.elements;
+    const segmenter = bulletSplit.value === "sentence" ? new Intl.Segmenter(undefined, { granularity: "sentence" }) : null;
+    const replacements = new Map();
+    for (const { block } of targets) {
+      const lines = normalizeBreaks(replaceText ? text.value : block.text).split("\n");
+      const items = lines.flatMap((line) => segmenter ? bulletSentences(line, segmenter) : [line])
+        .map((item) => item.trim()).filter(Boolean);
+      if (!items.length) throw new Error("Every converted paragraph needs at least one bullet.");
+      const list = { type: "list", items, ...(block.statBlock && { statBlock: block.statBlock }) };
+      if (block[sourceArtifact]) list[sourceArtifact] = block[sourceArtifact];
+      replacements.set(block, withParagraphEmphasis(list, paragraphEmphasis(block, emphasis.value)));
+    }
+    const entries = replaceFields(replacements);
+    replacementHistory.push({ entries: state.entries, currentPage: state.currentPage, order: [...order],
+      hiddenSections: new Set(hiddenSections), captions: new Map(), notice: "Bullet conversion undone." });
+    const count = targets.length;
+    save(entries, `Converted ${count} ${count === 1 ? "paragraph" : "paragraphs"} to bullet points.`, true);
+    updateUndoControls();
+  }
+
+  function bulletSentences(line, segmenter) {
+    // Keep sentence boundaries inside existing inline markup in the same bullet.
+    const inline = [...line.matchAll(/`[^`]+`|\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\)/g)];
+    const items = [];
+    for (const { index, segment } of segmenter.segment(line)) {
+      if (inline.some(({ index: start, 0: value }) => start < index && index < start + value.length)) {
+        items[items.length - 1] += segment;
+      } else items.push(segment);
+    }
+    return items;
   }
 
   function editStructuredBlock(type, index, add = false) {

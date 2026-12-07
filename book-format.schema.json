@@ -127,7 +127,7 @@
     "list": {
       "type": "object",
       "required": ["type", "items"],
-      "properties": { "type": { "const": "list" }, "statBlock": { "type": "string", "minLength": 1 }, "items": { "type": "array", "items": { "type": "string" } }, "ordered": { "type": "boolean" }, "start": { "type": "integer", "minimum": 0 } },
+      "properties": { "type": { "const": "list" }, "statBlock": { "type": "string", "minLength": 1 }, "items": { "type": "array", "items": { "type": "string" } }, "ordered": { "type": "boolean" }, "start": { "type": "integer", "minimum": 0 }, "emphasis": { "enum": ["bold", "italic", "bold-italic"] } },
       "additionalProperties": false
     },
     "table": {

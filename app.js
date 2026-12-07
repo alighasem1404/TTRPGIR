@@ -829,7 +829,7 @@ function parseStandaloneBookLink(value) {
 function bookSchemaVersion(entries, current = 1) {
   let version = current;
   for (const entry of entries) for (const block of entry.blocks) {
-    if (block.type === "paragraph" && block.emphasis !== undefined) version = Math.max(version, 5);
+    if (["paragraph", "list"].includes(block.type) && block.emphasis !== undefined) version = Math.max(version, 5);
     else if (block.type === "image" && block.blendMode !== undefined) version = Math.max(version, 4);
     else if (block.type === "link") version = Math.max(version, 3);
     else if (block.statBlock) version = Math.max(version, 2);
@@ -1147,11 +1147,7 @@ function renderPackageBlock(block, assets, entryIndex, blockIndex) {
     return `<h${level}${id}${className}>${inlineMarkdown(block.text)}</h${level}>`;
   }
   if (block.type === "paragraph") return renderBookParagraph(block);
-  if (block.type === "list") {
-    const tag = block.ordered ? "ol" : "ul";
-    const start = block.ordered && Number.isSafeInteger(block.start) ? ` start="${block.start}"` : "";
-    return `<${tag}${start}>${block.items.map((item) => `<li>${inlineMarkdown(item)}</li>`).join("")}</${tag}>`;
-  }
+  if (block.type === "list") return renderBookList(block);
   if (block.type === "table") return `<table><thead><tr>${block.columns.map((cell) => `<th>${inlineMarkdown(cell)}</th>`).join("")}</tr></thead><tbody>${block.rows.map((row) => `<tr>${row.map((cell) => `<td>${inlineMarkdown(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   if (block.type === "divider") return block.style === "rule" ? '<hr class="book-rule">' : `<div class="column-marker" aria-hidden="true"></div>`;
   if (block.type === "image") {
@@ -1434,10 +1430,11 @@ function validateBookPackage(bookPackage) {
     for (const block of entry.blocks) {
       if (!block || typeof block.type !== "string" || block.statBlock !== undefined && (typeof block.statBlock !== "string" || !block.statBlock.trim())) throw new Error("An entry contains an invalid content block.");
       const textValid = (!["heading", "paragraph", "link"].includes(block.type) || typeof block.text === "string") &&
-        (block.type !== "paragraph" || isBookParagraphEmphasis(block.emphasis));
+        (block.type !== "paragraph" || isBookEmphasis(block.emphasis));
       const linkValid = block.type !== "link" || typeof block.text === "string" && Boolean(block.text.trim()) && Boolean(safeBookLinkUrl(block.url));
       const headingValid = block.type !== "heading" || Number.isInteger(block.level) && block.level >= 1 && block.level <= 6;
-      const listValid = block.type !== "list" || strings(block.items) && (block.ordered === undefined || typeof block.ordered === "boolean") &&
+      const listValid = block.type !== "list" || strings(block.items) && isBookEmphasis(block.emphasis) &&
+        (block.ordered === undefined || typeof block.ordered === "boolean") &&
         (block.start === undefined || Number.isSafeInteger(block.start) && block.start >= 0);
       const tableValid = block.type !== "table" || strings(block.columns) && Array.isArray(block.rows) && block.rows.every(strings);
       const imageValid = block.type !== "image" || assets.has(block.assetId) && [block.caption, block.alt, block.className, block.width]
