@@ -126,6 +126,7 @@ async function smoke(width) {
   try {
     const maker = await browser.page("bookmaker.html", width);
     await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Maker demo");
+    if (process.argv.includes("--table-editing-only")) { await smokeTableAndListEditing(browser, width); return; }
     if (process.argv.includes("--bullets-only")) { await smokeParagraphBullets(maker, browser, width); return; }
     if (process.argv.includes("--emphasis-only")) { await smokeParagraphEmphasis(maker, browser, width); return; }
     if (process.argv.includes("--fields-only")) { await smokeFieldIds(maker); return; }
@@ -1192,7 +1193,14 @@ async function smokeTableAndListEditing(browser, width) {
     button("Add row");
     fill("Row 2, column 1", "Torch");
     fill("Row 2, column 2", "9");
-    click('[aria-label="Remove row 1"]');
+    click('[aria-label="Insert above row 2"]');
+    if (document.activeElement?.getAttribute("aria-label") !== "Row 2, column 1") {
+      throw new Error("The first cell of the inserted row should receive focus.");
+    }
+    fill("Row 2, column 1", "Oil");
+    fill("Row 2, column 2", "3");
+    button("Add row");
+    click('[aria-label="Remove row 4"]');
     submit();
 
     document.querySelector("#pageViewport .book-edit-block ul li").click();
@@ -1222,7 +1230,7 @@ async function smokeTableAndListEditing(browser, width) {
       HTMLAnchorElement.prototype.click = anchorClick;
     }
   });
-  const editedTable = { type: "table", columns: ["Supply", "Stock"], rows: [["Torch", "9"]] };
+  const editedTable = { type: "table", columns: ["Supply", "Stock"], rows: [["Rope", "7"], ["Oil", "3"], ["Torch", "9"]] };
   assert.deepEqual(book.entries[0].blocks.slice(1), [
     { type: "table", columns: ["Task", ""], rows: [["Watch", ""]] },
     { type: "list", items: ["Bedroll"] }, editedTable, { type: "list", items: ["Hooded lantern", "Matches"] }
@@ -1233,8 +1241,10 @@ async function smokeTableAndListEditing(browser, width) {
   await reader.upload("jsonInput", "edited-table-and-list.json", JSON.stringify(book));
   await reader.until(() => {
     const page = document.getElementById("pageViewport");
-    return page.querySelectorAll("table").length === 2 && page.querySelectorAll(".page-content ul").length === 2 &&
-      page.textContent.includes("Hooded lantern") && page.textContent.includes("Torch");
+    const tables = page.querySelectorAll("table");
+    const editedRows = Array.from(tables[1]?.tBodies[0]?.rows ?? [], (row) => row.cells[0].textContent);
+    return tables.length === 2 && page.querySelectorAll(".page-content ul").length === 2 &&
+      page.textContent.includes("Hooded lantern") && editedRows.join(",") === "Rope,Oil,Torch";
   }, "Reader renders edited and newly added tables and lists");
 }
 

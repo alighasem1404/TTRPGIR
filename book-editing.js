@@ -924,11 +924,12 @@
     viewport.append(table);
     const controls = document.createElement("div");
     controls.className = "book-edit-actions";
-    const addRow = editorButton("Add row", null, () => {
-      rows.push(columns.map(() => ""));
+    function insertRow(index) {
+      rows.splice(index, 0, columns.map(() => ""));
       render();
-      body.lastElementChild.querySelector("input").focus();
-    });
+      body.rows[index].querySelector("input").focus();
+    }
+    const addRow = editorButton("Add row", null, () => insertRow(rows.length));
     const addColumn = editorButton("Add column", null, () => {
       columns.push("");
       for (const row of rows) row.push("");
@@ -960,11 +961,17 @@
         for (const [index, value] of values.entries()) {
           row.insertCell().append(editorField(value, `Row ${rowIndex + 1}, column ${index + 1}`, (value) => { values[index] = value; }));
         }
-        row.insertCell().append(editorButton("Remove", `Remove row ${rowIndex + 1}`, () => {
-          rows.splice(rowIndex, 1);
-          render();
-          (body.rows[Math.min(rowIndex, rows.length - 1)]?.querySelector("input") || addRow).focus();
-        }));
+        const actions = document.createElement("div");
+        actions.className = "book-edit-actions";
+        actions.append(
+          editorButton("Insert above", `Insert above row ${rowIndex + 1}`, () => insertRow(rowIndex)),
+          editorButton("Remove", `Remove row ${rowIndex + 1}`, () => {
+            rows.splice(rowIndex, 1);
+            render();
+            (body.rows[Math.min(rowIndex, rows.length - 1)]?.querySelector("input") || addRow).focus();
+          })
+        );
+        row.insertCell().append(actions);
       }
     }
     container.append(viewport, controls);
