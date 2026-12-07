@@ -109,7 +109,7 @@
     "paragraph": {
       "type": "object",
       "required": ["type", "text"],
-      "properties": { "type": { "const": "paragraph" }, "statBlock": { "type": "string", "minLength": 1 }, "text": { "type": "string" }, "style": { "type": "string" } },
+      "properties": { "type": { "const": "paragraph" }, "statBlock": { "type": "string", "minLength": 1 }, "text": { "type": "string" }, "style": { "type": "string" }, "emphasis": { "enum": ["bold", "italic", "bold-italic"] } },
       "additionalProperties": false
     },
     "link": {

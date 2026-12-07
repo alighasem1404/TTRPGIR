@@ -829,7 +829,8 @@ function parseStandaloneBookLink(value) {
 function bookSchemaVersion(entries, current = 1) {
   let version = current;
   for (const entry of entries) for (const block of entry.blocks) {
-    if (block.type === "image" && block.blendMode !== undefined) version = Math.max(version, 4);
+    if (block.type === "paragraph" && block.emphasis !== undefined) version = Math.max(version, 5);
+    else if (block.type === "image" && block.blendMode !== undefined) version = Math.max(version, 4);
     else if (block.type === "link") version = Math.max(version, 3);
     else if (block.statBlock) version = Math.max(version, 2);
   }
@@ -1145,11 +1146,7 @@ function renderPackageBlock(block, assets, entryIndex, blockIndex) {
     const className = classes.length ? ` class="${classes.join(" ")}"` : "";
     return `<h${level}${id}${className}>${inlineMarkdown(block.text)}</h${level}>`;
   }
-  if (block.type === "paragraph") {
-    const text = inlineMarkdown(block.statBlock ? statBlockText(block.text) : block.text);
-    if (block.style === "book-quote") return `<blockquote class="book-quote">${text}</blockquote>`;
-    return `<p${block.style ? ` class="${escapeAttribute(block.style)}"` : ""}>${text}</p>`;
-  }
+  if (block.type === "paragraph") return renderBookParagraph(block);
   if (block.type === "list") {
     const tag = block.ordered ? "ol" : "ul";
     const start = block.ordered && Number.isSafeInteger(block.start) ? ` start="${block.start}"` : "";
@@ -1436,7 +1433,8 @@ function validateBookPackage(bookPackage) {
     entryIds.add(entry.id);
     for (const block of entry.blocks) {
       if (!block || typeof block.type !== "string" || block.statBlock !== undefined && (typeof block.statBlock !== "string" || !block.statBlock.trim())) throw new Error("An entry contains an invalid content block.");
-      const textValid = !["heading", "paragraph", "link"].includes(block.type) || typeof block.text === "string";
+      const textValid = (!["heading", "paragraph", "link"].includes(block.type) || typeof block.text === "string") &&
+        (block.type !== "paragraph" || isBookParagraphEmphasis(block.emphasis));
       const linkValid = block.type !== "link" || typeof block.text === "string" && Boolean(block.text.trim()) && Boolean(safeBookLinkUrl(block.url));
       const headingValid = block.type !== "heading" || Number.isInteger(block.level) && block.level >= 1 && block.level <= 6;
       const listValid = block.type !== "list" || strings(block.items) && (block.ordered === undefined || typeof block.ordered === "boolean") &&

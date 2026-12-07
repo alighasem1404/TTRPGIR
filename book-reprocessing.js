@@ -51,7 +51,7 @@ function reprocessLinkBlocks({ book }) {
   let count = 0;
   for (const entry of book.entries) {
     entry.blocks = entry.blocks.map((block) => {
-      if (block.type !== "paragraph" || block.style) return block;
+      if (block.type !== "paragraph" || block.style || block.emphasis) return block;
       const link = parseStandaloneBookLink(block.text);
       if (!link) return block;
       count += 1;

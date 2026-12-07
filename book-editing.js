@@ -6,6 +6,7 @@
   const toggle = $("#toggleBookEditing");
   const editLabels = new Map([["paragraph", "Edit text"], ["heading", "Edit heading"], ["image", "Edit image"],
     ["table", "Edit table"], ["list", "Edit bullet list"], ["link", "Edit link"]]);
+  const emphasisOptions = [["bold", "Bold"], ["italic", "Italic"], ["bold-italic", "Bold italic"]];
   let action;
   let order;
   let hiddenSections;
@@ -636,8 +637,13 @@
     if (add) formats.push(["image", "Image"], ["table", "Table"], ["list", "Bullet list"]);
     const otherEntries = state.entries.filter((item) => item !== entry).map(({ id, title }) => [id, title]);
     const scopes = add ? new Map() : editScope(entry, index);
+    const existingEmphasis = emphasisOptions.find(([value]) => value === block?.emphasis)?.[1];
     open(add ? "Add a block" : "Edit preview block", `
       <label>Format <select name="format">${displayOptions(formats, format)}</select></label>
+      <label id="editEmphasisField"${isParagraphFormat(format) ? "" : " hidden"}>Paragraph emphasis
+        <select name="emphasis">${displayOptions([["keep", existingEmphasis ? `Keep current (${existingEmphasis})` : "Keep current"],
+          ["", "Clear emphasis"], ...emphasisOptions], "keep")}</select>
+      </label>
       <label id="editTextField">Text <textarea name="text" rows="6" dir="auto" required>${escapeHtml(block?.text || "")}</textarea></label>
       <label id="editLinkUrlField"${format === "link" ? "" : " hidden"}>Destination URL <input name="url" type="url" dir="ltr" placeholder="https://example.com" value="${escapeAttribute(block?.url || "")}"${format === "link" ? " required" : " disabled"}></label>
       ${isSection ? `<label>Player edition <select name="visibility">${displayOptions([["default", "Follow section rule"], ["include", "Include this section"], ["exclude", "Hide this section"]], block[sectionVisibility] || "default")}</select></label>
@@ -659,7 +665,12 @@
       if (selected === "table" || selected === "list") { editStructuredBlock(selected, index, true); return; }
       const textField = form.elements.text;
       const value = textField.value;
+      const emphasis = paragraphEmphasis(block, form.elements.emphasis.value);
       if (command !== "remove" && !value.trim()) throw new Error("Enter some text.");
+      if (command === "save" && block?.type === "paragraph" && selected === format && value === block.text) {
+        save(replaceFields(new Map([[block, withParagraphEmphasis(block, emphasis)]])), "Preview updated.");
+        return;
+      }
       let replacement = [];
       if (command !== "remove" && selected === "link") {
         const text = normalizeBreaks(value.trim());
@@ -671,10 +682,11 @@
         const { selectionStart: start, selectionEnd: end } = textField;
         if (!value.slice(start, end).trim()) throw new Error("Select the words to format in the text field.");
         replacement = [value.slice(0, start), value.slice(start, end), value.slice(end)]
-          .flatMap((part, partIndex) => part.trim() ? [formatTextBlock(part, partIndex === 1 ? selected : format)] : []);
+          .flatMap((part, partIndex) => part.trim()
+            ? [formatTextBlock(part, partIndex === 1 ? selected : format, partIndex === 1 ? emphasis : block.emphasis)] : []);
       } else if (command !== "remove") {
         replacement = /^h[1-6]$/.test(selected) ? [formatTextBlock(value, selected)]
-          : value.split(/\n\s*\n/).filter((text) => text.trim()).map((text) => formatTextBlock(text, selected));
+          : value.split(/\n\s*\n/).filter((text) => text.trim()).map((text) => formatTextBlock(text, selected, emphasis));
       }
       if (statBlock) for (const part of replacement) part.statBlock = statBlock;
       const visibility = form.elements.visibility?.value;
@@ -713,6 +725,7 @@
     selector.addEventListener("change", () => {
       const hasText = !["image", "table", "list"].includes(selector.value);
       const isLink = selector.value === "link";
+      $("#editEmphasisField").hidden = !isParagraphFormat(selector.value);
       $("#editTextField").hidden = !hasText;
       form.elements.text.required = hasText;
       $("#editLinkUrlField").hidden = !isLink;
@@ -920,6 +933,8 @@
     const updateVisibility = visibility && visibility !== (selected[sectionVisibility] || "default");
     const format = controls.format.value;
     const changeFormat = format !== blockFormat(selected);
+    const emphasisChoice = controls.emphasis.value;
+    const changeEmphasis = selected.type === "paragraph" && isParagraphFormat(format) && emphasisChoice !== "keep";
     const replaceText = selected.type === "heading" || controls.replaceText?.checked;
     const input = controls.text;
     const text = input.value;
@@ -927,11 +942,13 @@
     if (command !== "remove" && replaceText && !text.trim()) throw new Error("Enter some text.");
     if (command === "selection" && !text.slice(input.selectionStart, input.selectionEnd).trim()) throw new Error("Select the words to format in the text field.");
     if (command === "selection" && !replaceText && text !== selected.text) throw new Error("Use the original wording for selection formatting or choose to replace the text in every match.");
-    if (command === "save" && selected.type === "paragraph" && !changeFormat && !replaceText) throw new Error("Choose a different format or select the option to replace the text in every match.");
+    if (command === "save" && selected.type === "paragraph" && !changeFormat && !replaceText && !changeEmphasis) {
+      throw new Error("Choose a format or emphasis, or select the option to replace the text in every match.");
+    }
     if (destination && format !== "h3") throw new Error("Keep H3 to move whole sections.");
 
-    function formatBlock(original, value, type) {
-      const updated = formatTextBlock(value, type);
+    function formatBlock(original, value, type, emphasis) {
+      const updated = formatTextBlock(value, type, emphasis);
       if (original.statBlock) updated.statBlock = original.statBlock;
       if (updated.type === "heading") updated[sourceHeadingKey] = original[sourceHeadingKey];
       if (updated.level === 3) updated[sectionVisibility] = updateVisibility ? visibility : original[sectionVisibility];
@@ -943,13 +960,19 @@
         replacements.set(block, []);
         continue;
       }
+      const emphasis = paragraphEmphasis(block, emphasisChoice);
+      if (command === "save" && changeEmphasis && !changeFormat && !replaceText) {
+        replacements.set(block, [withParagraphEmphasis(block, emphasis)]);
+        continue;
+      }
       const targetFormat = changeFormat ? format : blockFormat(block);
       const words = replaceText ? text : block.text;
       const parts = command === "selection"
         ? [text.slice(0, input.selectionStart), text.slice(input.selectionStart, input.selectionEnd), text.slice(input.selectionEnd)]
-          .flatMap((part, index) => part.trim() ? [formatBlock(block, part, index === 1 ? format : blockFormat(block))] : [])
+          .flatMap((part, index) => part.trim()
+            ? [formatBlock(block, part, index === 1 ? format : blockFormat(block), index === 1 ? emphasis : block.emphasis)] : [])
         : /^h[1-6]$/.test(targetFormat) ? [formatBlock(block, words, targetFormat)]
-          : words.split(/\n\s*\n/).filter((part) => part.trim()).map((part) => formatBlock(block, part, targetFormat));
+          : words.split(/\n\s*\n/).filter((part) => part.trim()).map((part) => formatBlock(block, part, targetFormat, emphasis));
       if (parts.length && block[sourceArtifact]) parts[0][sourceArtifact] = block[sourceArtifact];
       for (const [index, part] of parts.entries()) {
         if (part.statBlock || part.type !== "heading" || part.level !== entryLevel && (index !== 0 || block.level !== entryLevel)) continue;
@@ -978,11 +1001,26 @@
     return block.type === "heading" ? `h${block.level}` : block.style || "paragraph";
   }
 
-  function formatTextBlock(text, format) {
+  function isParagraphFormat(format) {
+    return !/^(?:h[1-6]|link|image|table|list)$/.test(format);
+  }
+
+  function paragraphEmphasis(block, choice) {
+    return choice === "keep" ? block?.emphasis : choice || undefined;
+  }
+
+  function withParagraphEmphasis(block, emphasis) {
+    const updated = { ...block };
+    if (emphasis) updated.emphasis = emphasis;
+    else delete updated.emphasis;
+    return updated;
+  }
+
+  function formatTextBlock(text, format, emphasis) {
     const trimmed = normalizeBreaks(text.trim());
     return /^h[1-6]$/.test(format)
       ? { type: "heading", level: Number(format[1]), text: trimmed }
-      : { type: "paragraph", text: trimmed, ...(format !== "paragraph" && { style: format }) };
+      : { type: "paragraph", text: trimmed, ...(format !== "paragraph" && { style: format }), ...(emphasis && { emphasis }) };
   }
 
   function editImage(index, add = false) {

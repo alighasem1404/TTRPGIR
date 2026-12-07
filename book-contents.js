@@ -188,6 +188,18 @@ function renderBookContents(entries, current, search, entryAttribute, navigate, 
   document.getElementById("contentsCount").textContent = `${filtered.filter((row) => row.type === "entry" || row.pageMatched).length}/${rows.filter((row) => row.index !== undefined).length}`;
 }
 
+function isBookParagraphEmphasis(value) {
+  return value === undefined || ["bold", "italic", "bold-italic"].includes(value);
+}
+
+function renderBookParagraph(block) {
+  let text = inlineMarkdown(block.statBlock ? statBlockText(block.text) : block.text);
+  if (block.emphasis === "italic" || block.emphasis === "bold-italic") text = `<em>${text}</em>`;
+  if (block.emphasis === "bold" || block.emphasis === "bold-italic") text = `<strong>${text}</strong>`;
+  if (block.style === "book-quote") return `<blockquote class="book-quote">${text}</blockquote>`;
+  return `<p${block.style ? ` class="${escapeAttribute(block.style)}"` : ""}>${text}</p>`;
+}
+
 // A stat block stays a group of normal, individually editable content blocks.
 // The shared renderer groups consecutive members without changing their indices.
 function renderStatBlocks(blocks, renderBlock) {

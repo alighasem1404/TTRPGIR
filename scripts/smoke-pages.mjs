@@ -126,6 +126,7 @@ async function smoke(width) {
   try {
     const maker = await browser.page("bookmaker.html", width);
     await maker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Maker demo");
+    if (process.argv.includes("--emphasis-only")) { await smokeParagraphEmphasis(maker, browser, width); return; }
     if (process.argv.includes("--fields-only")) { await smokeFieldIds(maker); return; }
     if (process.argv.includes("--instructions-only")) { await smokeInstructions(maker, browser, width); return; }
     if (process.argv.includes("--chat-sync-only")) { await smokeChatSync(maker); return; }
@@ -330,6 +331,7 @@ async function smoke(width) {
     const fieldMaker = await browser.page("bookmaker.html", width);
     await fieldMaker.until(() => state.bookPackage?.book.title === "Euphoria Demo", "Field tools demo");
     await smokeFieldIds(fieldMaker);
+    await smokeParagraphEmphasis(fieldMaker, browser, width);
     await smokeTableAndListEditing(browser, width);
     await smokeFindAndReplace(browser, width);
     await smokeOrganizationAndCaptions(browser, width);
@@ -809,6 +811,62 @@ async function smokeFieldIds(maker) {
     text: [["First Alpha.", "Caption Alpha."], ["First Beta."], ["First Gamma.", "Caption Gamma."]] });
   assert.deepEqual(result.rows, [2, 1, 1, 1, 1]);
   assert.deepEqual(result.replaced, [["Changed Alpha.", "Caption Alpha."], ["Changed Beta.", "Caption Beta."], ["First Gamma.", "Caption Gamma."]]);
+}
+
+async function smokeParagraphEmphasis(maker, browser, width) {
+  await maker.upload("mdInput", "paragraph-emphasis.md", [
+    "## First Emphasis Entry", "", "### Notes", "", "First **note**.", "", "Other paragraph.", "",
+    "## Second Emphasis Entry", "", "### Notes", "", "Second note.", "", "Another paragraph."
+  ].join("\n"));
+  await maker.until(() => state.entries[0]?.title === "First Emphasis Entry", "Paragraph emphasis fixture");
+  const result = await maker.evaluate(() => {
+    const form = document.getElementById("bookEditingForm");
+    document.getElementById("toggleBookEditing").click();
+    const edit = () => document.querySelector("#pageViewport p").click();
+    const submit = () => form.querySelector('button[value="save"]').click();
+    const html = () => document.querySelector("#pageViewport :is(blockquote, p)").innerHTML;
+    edit();
+    form.elements.emphasis.value = "bold";
+    submit();
+    const bold = html();
+    edit();
+    form.elements.emphasis.value = "italic";
+    submit();
+    const italic = html();
+    edit();
+    form.elements.scope.value = "section-position";
+    form.elements.scope.dispatchEvent(new Event("change"));
+    form.elements.emphasis.value = "bold-italic";
+    form.elements.format.value = "book-callout";
+    submit();
+    edit();
+    form.elements.scope.value = "section-position";
+    form.elements.scope.dispatchEvent(new Event("change"));
+    form.elements.emphasis.value = "";
+    submit();
+    const cleared = state.entries.map(({ blocks }) => blocks.find(({ type }) => type === "paragraph").emphasis ?? null);
+    edit();
+    form.elements.scope.value = "section-position";
+    form.elements.scope.dispatchEvent(new Event("change"));
+    form.elements.emphasis.value = "bold-italic";
+    submit();
+    const book = window.bookEditing.exportPackage();
+    return { bold, italic, cleared, book };
+  });
+  assert.equal(result.bold, "<strong>First <strong>note</strong>.</strong>");
+  assert.equal(result.italic, "<em>First <strong>note</strong>.</em>");
+  assert.deepEqual(result.cleared, [null, null]);
+  assert.equal(result.book.schemaVersion, 5);
+  const paragraphs = result.book.entries.map(({ blocks }) => blocks.filter(({ type }) => type === "paragraph"));
+  assert.deepEqual(paragraphs.map(([first, other]) => [first.text, first.style, first.emphasis, other.emphasis ?? null]), [
+    ["First **note**.", "book-callout", "bold-italic", null],
+    ["Second note.", "book-callout", "bold-italic", null]
+  ]);
+  const reader = await browser.page("index.html", width);
+  await reader.until(() => readerState.bookPackage?.book.title === "Euphoria Demo", "Reader emphasis demo");
+  await reader.upload("jsonInput", "paragraph-emphasis.json", JSON.stringify(result.book));
+  await reader.until(() => document.querySelector(".book-callout > strong > em")?.textContent === "First note.",
+    "Reader displays exported paragraph emphasis and callout formatting");
 }
 
 async function smokeBulkEditing(browser, width) {

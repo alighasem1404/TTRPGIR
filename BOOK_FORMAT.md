@@ -14,7 +14,7 @@ The local tools are intentionally separated:
 
 Book Maker exports a ZIP once a replacement image has been applied. The archive contains `book.json` at the top level and the recovered WebP files in `images/`. Each recovered asset points to its file with an archive-relative path such as `images/moonlit-market.webp`. Original asset URLs still apply to figures without replacements.
 
-Open the ZIP directly in the Reader to use its bundled images offline. The Reader also accepts older ZIPs with bundled PNG images. Any original image URLs that point to the web still need a network connection. You can extract the ZIP to reuse the image files separately. The archive supports Book JSON v1 through v4.
+Open the ZIP directly in the Reader to use its bundled images offline. The Reader also accepts older ZIPs with bundled PNG images. Any original image URLs that point to the web still need a network connection. You can extract the ZIP to reuse the image files separately. The archive supports Book JSON v1 through v5.
 
 ## Responsibilities
 
@@ -42,6 +42,10 @@ These rules apply to every book unless a future format version changes them:
 8. A semantic image placement such as `entry-top-right` may be defined by a builder profile when a book needs an emblem or similar feature art beside an entry heading.
 
 9. Explicit HTML line breaks (`<br>`, `<br/>`, `<br />`) become newline characters (`\n`) in text fields. Both the Maker and Reader display these as line breaks.
+
+## Paragraph emphasis
+
+A paragraph can include an optional `emphasis` field set to `bold`, `italic`, or `bold-italic`. The Maker and Reader apply it to the whole paragraph, keeping its inline Markdown and block style. Packages that use this field use schema version 5.
 
 ## Image blending
 

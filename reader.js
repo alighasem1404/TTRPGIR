@@ -100,11 +100,7 @@ function goToEntry(index) {
 function renderBlock(block, assets, entryIndex, blockIndex) {
   if (block.type === "link") return renderBookLink(block);
   if (block.type === "heading") { const level = Math.min(Math.max(Math.trunc(block.level) || 2, 1), 6); const id = level === 3 && !block.statBlock ? ` id="entry-${entryIndex}-section-${blockIndex}"` : ""; const partClass = level === 1 && !block.statBlock ? ' class="book-part-heading"' : ""; return `<h${level}${id}${partClass}>${inlineMarkdown(block.text)}</h${level}>`; }
-  if (block.type === "paragraph") {
-    const text = inlineMarkdown(block.statBlock ? statBlockText(block.text) : block.text);
-    if (block.style === "book-quote") return `<blockquote class="book-quote">${text}</blockquote>`;
-    return `<p${block.style ? ` class="${escapeAttribute(block.style)}"` : ""}>${text}</p>`;
-  }
+  if (block.type === "paragraph") return renderBookParagraph(block);
   if (block.type === "list") {
     const tag = block.ordered ? "ol" : "ul";
     const start = block.ordered && Number.isSafeInteger(block.start) ? ` start="${block.start}"` : "";
@@ -179,6 +175,7 @@ function validateBookPackage(bookPackage) {
 
 function isReadableBlock(block) {
   if (!block || typeof block.type !== "string" || block.statBlock !== undefined && (typeof block.statBlock !== "string" || !block.statBlock.trim())) return false;
+  if (block.type === "paragraph") return isBookParagraphEmphasis(block.emphasis);
   if (block.type === "link") return typeof block.text === "string" && Boolean(block.text.trim()) && Boolean(safeBookLinkUrl(block.url));
   if (block.type === "image") return [block.className, block.alt, block.caption].every((value) => value === undefined || typeof value === "string") &&
     (block.blendMode === undefined || ["normal", "multiply"].includes(block.blendMode));
