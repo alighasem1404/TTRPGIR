@@ -1432,8 +1432,8 @@
     open("Organize book", `
       <label>Organize <select name="scope"><option value="entries">Book entries</option><option value="sections">Sections in ${escapeHtml(entry.title)}</option><option value="headings">Headings and content in this entry</option></select></label>
       <p>Remove deletes the heading and all its content when you apply changes. Close to discard pending changes.</p>
-      <p id="headingOrderHint" hidden>Move a heading with its content and subheadings using the arrows or drag it beside another heading in the same group.</p>
-      <p id="mediaOrderHint" hidden>Images and tables appear under the heading that contains them. Move them up or down to change their order; surrounding text stays in place.</p>
+      <p id="headingOrderHint" hidden>Move a heading with its content and subheadings using the arrows or drag it beside another heading in the same group. Images appear as H3 entries beside the headings and can be sorted with them.</p>
+      <p id="mediaOrderHint" hidden>Tables appear with the content under their heading. Move tables up or down to change their order; surrounding text stays in place.</p>
       <button id="sortBookEntries" type="button">Sort alphabetically</button>
       <ol id="bookOrderRows" class="book-order-list" aria-label="Order"></ol>
       <div class="book-edit-actions"><button type="submit" value="save">Apply changes</button></div>`, () => {
@@ -1446,16 +1446,26 @@
       if (scope === "headings") {
         const root = headingGroups(draftBlocks);
         const sync = () => { draftBlocks = flattenHeadingGroup(root); };
-        const renderGroups = (list, parent) => renderOrder(list, parent.children, ({ heading }) => heading.text, (row, group) => {
+        const renderGroups = (list, parent) => renderOrder(list, parent.children, ({ heading, imageBlock }) => imageBlock ? imageOrderTitle(imageBlock) : heading.text, (row, group) => {
           const level = document.createElement("small");
           level.textContent = `H${group.heading.level} `;
           row.firstElementChild.prepend(level);
-          row.append(editorButton("Remove", `Remove ${group.heading.text} and content`, () => {
+          if (group.imageBlock) {
+            row.classList.add("book-order-image");
+            const image = document.createElement("img");
+            image.className = "book-organize-image-preview";
+            image.alt = group.imageBlock.alt || group.imageBlock.caption || "";
+            image.src = state.previewImages.get(group.imageBlock)?.url || state.bundledImages.get(state.bookPackage?.assets?.find((asset) => asset.id === group.imageBlock.assetId)?.src)?.url || "";
+            image.hidden = !image.src;
+            row.firstElementChild.prepend(image);
+          }
+          const removeLabel = group.imageBlock ? `Remove ${imageOrderTitle(group.imageBlock)}` : `Remove ${group.heading.text} and content`;
+          row.append(editorButton("Remove", removeLabel, () => {
             parent.children.splice(parent.children.indexOf(group), 1);
             sync();
             render();
           }));
-          renderMediaOrder(row, group, sync, render);
+          if (!group.imageBlock) renderMediaOrder(row, group, sync, render);
           if (group.children.length) {
             const children = document.createElement("ol");
             children.className = "book-order-list book-heading-children";
@@ -1463,7 +1473,11 @@
             row.append(children);
             renderGroups(children, group);
           }
-        }, sync);
+        }, () => {
+          sync();
+          render();
+          return true;
+        });
         renderGroups(list, root);
         renderMediaOrder(list, root, sync, render);
         return;
@@ -1492,50 +1506,46 @@
     render();
   }
 
+  function imageOrderTitle(block) {
+    return `Image: ${block.caption || block.alt || "Untitled image"}`;
+  }
+
   function renderMediaOrder(container, group, sync, rerender) {
     const mediaBlocks = group.blocks.filter((block) => !group.heading || block !== group.heading)
-      .filter((block) => block.type === "image" || block.type === "table");
+      .filter((block) => block.type === "table");
     if (!mediaBlocks.length) return;
     const list = document.createElement("ol");
     list.className = "book-order-list book-heading-children book-media-order";
-    list.setAttribute("aria-label", `${group.heading?.text || "Content before the first heading"} images and tables`);
+    list.setAttribute("aria-label", `${group.heading?.text || "Content before the first heading"} tables`);
     for (const [index, block] of mediaBlocks.entries()) {
       const item = document.createElement("li");
       const label = document.createElement("span");
       label.className = "book-media-order-label";
-      if (block.type === "image") {
-        const image = document.createElement("img");
-        image.alt = block.alt || block.caption || "";
-        image.src = state.previewImages.get(block)?.url || state.bundledImages.get(state.bookPackage?.assets?.find((asset) => asset.id === block.assetId)?.src)?.url || "";
-        image.hidden = !image.src;
-        label.append(image, document.createTextNode(`Image: ${block.caption || block.alt || "Untitled image"}`));
-      } else {
-        const title = document.createElement("span");
-        title.textContent = "Table";
-        const preview = document.createElement("table");
-        preview.className = "book-media-table-preview";
-        const head = preview.createTHead().insertRow();
-        for (const column of block.columns) {
-          const cell = document.createElement("th");
-          cell.textContent = column;
-          head.append(cell);
-        }
-        const body = preview.createTBody();
-        for (const values of block.rows.slice(0, 2)) {
-          const row = body.insertRow();
-          for (const value of values) {
-            const cell = row.insertCell();
-            cell.textContent = value;
-          }
-        }
-        label.append(title, preview);
+      const title = document.createElement("span");
+      title.textContent = "Table:";
+      const preview = document.createElement("table");
+      preview.className = "book-media-table-preview";
+      const head = preview.createTHead().insertRow();
+      for (const column of block.columns) {
+        const cell = document.createElement("th");
+        cell.textContent = column;
+        head.append(cell);
       }
+      const body = preview.createTBody();
+      for (const values of block.rows.slice(0, 2)) {
+        const row = body.insertRow();
+        for (const value of values) {
+          const cell = row.insertCell();
+          cell.textContent = value;
+        }
+      }
+      label.append(title, preview);
       item.append(label);
       for (const [text, offset] of [["↑", -1], ["↓", 1]]) {
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = text;
-        button.setAttribute("aria-label", `Move ${block.type} ${index + 1} ${offset < 0 ? "up" : "down"}`);
+        button.setAttribute("aria-label", `Move table ${index + 1} ${offset < 0 ? "up" : "down"}`);
         button.disabled = index + offset < 0 || index + offset >= mediaBlocks.length;
         button.addEventListener("click", () => {
           const target = mediaBlocks[index + offset];
@@ -1559,6 +1569,10 @@
     const stack = [root];
     const lead = Math.max(0, entryHeadingIndex(blocks, entryHeadingLevel(state.config)));
     for (const [index, block] of blocks.entries()) {
+      if (!block.statBlock && block.type === "image" && index > lead) {
+        root.children.push({ heading: { level: 3, text: imageOrderTitle(block) }, imageBlock: block, blocks: [block], children: [] });
+        continue;
+      }
       if (block.statBlock || block.type !== "heading" || index <= lead) {
         stack.at(-1).blocks.push(block);
         continue;
@@ -1580,8 +1594,7 @@
     function move(from, to) {
       if (from === to || from < 0 || to < 0 || from >= items.length || to >= items.length) return;
       items.splice(to, 0, items.splice(from, 1)[0]);
-      onOrder?.(items);
-      render();
+      if (onOrder?.(items) !== true) render();
     }
     list.replaceChildren(...items.map((item, index) => {
       const row = document.createElement("li");

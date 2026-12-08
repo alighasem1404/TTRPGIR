@@ -1399,10 +1399,12 @@ async function smokeOrganizationAndCaptions(browser, width) {
     open("organizeBook");
     form.querySelector('[aria-label="Remove Remove entry and content"]').click();
     set("scope", "headings");
-    const mediaRows = () => [...form.querySelectorAll(".book-media-order > li .book-media-order-label")].map((item) => item.textContent);
-    const visibleMedia = mediaRows();
-    form.querySelector('[aria-label="Move table 2 up"]').click();
-    const reorderedMedia = mediaRows();
+    const h3Rows = () => [...form.querySelectorAll("#bookOrderRows > li")].map((item) => item.textContent.replace(/\s+/g, " ").trim());
+    const visibleH3Rows = h3Rows();
+    const imageDown = form.querySelector('#bookOrderRows > li[draggable] button[aria-label^="Move Image:"][aria-label$="down"]');
+    imageDown.click();
+    const reorderedH3Rows = h3Rows();
+    const tablePreview = [...form.querySelectorAll(".book-media-table-preview")].some((table) => table.textContent.includes("Rope"));
     form.querySelector('[aria-label="Remove Remove me and content"]').click();
     set("scope", "sections");
     form.querySelector('[aria-label="Remove Drop section and content"]').click();
@@ -1423,19 +1425,22 @@ async function smokeOrganizationAndCaptions(browser, width) {
     set("listStart", "4");
     save();
     const book = window.bookEditing.exportPackage();
-    const mediaBlockOrder = book.entries[0].blocks.filter(({ type }) => type === "image" || type === "table").map(({ type }) => type);
+    const blockOrder = book.entries[0].blocks.map(({ type, text }) => `${type}:${text || ""}`);
     const { blob } = await window.bookArchive.create(book, (block) => state.previewImages.get(block));
     const zip = await JSZip.loadAsync(await blob.arrayBuffer());
     const packaged = JSON.parse(await zip.file("book.json").async("string"));
-    return { h2, mismatched, captions, staged, visibleMedia, reorderedMedia, mediaBlockOrder, numbered, bullets, book, packaged, bytes: [...new Uint8Array(await blob.arrayBuffer())] };
+    return { h2, mismatched, captions, staged, visibleH3Rows, reorderedH3Rows, tablePreview, blockOrder, numbered, bullets, book, packaged, bytes: [...new Uint8Array(await blob.arrayBuffer())] };
   }, { a, b });
   assert.deepEqual(result.h2, ["One", "Two", "Two"]);
   assert.equal(result.mismatched, true);
   assert.deepEqual(result.captions, [["Shared caption", "Original art caption"], ["Shared caption", "Art"], ["Other caption", "Other art"]]);
   assert.equal(result.staged, true);
-  assert.deepEqual(result.visibleMedia.map((label) => label.startsWith("Image:") ? "image" : "table"), ["image", "table"]);
-  assert.deepEqual(result.reorderedMedia.map((label) => label.startsWith("Image:") ? "image" : "table"), ["table", "image"]);
-  assert.deepEqual(result.mediaBlockOrder, ["table", "image"], "Moving media rows changes the exported block order");
+  assert.match(result.visibleH3Rows[0], /H3 Image:/, "Images appear as H3 peers in the entry outline");
+  assert.match(result.visibleH3Rows[1], /H3 Keep/, "Image rows share the H3 level with heading rows");
+  assert.match(result.reorderedH3Rows[0], /H3 Keep/);
+  assert.match(result.reorderedH3Rows[1], /H3 Image:/, "Images can be sorted alongside H3 headings");
+  assert.equal(result.tablePreview, true, "Tables remain visible under their containing heading");
+  assert.ok(result.blockOrder.indexOf("heading:Keep") < result.blockOrder.findIndex((item) => item.startsWith("image:")), "Moving an image down at H3 level updates exported block order");
   assert.equal(result.numbered, 4);
   assert.equal(result.bullets, 2);
   assert.deepEqual(result.book.entries.map(({ title }) => title), ["One", "Two"]);
@@ -2542,8 +2547,8 @@ async function smokeHeadingGroupOrdering(browser, width) {
   assert.deepEqual(result.childOrder, ["H4 A1", "H4 A2"]);
   assert.equal(result.crossGroupUnchanged, true);
   assert.equal(result.staged, true);
-  assert.deepEqual(result.blocks, ["First", "Entry introduction.", "Beta", "Beta introduction.", "B1", "B1 content.",
-    "Alpha", "Alpha introduction.", "A1", "A1 content.", "image", "A1 child", "Deep child content.", "Gamma", "Gamma content."]);
+  assert.deepEqual(result.blocks, ["First", "Entry introduction.", "Alpha", "Alpha introduction.", "A1", "A1 content.",
+    "A1 child", "Deep child content.", "image", "Beta", "Beta introduction.", "B1", "B1 content.", "Gamma", "Gamma content."]);
   assert.equal(result.packageData.entries[1].title, "Second");
   await maker.until(() => !document.getElementById("downloadBookZip").disabled, "Moved heading ZIP ready");
   const zip = await maker.evaluate(async () => [...new Uint8Array(await zipExport.blob.arrayBuffer())]);
@@ -2551,7 +2556,7 @@ async function smokeHeadingGroupOrdering(browser, width) {
   await reader.until(() => readerState.bookPackage?.book.title === "Euphoria Demo", "Reader ready for moved headings");
   await reader.upload("jsonInput", "moved-headings.zip", zip);
   await reader.until(() => document.querySelector('#pageViewport img')?.naturalWidth === 9, "Moved illustration survives export");
-  assert.deepEqual(await reader.evaluate(() => [...document.querySelectorAll("#pageViewport h3")].map(({ textContent }) => textContent)), ["Beta", "Alpha", "Gamma"]);
+  assert.deepEqual(await reader.evaluate(() => [...document.querySelectorAll("#pageViewport h3")].map(({ textContent }) => textContent)), ["Alpha", "Beta", "Gamma"]);
   assert.deepEqual(await reader.evaluate(() => readerState.entries[0].blocks.map((block) => block.text || block.type)), result.blocks);
 }
 
