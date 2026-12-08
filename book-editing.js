@@ -1433,6 +1433,7 @@
       <label>Organize <select name="scope"><option value="entries">Book entries</option><option value="sections">Sections in ${escapeHtml(entry.title)}</option><option value="headings">Headings and content in this entry</option></select></label>
       <p>Remove deletes the heading and all its content when you apply changes. Close to discard pending changes.</p>
       <p id="headingOrderHint" hidden>Move a heading with its content and subheadings using the arrows or drag it beside another heading in the same group.</p>
+      <p id="mediaOrderHint" hidden>Images and tables appear under the heading that contains them. Move them up or down to change their order; surrounding text stays in place.</p>
       <button id="sortBookEntries" type="button">Sort alphabetically</button>
       <ol id="bookOrderRows" class="book-order-list" aria-label="Order"></ol>
       <div class="book-edit-actions"><button type="submit" value="save">Apply changes</button></div>`, () => {
@@ -1440,6 +1441,7 @@
     });
     const render = () => {
       $("#headingOrderHint").hidden = scope !== "headings";
+      $("#mediaOrderHint").hidden = scope !== "headings";
       const list = $("#bookOrderRows");
       if (scope === "headings") {
         const root = headingGroups(draftBlocks);
@@ -1453,6 +1455,7 @@
             sync();
             render();
           }));
+          renderMediaOrder(row, group, sync, render);
           if (group.children.length) {
             const children = document.createElement("ol");
             children.className = "book-order-list book-heading-children";
@@ -1462,6 +1465,7 @@
           }
         }, sync);
         renderGroups(list, root);
+        renderMediaOrder(list, root, sync, render);
         return;
       }
       const parts = splitSections(draftBlocks);
@@ -1486,6 +1490,68 @@
       render();
     });
     render();
+  }
+
+  function renderMediaOrder(container, group, sync, rerender) {
+    const mediaBlocks = group.blocks.filter((block) => !group.heading || block !== group.heading)
+      .filter((block) => block.type === "image" || block.type === "table");
+    if (!mediaBlocks.length) return;
+    const list = document.createElement("ol");
+    list.className = "book-order-list book-heading-children book-media-order";
+    list.setAttribute("aria-label", `${group.heading?.text || "Content before the first heading"} images and tables`);
+    for (const [index, block] of mediaBlocks.entries()) {
+      const item = document.createElement("li");
+      const label = document.createElement("span");
+      label.className = "book-media-order-label";
+      if (block.type === "image") {
+        const image = document.createElement("img");
+        image.alt = block.alt || block.caption || "";
+        image.src = state.previewImages.get(block)?.url || state.bundledImages.get(state.bookPackage?.assets?.find((asset) => asset.id === block.assetId)?.src)?.url || "";
+        image.hidden = !image.src;
+        label.append(image, document.createTextNode(`Image: ${block.caption || block.alt || "Untitled image"}`));
+      } else {
+        const title = document.createElement("span");
+        title.textContent = "Table";
+        const preview = document.createElement("table");
+        preview.className = "book-media-table-preview";
+        const head = preview.createTHead().insertRow();
+        for (const column of block.columns) {
+          const cell = document.createElement("th");
+          cell.textContent = column;
+          head.append(cell);
+        }
+        const body = preview.createTBody();
+        for (const values of block.rows.slice(0, 2)) {
+          const row = body.insertRow();
+          for (const value of values) {
+            const cell = row.insertCell();
+            cell.textContent = value;
+          }
+        }
+        label.append(title, preview);
+      }
+      item.append(label);
+      for (const [text, offset] of [["↑", -1], ["↓", 1]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = text;
+        button.setAttribute("aria-label", `Move ${block.type} ${index + 1} ${offset < 0 ? "up" : "down"}`);
+        button.disabled = index + offset < 0 || index + offset >= mediaBlocks.length;
+        button.addEventListener("click", () => {
+          const target = mediaBlocks[index + offset];
+          const fromIndex = group.blocks.indexOf(block);
+          const toIndex = group.blocks.indexOf(target);
+          if (fromIndex < 0 || toIndex < 0) return;
+          [group.blocks[fromIndex], group.blocks[toIndex]] = [group.blocks[toIndex], group.blocks[fromIndex]];
+          sync();
+          rerender();
+        });
+        item.append(button);
+      }
+      list.append(item);
+    }
+    if (group.heading) container.append(list);
+    else container.insertBefore(list, container.firstChild);
   }
 
   function headingGroups(blocks) {

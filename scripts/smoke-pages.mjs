@@ -1367,7 +1367,7 @@ async function smokeOrganizationAndCaptions(browser, width) {
   const a = "missing-caption-a.png";
   const b = "missing-caption-b.png";
   await maker.upload("mdInput", "organization-captions.md", [
-    "## One", `![Art](${a})`, "### Keep", "- First", "- Second", "#### Remove me", "Remove this detail.",
+    "## One", `![Art](${a})`, "| Name | Value |", "| --- | --- |", "| Rope | 3 |", "### Keep", "- First", "- Second", "#### Remove me", "Remove this detail.",
     "##### Child", "Remove this child.", "### Drop section", "Remove this section.",
     "## Two", `![Art](${a})`, `![Other art](${b})`, "## Remove entry", "Remove this entry text."
   ].join("\n"));
@@ -1399,6 +1399,10 @@ async function smokeOrganizationAndCaptions(browser, width) {
     open("organizeBook");
     form.querySelector('[aria-label="Remove Remove entry and content"]').click();
     set("scope", "headings");
+    const mediaRows = () => [...form.querySelectorAll(".book-media-order > li .book-media-order-label")].map((item) => item.textContent);
+    const visibleMedia = mediaRows();
+    form.querySelector('[aria-label="Move table 2 up"]').click();
+    const reorderedMedia = mediaRows();
     form.querySelector('[aria-label="Remove Remove me and content"]').click();
     set("scope", "sections");
     form.querySelector('[aria-label="Remove Drop section and content"]').click();
@@ -1419,15 +1423,19 @@ async function smokeOrganizationAndCaptions(browser, width) {
     set("listStart", "4");
     save();
     const book = window.bookEditing.exportPackage();
+    const mediaBlockOrder = book.entries[0].blocks.filter(({ type }) => type === "image" || type === "table").map(({ type }) => type);
     const { blob } = await window.bookArchive.create(book, (block) => state.previewImages.get(block));
     const zip = await JSZip.loadAsync(await blob.arrayBuffer());
     const packaged = JSON.parse(await zip.file("book.json").async("string"));
-    return { h2, mismatched, captions, staged, numbered, bullets, book, packaged, bytes: [...new Uint8Array(await blob.arrayBuffer())] };
+    return { h2, mismatched, captions, staged, visibleMedia, reorderedMedia, mediaBlockOrder, numbered, bullets, book, packaged, bytes: [...new Uint8Array(await blob.arrayBuffer())] };
   }, { a, b });
   assert.deepEqual(result.h2, ["One", "Two", "Two"]);
   assert.equal(result.mismatched, true);
   assert.deepEqual(result.captions, [["Shared caption", "Original art caption"], ["Shared caption", "Art"], ["Other caption", "Other art"]]);
   assert.equal(result.staged, true);
+  assert.deepEqual(result.visibleMedia.map((label) => label.startsWith("Image:") ? "image" : "table"), ["image", "table"]);
+  assert.deepEqual(result.reorderedMedia.map((label) => label.startsWith("Image:") ? "image" : "table"), ["table", "image"]);
+  assert.deepEqual(result.mediaBlockOrder, ["table", "image"], "Moving media rows changes the exported block order");
   assert.equal(result.numbered, 4);
   assert.equal(result.bullets, 2);
   assert.deepEqual(result.book.entries.map(({ title }) => title), ["One", "Two"]);

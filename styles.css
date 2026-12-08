@@ -223,6 +223,11 @@ button { cursor: pointer; }
 .book-order-list li[draggable] { cursor: grab; }
 .book-order-list li > span { flex: 1 1 36%; overflow-wrap: anywhere; }
 .book-heading-children { flex: 1 0 100%; min-width: 0; padding-inline-start: 16px; border-inline-start: 1px solid var(--gold-dark); }
+.book-media-order { border-inline-start: 1px solid var(--line); }
+.book-order-list .book-media-order-label { display: flex; align-items: center; gap: 8px; }
+.book-media-order-label img { width: 52px; height: 40px; object-fit: contain; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
+.book-media-table-preview { width: auto; max-width: min(420px, 100%); border-collapse: collapse; font-size: 11px; }
+.book-media-table-preview th, .book-media-table-preview td { max-width: 180px; padding: 2px 5px; overflow: hidden; border: 1px solid var(--line); text-overflow: ellipsis; white-space: nowrap; }
 .book-source-list li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .book-source-list small { display: block; color: var(--ink-soft); }
 .book-edit-block { display: flow-root; margin-block: 4px; padding: 2px 5px; border: 1px solid transparent; }
