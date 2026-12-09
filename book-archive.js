@@ -9,16 +9,45 @@
   const imagePath = (path) => /^images\/[^/\\:\x00-\x1f]+\.(webp|png)$/i.exec(path);
   const WEBP_QUALITY = 0.85;
 
-  window.bookArchive = { create, open, pack, reservedImagePaths, uniqueWebpName, encodeWebp };
+  window.bookArchive = { create, open, pack, reservedImagePaths, uniqueWebpName, encodeWebp, imageToWebp };
 
-  function encodeWebp(surface) {
+  function encodeWebp(surface, quality = WEBP_QUALITY) {
     if (!surface?.width || !surface.height) return Promise.reject(new Error("The image has no pixels to save."));
+    if (!Number.isFinite(quality) || quality < 0 || quality > 1) return Promise.reject(new Error("The WebP quality must be between 0 and 1."));
     return new Promise((resolve, reject) => {
       surface.toBlob((blob) => {
         if (blob?.type === "image/webp") resolve(blob);
         else reject(new Error("This browser could not encode WebP at the selected dimensions."));
-      }, "image/webp", WEBP_QUALITY);
+      }, "image/webp", quality);
     });
+  }
+
+  async function imageToWebp(source, quality = WEBP_QUALITY) {
+    let objectUrl = "";
+    const image = new Image();
+    try {
+      if (source instanceof Blob) {
+        objectUrl = URL.createObjectURL(source);
+        source = objectUrl;
+      }
+      if (typeof source !== "string" || !source) throw new Error("The image has no readable source.");
+      const url = new URL(source, document.baseURI);
+      if (["http:", "https:"].includes(url.protocol) && url.origin !== location.origin) image.crossOrigin = "anonymous";
+      image.src = url.href;
+      await image.decode();
+      if (!image.naturalWidth || !image.naturalHeight) throw new Error("The image has no pixels to save.");
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("This browser could not prepare the image for conversion.");
+      context.drawImage(image, 0, 0);
+      try { return await encodeWebp(canvas, quality); }
+      finally { canvas.width = canvas.height = 0; }
+    } finally {
+      image.removeAttribute("src");
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    }
   }
 
   function uniqueWebpName(value, taken) {
