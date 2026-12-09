@@ -96,7 +96,7 @@
   function setImageCaptions() {
     if (!state.bookPackage) return;
     open("Image captions", `
-      <label>Caption source <select name="captionSource"><option value="heading">H2 of each entry</option><option value="mapping">Import URL and caption lists</option></select></label>
+      <label>Caption source <select name="captionSource"><option value="heading">H2 of each entry</option><option value="h3-next">Next H3 after image</option><option value="h3-before">Previous H3 before image</option><option value="mapping">Import URL and caption lists</option></select></label>
       <div id="captionMapping" class="book-edit-grid" hidden>
         <label>Image URLs — one per line<textarea name="captionUrls" rows="8" dir="auto" spellcheck="false"></textarea></label>
         <label>Corresponding captions — one per line<textarea name="captionValues" rows="8" dir="auto"></textarea></label>
@@ -129,8 +129,8 @@
       const button = form.querySelector('button[value="save"]');
       button.disabled = true;
       try {
-        const { updates, unmatched } = captionChanges();
-        $("#captionSummary").textContent = `${updates.size} images to update.${unmatched.length ? ` ${unmatched.length} URLs have no matching image.` : ""}`;
+        const { updates, unmatched, uncaptioned } = captionChanges();
+        $("#captionSummary").textContent = `${updates.size} images to update.${unmatched.length ? ` ${unmatched.length} URLs have no matching image.` : ""}${uncaptioned ? ` ${uncaptioned} images have no H3 in that direction.` : ""}`;
         for (const { title, caption } of [...updates.values()].slice(0, 30)) {
           const item = document.createElement("li");
           item.textContent = `${title} · ${caption || "(empty caption)"}`;
@@ -153,6 +153,7 @@
     const updates = new Map();
     const source = form.elements.captionSource.value;
     const inScope = filterFields(form.elements.captionFieldId.value, form.elements.captionScope.value);
+    let uncaptioned = 0;
     if (source === "mapping") {
       const urls = form.elements.captionUrls.value.trim().split(/\r?\n/).map((value) => value.trim());
       const captions = form.elements.captionValues.value.replace(/\r\n/g, "\n").split("\n");
@@ -167,6 +168,20 @@
     }
     const assets = new Map(state.bookPackage.assets.map((asset) => [asset.id, asset]));
     for (const entry of state.entries) {
+      const previousH3ByImage = new Map();
+      const nextH3ByImage = new Map();
+      let h3 = "";
+      for (const block of entry.blocks) {
+        if (!block.statBlock && block.type === "heading" && block.level < 3) h3 = "";
+        if (!block.statBlock && block.type === "heading" && block.level === 3) h3 = block.text.trim();
+        if (block.type === "image") previousH3ByImage.set(block, h3);
+      }
+      h3 = "";
+      for (const block of [...entry.blocks].reverse()) {
+        if (!block.statBlock && block.type === "heading" && block.level < 3) h3 = "";
+        if (!block.statBlock && block.type === "heading" && block.level === 3) h3 = block.text.trim();
+        if (block.type === "image") nextH3ByImage.set(block, h3);
+      }
       let h2 = entry.title;
       for (const block of entry.blocks) {
         if (!block.statBlock && block.type === "heading" && block.level === 2) h2 = block.text;
@@ -179,11 +194,17 @@
         if (captions.size > 1) throw new Error(`Conflicting captions match an image in ${entry.title}.`);
         for (const key of keys) matched.add(key);
         const recovery = state.previewImages.get(block);
-        updates.set(block, { title: entry.title, caption: source === "heading" ? h2 : mapping.get(keys[0]),
+        const h3Caption = source === "h3-next" ? nextH3ByImage.get(block) : previousH3ByImage.get(block);
+        if ((source === "h3-next" || source === "h3-before") && !h3Caption) {
+          uncaptioned += 1;
+          continue;
+        }
+        const caption = source === "heading" ? h2 : source === "h3-next" || source === "h3-before" ? h3Caption : mapping.get(keys[0]);
+        updates.set(block, { title: entry.title, caption,
           alt: block.alt ?? recovery?.caption ?? asset?.alt ?? "" });
       }
     }
-    return { updates, unmatched: [...mapping.keys()].filter((url) => !matched.has(url)) };
+    return { updates, unmatched: [...mapping.keys()].filter((url) => !matched.has(url)), uncaptioned };
   }
 
   function open(title, html, apply) {
