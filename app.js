@@ -45,6 +45,12 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#openMarkdownFile").addEventListener("click", () => $("#mdInput").click());
   $("#openPackageFile").addEventListener("click", () => $("#jsonInput").click());
   $("#exportButton").addEventListener("click", exportBook);
+  const localWebpExport = $("#exportLocalWebpImages");
+  if (localWebpExport) {
+    localWebpExport.hidden = !isLocalBookmakerOrigin();
+    localWebpExport.disabled = !state.bookPackage;
+    localWebpExport.addEventListener("click", extractLocalWebpImages);
+  }
   $("#downloadBookZip").addEventListener("click", downloadBookZip);
   $("#bookZipExport").addEventListener("close", (event) => {
     if (!event.target.open) zipExport = null;
@@ -254,6 +260,7 @@ function loadPackage(bookPackage, fileName, source = "", config = {}, images = n
   $(".reader-stage").scrollTo({ top: 0, left: 0 });
   setStatus(`Loaded ${fileName}`);
   $("#exportButton").disabled = false;
+  if ($("#exportLocalWebpImages")) $("#exportLocalWebpImages").disabled = !isLocalBookmakerOrigin() || !bookPackage;
   $("#reprocessBook").disabled = false;
   $("#restoreFromMarkdown").disabled = false;
   updateExportLabel();
@@ -1389,6 +1396,147 @@ async function prepareBookZip(book, name) {
     download.disabled = false;
   } catch (error) {
     if (zipExport === current && dialog.open) status.textContent = `Could not prepare the ZIP. ${error.message}`;
+  }
+}
+
+
+function isLocalBookmakerOrigin() {
+  return location.protocol === "http:" && ["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname);
+}
+
+async function extractLocalWebpImages() {
+  if (!isLocalBookmakerOrigin() || !state.bookPackage) return;
+  const extractButton = $("#exportLocalWebpImages");
+  if (!extractButton || extractButton.disabled) return;
+  const exportButton = $("#exportButton");
+  const sourcePackage = state.bookPackage;
+  const sourceEntries = state.entries;
+  const sourceAssets = sourcePackage.assets;
+  const assetById = new Map(sourceAssets.map((asset) => [asset.id, asset]));
+  const output = {
+    ...sourcePackage,
+    entries: sourceEntries.map((entry) => ({ ...entry, blocks: [...entry.blocks] })),
+    assets: []
+  };
+  const jobs = [];
+  extractButton.disabled = true;
+  exportButton.disabled = true;
+  setStatus("Finding images to extract.");
+
+  try {
+    sourceEntries.forEach((entry, entryIndex) => {
+      const headings = [];
+      entry.blocks.forEach((block, blockIndex) => {
+        if (block.type === "heading") {
+          const nextHeading = headings.findIndex((heading) => heading.level >= block.level);
+          headings.splice(nextHeading < 0 ? headings.length : nextHeading);
+          headings.push({ level: block.level, text: block.text });
+          return;
+        }
+        if (block.type !== "image") return;
+        const asset = assetById.get(block.assetId);
+        if (!asset) throw new Error("An image in " + entry.title + " has no matching asset.");
+        const recovery = state.previewImages.get(block);
+        const bundled = state.bundledImages.get(asset.src);
+        const source = recovery?.blob || bundled?.blob || asset.src;
+        const caption = [
+          recovery?.caption,
+          block.caption,
+          block[imageSlotContext]?.caption,
+          block.alt,
+          asset.alt === asset.id && /^asset-\d+$/i.test(asset.id) ? "" : asset.alt
+        ].map((value) => String(value || "").trim()).find(Boolean);
+        const contextualHeadings = [entry.title, ...headings.map((heading) => heading.text)]
+          .filter((title, index, values) => title && (!index || title !== values[index - 1]));
+        jobs.push({ entryIndex, blockIndex, block, asset, recovery, source, name: caption || contextualHeadings.join(" - ") || sourcePackage.book.title });
+      });
+    });
+    if (!jobs.length) throw new Error("This book has no images to extract.");
+
+    const usedAssetIds = new Set(jobs.map((job) => job.asset.id));
+    const unusedAssets = sourceAssets.filter((asset) => !usedAssetIds.has(asset.id));
+    const usedNames = new Set([...window.bookArchive.reservedImagePaths(unusedAssets)]
+      .map((path) => path.slice("images/".length)));
+    const usedIds = new Set(unusedAssets.map((asset) => asset.id));
+    const convertedSources = new Map();
+    const files = new Map();
+    output.assets = [...unusedAssets];
+    for (const [index, job] of jobs.entries()) {
+      if (state.bookPackage !== sourcePackage || state.entries !== sourceEntries || sourcePackage.assets !== sourceAssets) {
+        throw new Error("The open book changed during extraction. Run image extraction again.");
+      }
+      setStatus("Converting image " + (index + 1) + " of " + jobs.length + ": " + job.name);
+      let blob = convertedSources.get(job.source);
+      if (!blob) {
+        blob = await window.bookArchive.imageToWebp(job.source, 0.8);
+        convertedSources.set(job.source, blob);
+      }
+      const fileName = window.bookArchive.uniqueWebpName(job.name, usedNames) || window.bookArchive.uniqueWebpName("image", usedNames);
+      if (!fileName) throw new Error("Could not create a safe WebP filename for an image.");
+      usedNames.add(fileName.toLowerCase());
+      const path = "images/" + fileName;
+      const id = nextLocalWebpAssetId(job.asset.id, usedIds);
+      usedIds.add(id);
+      output.assets.push({ ...job.asset, id, src: path });
+      const originalBlock = output.entries[job.entryIndex].blocks[job.blockIndex];
+      output.entries[job.entryIndex].blocks[job.blockIndex] = {
+        ...originalBlock,
+        assetId: id,
+        ...(job.recovery ? { caption: job.recovery.caption } : {})
+      };
+      files.set(path, blob);
+    }
+
+    if (state.bookPackage !== sourcePackage || state.entries !== sourceEntries || sourcePackage.assets !== sourceAssets) {
+      throw new Error("The open book changed during extraction. Run image extraction again.");
+    }
+    setStatus("Saving WebP images into the book.");
+    const nextBundledImages = new Map();
+    for (const [path, blob] of files) {
+      nextBundledImages.set(path, { blob, url: URL.createObjectURL(blob) });
+    }
+
+    const previousAssets = sourcePackage.assets;
+    const previousBundledImages = state.bundledImages;
+    const removedRecoveries = [];
+    for (const job of jobs) {
+      const key = job.block[imageSlotContext]?.key;
+      const recovery = key && state.recoveredImages.get(key);
+      if (recovery && recovery === job.recovery) {
+        state.recoveredImages.delete(key);
+        removedRecoveries.push([key, recovery]);
+      }
+    }
+    sourcePackage.assets = output.assets;
+    state.bundledImages = nextBundledImages;
+    try {
+      applyEditedEntries(output.entries, { keepHeadingHistory: false, preserveExistingData: true });
+    } catch (error) {
+      sourcePackage.assets = previousAssets;
+      state.bundledImages = previousBundledImages;
+      for (const [key, recovery] of removedRecoveries) state.recoveredImages.set(key, recovery);
+      for (const image of nextBundledImages.values()) URL.revokeObjectURL(image.url);
+      throw error;
+    }
+
+    for (const image of previousBundledImages.values()) if (image.url) URL.revokeObjectURL(image.url);
+    for (const [, recovery] of removedRecoveries) if (recovery.url) URL.revokeObjectURL(recovery.url);
+    setStatus("WebP images are ready for the main book ZIP.");
+    showNotice("Prepared " + jobs.length + " WebP image" + (jobs.length === 1 ? "" : "s") + " at 80% quality. Choose Export Book ZIP to include them.");
+  } catch (error) {
+    setStatus("Image extraction failed");
+    showNotice("Could not prepare WebP images for the book ZIP. " + error.message);
+  } finally {
+    extractButton.disabled = !isLocalBookmakerOrigin() || !state.bookPackage;
+    exportButton.disabled = !state.bookPackage;
+  }
+}
+
+function nextLocalWebpAssetId(originalId, used) {
+  if (!used.has(originalId)) return originalId;
+  for (let suffix = 2; ; suffix += 1) {
+    const candidate = originalId + "-" + suffix;
+    if (!used.has(candidate)) return candidate;
   }
 }
 
