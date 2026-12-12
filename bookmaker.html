@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book Maker · Euphoria Content Lab</title>
     <meta name="description" content="Private Markdown to JSON book preparation tool." />
-    <link rel="stylesheet" href="styles.css?v=41" />
+    <link rel="stylesheet" href="styles.css?v=42" />
   </head>
   <body>
     <div class="app-shell maker-page">
@@ -359,6 +359,14 @@
           <label class="heading-search">Search headings
             <input id="headingSearch" type="search" autocomplete="off" autofocus />
           </label>
+          <div class="heading-scope-filters">
+            <label>H1 section
+              <select id="headingH1Filter"><option value="all">All H1 sections</option></select>
+            </label>
+            <label>H2 section
+              <select id="headingH2Filter"><option value="all">All H2 sections</option></select>
+            </label>
+          </div>
           <div class="heading-bulk">
             <label><input id="selectHeadings" type="checkbox" /> Select visible</label>
             <span id="headingSelection" aria-live="polite"></span>
@@ -509,7 +517,7 @@
     <script src="vendor/jszip-3.10.1/jszip.min.js"></script>
     <script src="book-archive.js?v=6"></script>
     <script src="book-contents.js?v=8"></script>
-    <script src="app.js?v=41"></script>
+    <script src="app.js?v=42"></script>
     <script src="book-instructions.js?v=3" defer></script>
     <script src="book-instruction-ui.js?v=4" defer></script>
     <script src="book-restore.js?v=4"></script>

@@ -68,6 +68,9 @@ button { cursor: pointer; }
 .heading-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
 .heading-dialog-header h2 { margin: 0; color: var(--wine-dark); font: 24px Georgia, serif; }
 .heading-search { display: grid; gap: 5px; }
+.heading-scope-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.heading-scope-filters label { display: grid; gap: 5px; }
+.heading-scope-filters select { max-width: 100%; }
 .heading-bulk { margin-top: 12px; }
 .heading-hint { margin: 9px 0; color: var(--ink-soft); }
 .heading-hint:empty { display: none; }

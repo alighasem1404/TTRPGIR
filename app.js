@@ -72,6 +72,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#openHeadings").addEventListener("click", openHeadingEditor);
   $("#undoHeadings").addEventListener("click", undoHeadingEdit);
   $("#headingSearch").addEventListener("input", filterHeadingRows);
+  $("#headingH1Filter").addEventListener("change", changeHeadingScope);
+  $("#headingH2Filter").addEventListener("change", changeHeadingScope);
   $("#headingRows").addEventListener("input", updateHeadingControls);
   $("#selectHeadings").addEventListener("change", selectVisibleHeadings);
   $("#updateSelectedHeadings").addEventListener("click", updateSelectedHeadingLevels);
@@ -273,14 +275,16 @@ function openHeadingEditor() {
   const headings = state.visualEdits ? state.entries.flatMap((entry) => entry.blocks
     .filter((block) => block.type === "heading" && !block.statBlock).map((block) => ({ block, title: block.text, level: block.level })))
     : findMarkdownHeadings(state.source, markdownHeader(state.source).end).filter((heading) => !heading.statBlock);
+  const scopes = headingScopes(headings);
   const levels = [1, 2, 3, 4, 5, 6];
   const byLevel = levels.map(() => new Map());
-  headings.forEach(({ level, title }, index) => {
+  headings.forEach(({ level, title, scope }, index) => {
     const titles = byLevel[level - 1];
-    if (!titles.has(title)) titles.set(title, []);
-    titles.get(title).push(index);
+    const key = JSON.stringify([title, scope.h1Key, scope.h2Key]);
+    if (!titles.has(key)) titles.set(key, []);
+    titles.get(key).push(index);
   });
-  const groups = byLevel.flatMap((titles) => [...titles.values()].map((indices) => ({ indices, original: headings[indices[0]] })));
+  const groups = byLevel.flatMap((titles) => [...titles.values()].map((indices) => ({ indices, original: headings[indices[0]], scope: headings[indices[0]].scope })));
   const options = levels.map((level) => `<option value="${level}">H${level}</option>`).join("");
   const columns = levels.map((level) => {
     const rows = groups.map((group, index) => {
@@ -312,7 +316,8 @@ function openHeadingEditor() {
     level.value = group.original.level;
     Object.assign(group, { row, selected, title, level });
   }
-  headingDraft = { headings, groups, columnSections, preview: null };
+  headingDraft = { headings, groups, columnSections, scopes, preview: null };
+  renderHeadingScopeFilters();
   $("#headingEntryHint").textContent = `H${entryHeadingLevel(state.config)} headings start new entries. H1 parts have their own page if they contain content or have no child entries. Bulk shifts stop at H1 and H6. Stat block headings are edited in the preview.`;
   $("#headingSearch").value = "";
   $("#headingMessage").textContent = "";
@@ -321,11 +326,66 @@ function openHeadingEditor() {
   $("#headingEditor").showModal();
 }
 
+function headingScopes(headings) {
+  let h1Number = 0;
+  let h2Number = 0;
+  let h1Key = "before-h1";
+  let h1Title = "Before the first H1";
+  let h2Key = "before-h2";
+  let h2Title = "Before the first H2";
+  const h1Options = [{ key: "before-h1", title: h1Title, label: h1Title }];
+  const h2Options = [{ key: "before-h2", h1Key, title: h2Title, label: h2Title }];
+  for (const heading of headings) {
+    if (heading.level === 1) {
+      h1Number += 1;
+      h1Key = `h1-${h1Number}`;
+      h1Title = heading.title || `H1 ${h1Number}`;
+      h2Number = 0;
+      h2Key = `${h1Key}-before-h2`;
+      h2Title = "Before the first H2";
+      h1Options.push({ key: h1Key, label: `H1 ${h1Number} · ${h1Title}` });
+    } else if (heading.level === 2) {
+      h2Number += 1;
+      h2Key = `${h1Key}-h2-${h2Number}`;
+      h2Title = heading.title || `H2 ${h2Number}`;
+      h2Options.push({ key: h2Key, h1Key, label: `H2 ${h2Number} · ${h2Title}` });
+    }
+    heading.scope = { h1Key, h2Key };
+  }
+  return { h1Options, h2Options };
+}
+
+function renderHeadingScopeFilters() {
+  const h1Filter = $("#headingH1Filter");
+  const h2Filter = $("#headingH2Filter");
+  const selectedH1 = h1Filter.value;
+  const h1Options = [{ key: "all", label: "All H1 sections" }, ...headingDraft.scopes.h1Options];
+  h1Filter.innerHTML = h1Options.map(({ key, label }) => `<option value="${escapeAttribute(key)}">${escapeHtml(label)}</option>`).join("");
+  h1Filter.value = h1Options.some(({ key }) => key === selectedH1) ? selectedH1 : "all";
+  const selectedH2 = h2Filter.value;
+  const relevantH2 = headingDraft.scopes.h2Options.filter(({ h1Key }) => h1Filter.value === "all" || h1Key === h1Filter.value);
+  const h2Options = [{ key: "all", label: "All H2 sections" }, ...relevantH2];
+  h2Filter.innerHTML = h2Options.map(({ key, label }) => `<option value="${escapeAttribute(key)}">${escapeHtml(label)}</option>`).join("");
+  h2Filter.value = h2Options.some(({ key }) => key === selectedH2) ? selectedH2 : "all";
+  filterHeadingRows();
+}
+
+function changeHeadingScope(event) {
+  if (event.target.id === "headingH2Filter" && event.target.value !== "all") {
+    const selected = headingDraft.scopes.h2Options.find(({ key }) => key === event.target.value);
+    if (selected) $("#headingH1Filter").value = selected.h1Key;
+  }
+  renderHeadingScopeFilters();
+}
+
 function filterHeadingRows() {
   const query = $("#headingSearch").value.trim().toLowerCase();
+  const h1Scope = $("#headingH1Filter").value;
+  const h2Scope = $("#headingH2Filter").value;
   let visible = 0;
-  for (const { row, title } of headingDraft.groups) {
-    row.hidden = !title.value.toLowerCase().includes(query);
+  for (const { row, title, scope } of headingDraft.groups) {
+    const matchesScope = (h1Scope === "all" || scope.h1Key === h1Scope) && (h2Scope === "all" || scope.h2Key === h2Scope);
+    row.hidden = !matchesScope || !title.value.toLowerCase().includes(query);
     if (!row.hidden) visible += 1;
   }
   for (const column of headingDraft.columnSections) {
@@ -386,6 +446,7 @@ function previewHeadingChanges() {
     const edit = { title: state.visualEdits ? normalizeBreaks(value) : value, level: Number(group.level.value) };
     for (const index of group.indices) edits[index] = edit;
   }
+  headings.forEach((heading, index) => { edits[index] ||= { title: heading.title, level: heading.level }; });
   if (state.visualEdits) {
     const changed = new Map(headings.flatMap((heading, index) => {
       const edit = edits[index];

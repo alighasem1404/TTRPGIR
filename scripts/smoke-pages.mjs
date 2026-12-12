@@ -186,6 +186,15 @@ async function smoke(width) {
     await maker.until(() => state.source.includes("# At the Harbor"), "Local Markdown import");
     const headings = await maker.evaluate(() => {
       document.getElementById("openHeadings").click();
+      const h2Filter = document.getElementById("headingH2Filter");
+      h2Filter.value = [...h2Filter.options].find((option) => option.textContent.includes("At the Harbor")).value;
+      h2Filter.dispatchEvent(new Event("change", { bubbles: true }));
+      const scopedTitles = [...document.querySelectorAll(".heading-row:not([hidden]) input[type=text], .heading-row:not([hidden]) textarea")].map((input) => input.value);
+      h2Filter.value = "all";
+      h2Filter.dispatchEvent(new Event("change", { bubbles: true }));
+      const h1Filter = document.getElementById("headingH1Filter");
+      h1Filter.value = "all";
+      h1Filter.dispatchEvent(new Event("change", { bubbles: true }));
       const title = document.querySelector('input[aria-label="Title for H2 At the Harbor"]');
       title.value = "Lantern at the Harbor";
       title.dispatchEvent(new Event("input", { bubbles: true }));
@@ -203,7 +212,7 @@ async function smoke(width) {
       const staged = state.source.includes("### Backstory");
       document.getElementById("applyHeadings").click();
       return {
-        groups: groups.length, count, staged, lefts,
+        groups: groups.length, count, staged, lefts, scopedTitles,
         extras: [...document.querySelectorAll(".heading-grid-extra h3")].map((h) => h.textContent),
         edits: state.source.split("\n").slice(-5)
       };
@@ -211,6 +220,7 @@ async function smoke(width) {
     assert.equal(headings.groups, 1);
     assert.equal(headings.count, "2");
     assert.equal(headings.staged, true);
+    assert.deepEqual(headings.scopedTitles, ["At the Harbor", "Sample"]);
     assert.equal(headings.lefts.length, 4);
     assert.ok(headings.lefts.every((left, index, all) => index === 0 || left > all[index - 1]));
     assert.deepEqual(headings.extras, ["H5", "H6"]);
