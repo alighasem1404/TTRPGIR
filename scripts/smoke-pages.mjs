@@ -182,7 +182,7 @@ async function smoke(width) {
     await maker.upload("mdInput", "local-source-smoke.md",
       "## At the Harbor\r\n![Books Image](missing-smoke-lantern.png) {position:absolute,bottom:-4%,width:100%,height:}\r\nFigure 1 Harbor Lantern\r\n### Sample\r\n" +
       "\\page\r\n![Books Image](missing-smoke-lantern.png){width:100%}\r\nFigure 1 Harbor Lantern\r\n" +
-      "# Interlude\n### Backstory\n### Backstory ###\n#### Backstory\n##### Notes\n###### Details");
+      "# Interlude\n### Sample\n### Backstory\n### Backstory ###\n#### Backstory\n##### Notes\n###### Details");
     await maker.until(() => state.source.includes("# At the Harbor"), "Local Markdown import");
     const headings = await maker.evaluate(() => {
       document.getElementById("openHeadings").click();
@@ -199,6 +199,8 @@ async function smoke(width) {
       title.value = "Lantern at the Harbor";
       title.dispatchEvent(new Event("input", { bubbles: true }));
       const groups = [...document.querySelectorAll('input[aria-label="Title for H3 Backstory"]')];
+      const similarSampleCounts = [...document.querySelectorAll('input[aria-label="Title for H3 Sample"]')]
+        .map((input) => Number(input.parentElement.querySelector(".heading-count").textContent));
       const backstory = groups[0];
       const count = backstory.parentElement.querySelector(".heading-count").textContent;
       const columns = [...document.querySelectorAll(".heading-grid:not(.heading-grid-extra) > .heading-column")];
@@ -212,7 +214,7 @@ async function smoke(width) {
       const staged = state.source.includes("### Backstory");
       document.getElementById("applyHeadings").click();
       return {
-        groups: groups.length, count, staged, lefts, scopedTitles,
+        groups: groups.length, count, staged, lefts, scopedTitles, similarSampleCounts,
         extras: [...document.querySelectorAll(".heading-grid-extra h3")].map((h) => h.textContent),
         edits: state.source.split("\n").slice(-5)
       };
@@ -221,6 +223,7 @@ async function smoke(width) {
     assert.equal(headings.count, "2");
     assert.equal(headings.staged, true);
     assert.deepEqual(headings.scopedTitles, ["At the Harbor", "Sample"]);
+    assert.deepEqual(headings.similarSampleCounts, [2, 2]);
     assert.equal(headings.lefts.length, 4);
     assert.ok(headings.lefts.every((left, index, all) => index === 0 || left > all[index - 1]));
     assert.deepEqual(headings.extras, ["H5", "H6"]);

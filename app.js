@@ -278,6 +278,11 @@ function openHeadingEditor() {
   const scopes = headingScopes(headings);
   const levels = [1, 2, 3, 4, 5, 6];
   const byLevel = levels.map(() => new Map());
+  const similarHeadingCounts = new Map();
+  headings.forEach(({ level, title }) => {
+    const key = JSON.stringify([level, title]);
+    similarHeadingCounts.set(key, (similarHeadingCounts.get(key) || 0) + 1);
+  });
   headings.forEach(({ level, title, scope }, index) => {
     const titles = byLevel[level - 1];
     const key = JSON.stringify([title, scope.h1Key, scope.h2Key]);
@@ -290,8 +295,8 @@ function openHeadingEditor() {
     const rows = groups.map((group, index) => {
       if (group.original.level !== level) return "";
       const name = escapeAttribute(group.original.title);
-      const count = group.indices.length;
-      const description = `${count} occurrence${count === 1 ? "" : "s"}`;
+      const count = similarHeadingCounts.get(JSON.stringify([level, group.original.title]));
+      const description = `${count} matching H${level} title${count === 1 ? "" : "s"} in the book`;
       return `<li class="heading-row" data-group="${index}">
         <input type="checkbox" aria-label="Select H${level} ${name}" />
         ${group.original.title.includes("\n") ? `<textarea rows="2" dir="auto" aria-label="Title for H${level} ${name}" aria-describedby="heading-count-${index}" title="${name}">${name}</textarea>` : `<input type="text" dir="auto" aria-label="Title for H${level} ${name}" aria-describedby="heading-count-${index}" value="${name}" title="${name}" />`}
