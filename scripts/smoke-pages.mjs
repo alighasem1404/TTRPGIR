@@ -190,6 +190,9 @@ async function smoke(width) {
       h2Filter.value = [...h2Filter.options].find((option) => option.textContent.includes("At the Harbor")).value;
       h2Filter.dispatchEvent(new Event("change", { bubbles: true }));
       const scopedTitles = [...document.querySelectorAll(".heading-row:not([hidden]) input[type=text], .heading-row:not([hidden]) textarea")].map((input) => input.value);
+      const scopedSample = document.querySelector('input[aria-label="Title for H3 Sample"]');
+      scopedSample.value = "Shared Samples";
+      scopedSample.dispatchEvent(new Event("input", { bubbles: true }));
       h2Filter.value = "all";
       h2Filter.dispatchEvent(new Event("change", { bubbles: true }));
       const h1Filter = document.getElementById("headingH1Filter");
@@ -215,6 +218,7 @@ async function smoke(width) {
       document.getElementById("applyHeadings").click();
       return {
         groups: groups.length, count, staged, lefts, scopedTitles, similarSampleCounts,
+        propagatedSampleCount: state.source.match(/### Shared Samples/g)?.length || 0,
         extras: [...document.querySelectorAll(".heading-grid-extra h3")].map((h) => h.textContent),
         edits: state.source.split("\n").slice(-5)
       };
@@ -223,7 +227,8 @@ async function smoke(width) {
     assert.equal(headings.count, "2");
     assert.equal(headings.staged, true);
     assert.deepEqual(headings.scopedTitles, ["At the Harbor", "Sample"]);
-    assert.deepEqual(headings.similarSampleCounts, [2, 2]);
+    assert.deepEqual(headings.similarSampleCounts, [2]);
+    assert.equal(headings.propagatedSampleCount, 2);
     assert.equal(headings.lefts.length, 4);
     assert.ok(headings.lefts.every((left, index, all) => index === 0 || left > all[index - 1]));
     assert.deepEqual(headings.extras, ["H5", "H6"]);

@@ -283,13 +283,12 @@ function openHeadingEditor() {
     const key = JSON.stringify([level, title]);
     similarHeadingCounts.set(key, (similarHeadingCounts.get(key) || 0) + 1);
   });
-  headings.forEach(({ level, title, scope }, index) => {
+  headings.forEach(({ level, title }, index) => {
     const titles = byLevel[level - 1];
-    const key = JSON.stringify([title, scope.h1Key, scope.h2Key]);
-    if (!titles.has(key)) titles.set(key, []);
-    titles.get(key).push(index);
+    if (!titles.has(title)) titles.set(title, []);
+    titles.get(title).push(index);
   });
-  const groups = byLevel.flatMap((titles) => [...titles.values()].map((indices) => ({ indices, original: headings[indices[0]], scope: headings[indices[0]].scope })));
+  const groups = byLevel.flatMap((titles) => [...titles.values()].map((indices) => ({ indices, original: headings[indices[0]] })));
   const options = levels.map((level) => `<option value="${level}">H${level}</option>`).join("");
   const columns = levels.map((level) => {
     const rows = groups.map((group, index) => {
@@ -388,8 +387,11 @@ function filterHeadingRows() {
   const h1Scope = $("#headingH1Filter").value;
   const h2Scope = $("#headingH2Filter").value;
   let visible = 0;
-  for (const { row, title, scope } of headingDraft.groups) {
-    const matchesScope = (h1Scope === "all" || scope.h1Key === h1Scope) && (h2Scope === "all" || scope.h2Key === h2Scope);
+  for (const { row, title, indices } of headingDraft.groups) {
+    const matchesScope = indices.some((index) => {
+      const scope = headingDraft.headings[index].scope;
+      return (h1Scope === "all" || scope.h1Key === h1Scope) && (h2Scope === "all" || scope.h2Key === h2Scope);
+    });
     row.hidden = !matchesScope || !title.value.toLowerCase().includes(query);
     if (!row.hidden) visible += 1;
   }
