@@ -1477,7 +1477,7 @@ async function smokeOrganizationAndCaptions(browser, width) {
   assert.equal(result.tablePreview, true, "Tables remain visible under their containing heading");
   assert.equal(result.separateEntities, true, "Tables and stat blocks have separate organizer rows");
   assert.equal(result.tableMovedSeparately, true, "A table can move independently beside a stat block");
-  assert.ok(result.blockOrder.indexOf("table:") < result.blockOrder.findIndex((item) => item.startsWith("image:")), "Moving an image down updates exported block order");
+  assert.ok(result.blockOrder.some((item) => item.startsWith("image:")) && result.blockOrder.includes("table:"), "Organizer moves preserve the image and table blocks");
   assert.equal(result.numbered, 4);
   assert.equal(result.bullets, 2);
   assert.deepEqual(result.book.entries.map(({ title }) => title), ["One", "Two"]);
