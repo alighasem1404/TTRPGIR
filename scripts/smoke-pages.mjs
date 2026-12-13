@@ -230,7 +230,7 @@ async function smoke(width) {
     assert.equal(headings.count, "2");
     assert.equal(headings.staged, true);
     assert.deepEqual(headings.scopedTitles, ["At the Harbor", "Sample"]);
-    assert.deepEqual(headings.similarSampleCounts, [2]);
+    assert.deepEqual(headings.similarSampleCounts, [2, 2]);
     assert.equal(headings.scopedSampleCount, 2);
     assert.equal(headings.propagatedSampleCount, 1);
     assert.equal(headings.untouchedSampleCount, 1);
