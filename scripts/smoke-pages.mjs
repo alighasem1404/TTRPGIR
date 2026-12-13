@@ -278,13 +278,13 @@ async function smoke(width) {
       document.getElementById("recoverySetup").requestSubmit();
     });
     await maker.until(() => !document.getElementById("applyRecovery").disabled, "Nearest H3 match ready");
-    assert.equal(await maker.evaluate(() => document.getElementById("recoveryFileName").value), "sample.webp");
+    assert.equal(await maker.evaluate(() => document.getElementById("recoveryFileName").value), "shared-samples.webp");
     await maker.evaluate(() => {
       document.getElementById("recoveryCaption").value = "Harbor Lantern";
       document.getElementById("recoveryForm").requestSubmit();
     });
     await maker.until(() => document.getElementById("recoveryPosition").textContent.includes("Image 2 of 2") &&
-      document.getElementById("recoveryFileName").value === "sample-2.webp" &&
+      document.getElementById("recoveryFileName").value === "shared-samples-2.webp" &&
       !document.getElementById("applyRecovery").disabled, "Next image and unique filename");
     await maker.evaluate(() => document.getElementById("viewRecoveredPreview").click());
     await maker.until(() => {
@@ -295,7 +295,7 @@ async function smoke(width) {
     }, "Preview renders the recovered Homebrewery image and omits positioning markup");
     await maker.evaluate(() => document.getElementById("openImageRecovery").click());
     await maker.until(() => !document.getElementById("applyRecovery").disabled &&
-      document.getElementById("recoveryFileName").value === "sample-2.webp", "Naming persists on reopen");
+      document.getElementById("recoveryFileName").value === "shared-samples-2.webp", "Naming persists on reopen");
     await maker.evaluate(() => {
       document.getElementById("recoveryForm").requestSubmit();
       document.getElementById("imageRecovery").close();
