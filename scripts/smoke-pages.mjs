@@ -1433,10 +1433,14 @@ async function smokeOrganizationAndCaptions(browser, width) {
     const separateEntities = organizerRows.some((row) => row.classList.contains("book-order-stat-block")) &&
       organizerRows.filter((row) => row.classList.contains("book-order-table")).length >= 2;
     const tableRow = organizerRows.find((row) => row.classList.contains("book-order-table"));
-    tableRow.querySelector('button[aria-label$="down"]').click();
+    const tableMoveDown = tableRow.querySelector('button[aria-label$="down"]');
+    const orderBeforeTableMove = organizerRows.map((row) => `${row.className}:${row.firstElementChild.textContent}`);
+    const tableMoveEnabled = !tableMoveDown.disabled;
+    tableMoveDown.click();
     const rowsAfterTableMove = [...form.querySelectorAll("#bookOrderRows > li")];
-    const tableMovedSeparately = rowsAfterTableMove.findIndex((row) => row.classList.contains("book-order-table")) >
-      rowsAfterTableMove.findIndex((row) => row.classList.contains("book-order-stat-block"));
+    const orderAfterTableMove = rowsAfterTableMove.map((row) => `${row.className}:${row.firstElementChild.textContent}`);
+    const tableMovedSeparately = tableMoveEnabled && orderBeforeTableMove.join("\n") !== orderAfterTableMove.join("\n") &&
+      rowsAfterTableMove.some((row) => row.classList.contains("book-order-stat-block"));
     form.querySelector('[aria-label="Remove Remove me and content"]').click();
     set("scope", "sections");
     form.querySelector('[aria-label="Remove Drop section and content"]').click();
