@@ -1469,11 +1469,12 @@
         const sync = () => { draftBlocks = flattenHeadingGroup(root); };
         const renderGroups = (list, parent) => renderOrder(list, parent.children, ({ heading, imageBlock, tableBlock, statBlock }) => imageBlock ? imageOrderTitle(imageBlock)
           : tableBlock ? `Table · ${tableBlock.columns.join(" | ")}` : statBlock ? `Stat block · ${heading.text}` : heading.text, (row, group) => {
-          if (group.imageBlock) {
+          if (!group.tableBlock && !group.statBlock) {
             const level = document.createElement("small");
             level.textContent = `H${group.heading.level} `;
             row.firstElementChild.prepend(level);
-          } else if (group.statBlock) row.classList.add("book-order-stat-block");
+          }
+          if (group.statBlock) row.classList.add("book-order-stat-block");
           else if (group.tableBlock) {
             row.classList.add("book-order-table");
             const preview = document.createElement("table");
