@@ -1453,8 +1453,8 @@
     open("Organize book", `
       <label>Organize <select name="scope"><option value="entries">Book entries</option><option value="sections">Sections in ${escapeHtml(entry.title)}</option><option value="headings">Headings and content in this entry</option></select></label>
       <p>Remove deletes the heading and all its content when you apply changes. Close to discard pending changes.</p>
-      <p id="headingOrderHint" hidden>Move a heading with its content and subheadings using the arrows or drag it beside another heading in the same group. Images appear as H3 entries beside the headings and can be sorted with them.</p>
-      <p id="mediaOrderHint" hidden>Tables appear with the content under their heading. Move tables up or down to change their order; surrounding text stays in place.</p>
+      <p id="headingOrderHint" hidden>Move headings with their content and subheadings. Images and tables appear as separate H3 entries; stat blocks appear as separate groups with their tables shown inside.</p>
+      <p id="mediaOrderHint" hidden>Move images, tables, stat blocks, and headings independently within their group.</p>
       <button id="sortBookEntries" type="button">Sort alphabetically</button>
       <ol id="bookOrderRows" class="book-order-list" aria-label="Order"></ol>
       <div class="book-edit-actions"><button type="submit" value="save">Apply changes</button></div>`, () => {
@@ -1467,10 +1467,33 @@
       if (scope === "headings") {
         const root = headingGroups(draftBlocks);
         const sync = () => { draftBlocks = flattenHeadingGroup(root); };
-        const renderGroups = (list, parent) => renderOrder(list, parent.children, ({ heading, imageBlock }) => imageBlock ? imageOrderTitle(imageBlock) : heading.text, (row, group) => {
-          const level = document.createElement("small");
-          level.textContent = `H${group.heading.level} `;
-          row.firstElementChild.prepend(level);
+        const renderGroups = (list, parent) => renderOrder(list, parent.children, ({ heading, imageBlock, tableBlock, statBlock }) => imageBlock ? imageOrderTitle(imageBlock)
+          : tableBlock ? `Table · ${tableBlock.columns.join(" | ")}` : statBlock ? `Stat block · ${heading.text}` : heading.text, (row, group) => {
+          if (group.imageBlock) {
+            const level = document.createElement("small");
+            level.textContent = `H${group.heading.level} `;
+            row.firstElementChild.prepend(level);
+          } else if (group.statBlock) row.classList.add("book-order-stat-block");
+          else if (group.tableBlock) {
+            row.classList.add("book-order-table");
+            const preview = document.createElement("table");
+            preview.className = "book-media-table-preview";
+            const head = preview.createTHead().insertRow();
+            for (const column of group.tableBlock.columns) {
+              const cell = document.createElement("th");
+              cell.textContent = column;
+              head.append(cell);
+            }
+            const body = preview.createTBody();
+            for (const values of group.tableBlock.rows.slice(0, 2)) {
+              const row = body.insertRow();
+              for (const value of values) {
+                const cell = row.insertCell();
+                cell.textContent = value;
+              }
+            }
+            row.append(preview);
+          }
           if (group.imageBlock) {
             row.classList.add("book-order-image");
             const image = document.createElement("img");
@@ -1480,13 +1503,15 @@
             image.hidden = !image.src;
             row.firstElementChild.prepend(image);
           }
-          const removeLabel = group.imageBlock ? `Remove ${imageOrderTitle(group.imageBlock)}` : `Remove ${group.heading.text} and content`;
+          const removeLabel = group.imageBlock ? `Remove ${imageOrderTitle(group.imageBlock)}` : group.tableBlock
+            ? `Remove table ${group.tableBlock.columns.join(" | ")}` : group.statBlock
+              ? `Remove stat block ${group.heading.text}` : `Remove ${group.heading.text} and content`;
           row.append(editorButton("Remove", removeLabel, () => {
             parent.children.splice(parent.children.indexOf(group), 1);
             sync();
             render();
           }));
-          if (!group.imageBlock) renderMediaOrder(row, group, sync, render);
+          if (!group.imageBlock && !group.tableBlock) renderMediaOrder(row, group, sync, render);
           if (group.children.length) {
             const children = document.createElement("ol");
             children.className = "book-order-list book-heading-children";
@@ -1589,9 +1614,34 @@
     const root = { blocks: [], children: [] };
     const stack = [root];
     const lead = Math.max(0, entryHeadingIndex(blocks, entryHeadingLevel(state.config)));
-    for (const [index, block] of blocks.entries()) {
+    for (let index = 0; index < blocks.length; index += 1) {
+      const block = blocks[index];
+      if (block.statBlock) {
+        const groupId = block.statBlock;
+        const statBlocks = { heading: { level: 3, text: "Untitled" }, statBlock: groupId, blocks: [], children: [], parts: [] };
+        let end = index;
+        while (end < blocks.length && blocks[end].statBlock === groupId) {
+          const member = blocks[end++];
+          if (member.type === "heading" && statBlocks.heading.text === "Untitled") statBlocks.heading = { level: 3, text: member.text };
+          if (member.type === "table") {
+            const tableGroup = { heading: { level: 3, text: "Table" }, tableBlock: member, blocks: [member], children: [] };
+            statBlocks.children.push(tableGroup);
+            statBlocks.parts.push({ group: tableGroup });
+          } else {
+            statBlocks.blocks.push(member);
+            statBlocks.parts.push({ block: member });
+          }
+        }
+        stack.at(-1).children.push(statBlocks);
+        index = end - 1;
+        continue;
+      }
       if (!block.statBlock && block.type === "image" && index > lead) {
         root.children.push({ heading: { level: 3, text: imageOrderTitle(block) }, imageBlock: block, blocks: [block], children: [] });
+        continue;
+      }
+      if (block.type === "table" && index > lead) {
+        stack.at(-1).children.push({ heading: { level: 3, text: "Table" }, tableBlock: block, blocks: [block], children: [] });
         continue;
       }
       if (block.statBlock || block.type !== "heading" || index <= lead) {
@@ -1607,6 +1657,7 @@
   }
 
   function flattenHeadingGroup(group) {
+    if (group.parts) return group.parts.flatMap((part) => part.group ? flattenHeadingGroup(part.group) : [part.block]);
     return [...group.blocks, ...group.children.flatMap(flattenHeadingGroup)];
   }
 

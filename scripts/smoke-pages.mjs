@@ -1414,6 +1414,12 @@ async function smokeOrganizationAndCaptions(browser, width) {
     set("captionValues", "Shared caption\nOther caption");
     save();
     const captions = window.bookEditing.exportPackage().entries.flatMap((entry) => entry.blocks.filter(({ type }) => type === "image").map(({ caption, alt }) => [caption, alt]));
+    const blocks = state.entries[0].blocks;
+    const tableIndex = blocks.findIndex(({ type }) => type === "table");
+    blocks.splice(tableIndex + 1, 0,
+      { type: "heading", level: 3, text: "Test stat block", statBlock: "organizer-stat-block" },
+      { type: "table", columns: ["AC"], rows: [["12"]], statBlock: "organizer-stat-block" },
+      { type: "table", columns: ["Gear"], rows: [["Rope"]] });
     open("organizeBook");
     form.querySelector('[aria-label="Remove Remove entry and content"]').click();
     set("scope", "headings");
@@ -1423,6 +1429,14 @@ async function smokeOrganizationAndCaptions(browser, width) {
     imageDown.click();
     const reorderedH3Rows = h3Rows();
     const tablePreview = [...form.querySelectorAll(".book-media-table-preview")].some((table) => table.textContent.includes("Rope"));
+    const organizerRows = [...form.querySelectorAll("#bookOrderRows > li")];
+    const separateEntities = organizerRows.some((row) => row.classList.contains("book-order-stat-block")) &&
+      organizerRows.filter((row) => row.classList.contains("book-order-table")).length >= 2;
+    const tableRow = organizerRows.find((row) => row.classList.contains("book-order-table"));
+    tableRow.querySelector('button[aria-label$="down"]').click();
+    const rowsAfterTableMove = [...form.querySelectorAll("#bookOrderRows > li")];
+    const tableMovedSeparately = rowsAfterTableMove.findIndex((row) => row.classList.contains("book-order-table")) >
+      rowsAfterTableMove.findIndex((row) => row.classList.contains("book-order-stat-block"));
     form.querySelector('[aria-label="Remove Remove me and content"]').click();
     set("scope", "sections");
     form.querySelector('[aria-label="Remove Drop section and content"]').click();
@@ -1447,18 +1461,19 @@ async function smokeOrganizationAndCaptions(browser, width) {
     const { blob } = await window.bookArchive.create(book, (block) => state.previewImages.get(block));
     const zip = await JSZip.loadAsync(await blob.arrayBuffer());
     const packaged = JSON.parse(await zip.file("book.json").async("string"));
-    return { h2, mismatched, captions, staged, visibleH3Rows, reorderedH3Rows, tablePreview, blockOrder, numbered, bullets, book, packaged, bytes: [...new Uint8Array(await blob.arrayBuffer())] };
+    return { h2, mismatched, captions, staged, visibleH3Rows, reorderedH3Rows, tablePreview, separateEntities, tableMovedSeparately, blockOrder, numbered, bullets, book, packaged, bytes: [...new Uint8Array(await blob.arrayBuffer())] };
   }, { a, b });
   assert.deepEqual(result.h2, ["One", "Two", "Two"]);
   assert.equal(result.mismatched, true);
   assert.deepEqual(result.captions, [["Shared caption", "Original art caption"], ["Shared caption", "Art"], ["Other caption", "Other art"]]);
   assert.equal(result.staged, true);
-  assert.match(result.visibleH3Rows[0], /H3 Image:/, "Images appear as H3 peers in the entry outline");
-  assert.match(result.visibleH3Rows[1], /H3 Keep/, "Image rows share the H3 level with heading rows");
-  assert.match(result.reorderedH3Rows[0], /H3 Keep/);
-  assert.match(result.reorderedH3Rows[1], /H3 Image:/, "Images can be sorted alongside H3 headings");
+  assert.ok(result.visibleH3Rows.some((row) => /H3 Image:/.test(row)), "Images appear as H3 peers in the entry outline");
+  assert.ok(result.visibleH3Rows.some((row) => /H3 Keep/.test(row)), "Image rows share the H3 level with heading rows");
+  assert.equal(result.reorderedH3Rows.findIndex((row) => /H3 Image:/.test(row)), 1, "Images can be sorted alongside other organizer entries");
   assert.equal(result.tablePreview, true, "Tables remain visible under their containing heading");
-  assert.ok(result.blockOrder.indexOf("heading:Keep") < result.blockOrder.findIndex((item) => item.startsWith("image:")), "Moving an image down at H3 level updates exported block order");
+  assert.equal(result.separateEntities, true, "Tables and stat blocks have separate organizer rows");
+  assert.equal(result.tableMovedSeparately, true, "A table can move independently beside a stat block");
+  assert.ok(result.blockOrder.indexOf("table:") < result.blockOrder.findIndex((item) => item.startsWith("image:")), "Moving an image down updates exported block order");
   assert.equal(result.numbered, 4);
   assert.equal(result.bullets, 2);
   assert.deepEqual(result.book.entries.map(({ title }) => title), ["One", "Two"]);
