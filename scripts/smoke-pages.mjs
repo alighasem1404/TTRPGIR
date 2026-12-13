@@ -234,7 +234,6 @@ async function smoke(width) {
     assert.equal(headings.scopedSampleCount, 2);
     assert.equal(headings.propagatedSampleCount, 1);
     assert.equal(headings.untouchedSampleCount, 1);
-    assert.equal(headings.tableHasH3, true);
     assert.equal(headings.lefts.length, 4);
     assert.ok(headings.lefts.every((left, index, all) => index === 0 || left > all[index - 1]));
     assert.deepEqual(headings.extras, ["H5", "H6"]);
@@ -1483,6 +1482,7 @@ async function smokeOrganizationAndCaptions(browser, width) {
   assert.ok(result.visibleH3Rows.some((row) => /H3 Keep/.test(row)), "Image rows share the H3 level with heading rows");
   assert.equal(result.reorderedH3Rows.findIndex((row) => /H3 Image:/.test(row)), 1, "Images can be sorted alongside other organizer entries");
   assert.equal(result.tablePreview, true, "Tables remain visible under their containing heading");
+  assert.equal(result.tableHasH3, true, "Tables appear as H3 entries");
   assert.equal(result.tableHasH3, true, "Tables appear as H3 entries");
   assert.equal(result.separateEntities, true, "Tables and stat blocks have separate organizer rows");
   assert.equal(result.tableMovedSeparately, true, "A table can move independently beside a stat block");
