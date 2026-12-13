@@ -1636,6 +1636,7 @@
             statBlocks.parts.push({ block: member });
           }
         }
+        while (stack.length > 1 && stack.at(-1).heading.level >= 3) stack.pop();
         stack.at(-1).children.push(statBlocks);
         index = end - 1;
         continue;
@@ -1645,6 +1646,7 @@
         continue;
       }
       if (block.type === "table" && index > lead) {
+        while (stack.length > 1 && stack.at(-1).heading.level >= 3) stack.pop();
         stack.at(-1).children.push({ heading: { level: 3, text: "Table" }, tableBlock: block, blocks: [block], children: [] });
         continue;
       }

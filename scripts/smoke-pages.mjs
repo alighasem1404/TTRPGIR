@@ -182,7 +182,7 @@ async function smoke(width) {
     await maker.upload("mdInput", "local-source-smoke.md",
       "## At the Harbor\r\n![Books Image](missing-smoke-lantern.png) {position:absolute,bottom:-4%,width:100%,height:}\r\nFigure 1 Harbor Lantern\r\n### Sample\r\n" +
       "\\page\r\n![Books Image](missing-smoke-lantern.png){width:100%}\r\nFigure 1 Harbor Lantern\r\n" +
-      "# Interlude\n### Sample\n### Backstory\n### Backstory ###\n#### Backstory\n##### Notes\n###### Details");
+      "## Other Harbor\n### Sample\n#### Detail\n# Interlude\n### Sample\n#### Detail\n### Backstory\n### Backstory ###\n#### Backstory\n##### Notes\n###### Details");
     await maker.until(() => state.source.includes("# At the Harbor"), "Local Markdown import");
     const headings = await maker.evaluate(() => {
       document.getElementById("openHeadings").click();
@@ -194,6 +194,11 @@ async function smoke(width) {
       const scopedSampleCount = Number(scopedSample.parentElement.querySelector(".heading-count").textContent);
       scopedSample.value = "Shared Samples";
       scopedSample.dispatchEvent(new Event("input", { bubbles: true }));
+      h2Filter.value = [...h2Filter.options].find((option) => option.textContent.includes("Other Harbor")).value;
+      h2Filter.dispatchEvent(new Event("change", { bubbles: true }));
+      const scopedDetail = document.querySelector('.heading-row:not([hidden]) input[aria-label="Title for H4 Detail"]');
+      scopedDetail.value = "Other Detail";
+      scopedDetail.dispatchEvent(new Event("input", { bubbles: true }));
       h2Filter.value = "all";
       h2Filter.dispatchEvent(new Event("change", { bubbles: true }));
       const h1Filter = document.getElementById("headingH1Filter");
@@ -204,6 +209,8 @@ async function smoke(width) {
       title.dispatchEvent(new Event("input", { bubbles: true }));
       const groups = [...document.querySelectorAll('input[aria-label="Title for H3 Backstory"]')];
       const similarSampleCounts = [...document.querySelectorAll('input[aria-label="Title for H3 Sample"]')]
+        .map((input) => Number(input.parentElement.querySelector(".heading-count").textContent));
+      const similarDetailCounts = [...document.querySelectorAll('input[aria-label="Title for H4 Detail"]')]
         .map((input) => Number(input.parentElement.querySelector(".heading-count").textContent));
       const backstory = groups[0];
       const count = backstory.parentElement.querySelector(".heading-count").textContent;
@@ -219,9 +226,11 @@ async function smoke(width) {
       document.getElementById("applyHeadings").click();
       return {
         groups: groups.length, count, staged, lefts, scopedTitles, similarSampleCounts,
-        scopedSampleCount,
+        similarDetailCounts, scopedSampleCount,
         propagatedSampleCount: state.source.match(/### Shared Samples/g)?.length || 0,
         untouchedSampleCount: state.source.match(/### Sample\b/g)?.length || 0,
+        scopedDetailCount: state.source.match(/#### Other Detail\b/g)?.length || 0,
+        untouchedDetailCount: state.source.match(/#### Detail\b/g)?.length || 0,
         extras: [...document.querySelectorAll(".heading-grid-extra h3")].map((h) => h.textContent),
         edits: state.source.split("\n").slice(-5)
       };
@@ -230,10 +239,13 @@ async function smoke(width) {
     assert.equal(headings.count, "2");
     assert.equal(headings.staged, true);
     assert.deepEqual(headings.scopedTitles, ["At the Harbor", "Sample"]);
-    assert.deepEqual(headings.similarSampleCounts, [2, 2]);
-    assert.equal(headings.scopedSampleCount, 2);
+    assert.deepEqual(headings.similarSampleCounts, [3, 3, 3]);
+    assert.deepEqual(headings.similarDetailCounts, [2, 2]);
+    assert.equal(headings.scopedSampleCount, 3);
     assert.equal(headings.propagatedSampleCount, 1);
-    assert.equal(headings.untouchedSampleCount, 1);
+    assert.equal(headings.untouchedSampleCount, 2);
+    assert.equal(headings.scopedDetailCount, 1);
+    assert.equal(headings.untouchedDetailCount, 1);
     assert.equal(headings.lefts.length, 4);
     assert.ok(headings.lefts.every((left, index, all) => index === 0 || left > all[index - 1]));
     assert.deepEqual(headings.extras, ["H5", "H6"]);
