@@ -191,6 +191,7 @@ async function smoke(width) {
       h2Filter.dispatchEvent(new Event("change", { bubbles: true }));
       const scopedTitles = [...document.querySelectorAll(".heading-row:not([hidden]) input[type=text], .heading-row:not([hidden]) textarea")].map((input) => input.value);
       const scopedSample = document.querySelector('input[aria-label="Title for H3 Sample"]');
+      const scopedSampleCount = Number(scopedSample.parentElement.querySelector(".heading-count").textContent);
       scopedSample.value = "Shared Samples";
       scopedSample.dispatchEvent(new Event("input", { bubbles: true }));
       h2Filter.value = "all";
@@ -218,7 +219,9 @@ async function smoke(width) {
       document.getElementById("applyHeadings").click();
       return {
         groups: groups.length, count, staged, lefts, scopedTitles, similarSampleCounts,
+        scopedSampleCount,
         propagatedSampleCount: state.source.match(/### Shared Samples/g)?.length || 0,
+        untouchedSampleCount: state.source.match(/### Sample\b/g)?.length || 0,
         extras: [...document.querySelectorAll(".heading-grid-extra h3")].map((h) => h.textContent),
         edits: state.source.split("\n").slice(-5)
       };
@@ -228,7 +231,10 @@ async function smoke(width) {
     assert.equal(headings.staged, true);
     assert.deepEqual(headings.scopedTitles, ["At the Harbor", "Sample"]);
     assert.deepEqual(headings.similarSampleCounts, [2]);
-    assert.equal(headings.propagatedSampleCount, 2);
+    assert.equal(headings.scopedSampleCount, 2);
+    assert.equal(headings.propagatedSampleCount, 1);
+    assert.equal(headings.untouchedSampleCount, 1);
+    assert.equal(headings.tableHasH3, true);
     assert.equal(headings.lefts.length, 4);
     assert.ok(headings.lefts.every((left, index, all) => index === 0 || left > all[index - 1]));
     assert.deepEqual(headings.extras, ["H5", "H6"]);
@@ -1430,6 +1436,8 @@ async function smokeOrganizationAndCaptions(browser, width) {
     const reorderedH3Rows = h3Rows();
     const tablePreview = [...form.querySelectorAll(".book-media-table-preview")].some((table) => table.textContent.includes("Rope"));
     const organizerRows = [...form.querySelectorAll("#bookOrderRows > li")];
+    const tableHasH3 = organizerRows.filter((row) => row.classList.contains("book-order-table"))
+      .every((row) => row.firstElementChild.textContent.startsWith("H3 Table"));
     const separateEntities = organizerRows.some((row) => row.classList.contains("book-order-stat-block")) &&
       organizerRows.filter((row) => row.classList.contains("book-order-table")).length >= 2;
     const tableRow = organizerRows.find((row) => row.classList.contains("book-order-table"));
@@ -1465,7 +1473,7 @@ async function smokeOrganizationAndCaptions(browser, width) {
     const { blob } = await window.bookArchive.create(book, (block) => state.previewImages.get(block));
     const zip = await JSZip.loadAsync(await blob.arrayBuffer());
     const packaged = JSON.parse(await zip.file("book.json").async("string"));
-    return { h2, mismatched, captions, staged, visibleH3Rows, reorderedH3Rows, tablePreview, separateEntities, tableMovedSeparately, blockOrder, numbered, bullets, book, packaged, bytes: [...new Uint8Array(await blob.arrayBuffer())] };
+    return { h2, mismatched, captions, staged, visibleH3Rows, reorderedH3Rows, tablePreview, tableHasH3, separateEntities, tableMovedSeparately, blockOrder, numbered, bullets, book, packaged, bytes: [...new Uint8Array(await blob.arrayBuffer())] };
   }, { a, b });
   assert.deepEqual(result.h2, ["One", "Two", "Two"]);
   assert.equal(result.mismatched, true);
@@ -1475,6 +1483,7 @@ async function smokeOrganizationAndCaptions(browser, width) {
   assert.ok(result.visibleH3Rows.some((row) => /H3 Keep/.test(row)), "Image rows share the H3 level with heading rows");
   assert.equal(result.reorderedH3Rows.findIndex((row) => /H3 Image:/.test(row)), 1, "Images can be sorted alongside other organizer entries");
   assert.equal(result.tablePreview, true, "Tables remain visible under their containing heading");
+  assert.equal(result.tableHasH3, true, "Tables appear as H3 entries");
   assert.equal(result.separateEntities, true, "Tables and stat blocks have separate organizer rows");
   assert.equal(result.tableMovedSeparately, true, "A table can move independently beside a stat block");
   assert.ok(result.blockOrder.some((item) => item.startsWith("image:")) && result.blockOrder.includes("table:"), "Organizer moves preserve the image and table blocks");

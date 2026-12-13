@@ -1477,6 +1477,9 @@
           if (group.statBlock) row.classList.add("book-order-stat-block");
           else if (group.tableBlock) {
             row.classList.add("book-order-table");
+            const level = document.createElement("small");
+            level.textContent = "H3 ";
+            row.firstElementChild.prepend(level);
             const preview = document.createElement("table");
             preview.className = "book-media-table-preview";
             const head = preview.createTHead().insertRow();
