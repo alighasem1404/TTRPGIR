@@ -80,6 +80,7 @@ button { cursor: pointer; }
 .heading-grid-extra:empty { display: none; }
 .heading-column { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 5px; }
 .heading-column h3 { margin: 0 0 4px; color: var(--wine-dark); font-size: 14px; }
+.heading-column-select { display: flex; align-items: center; gap: 5px; margin: 0 0 4px; color: var(--ink-soft); font-size: 11px; }
 .heading-rows { max-height: 38vh; overflow-y: auto; margin: 0; padding: 2px; list-style: none; }
 .heading-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 5px; padding: 4px 0; }
 .heading-row input[type="text"], .heading-row textarea { width: 100%; min-width: 0; }

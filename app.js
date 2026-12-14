@@ -75,6 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#headingH1Filter").addEventListener("change", changeHeadingScope);
   $("#headingH2Filter").addEventListener("change", changeHeadingScope);
   $("#headingRows").addEventListener("input", updateHeadingControls);
+  $("#headingRows").addEventListener("change", selectHeadingLevel);
   $("#selectHeadings").addEventListener("change", selectVisibleHeadings);
   $("#updateSelectedHeadings").addEventListener("click", updateSelectedHeadingLevels);
   $("#previewHeadings").addEventListener("click", previewHeadingChanges);
@@ -304,8 +305,9 @@ function openHeadingEditor() {
       </li>`;
     }).join("");
     if (!rows && level > 4) return "";
-    return `<section class="heading-column" aria-labelledby="heading-level-${level}">
+    return `<section class="heading-column" data-level="${level}" aria-labelledby="heading-level-${level}">
       <h3 id="heading-level-${level}">H${level}</h3>
+      <label class="heading-column-select"><input class="heading-select-level" type="checkbox" aria-label="Select all visible H${level} headings" /> Select all H${level}</label>
       <ul class="heading-rows">${rows}</ul>
       <p class="heading-hint heading-column-empty"${rows ? " hidden" : ""}>No headings</p>
     </section>`;
@@ -417,6 +419,14 @@ function updateHeadingControls() {
   selectAll.disabled = !visible.length;
   selectAll.checked = visible.length > 0 && selectedVisible === visible.length;
   selectAll.indeterminate = selectedVisible > 0 && selectedVisible < visible.length;
+  for (const column of headingDraft.columnSections) {
+    const levelSelect = column.querySelector(".heading-select-level");
+    const levelGroups = visible.filter(({ original }) => original.level === Number(column.dataset.level));
+    const selectedLevelCount = levelGroups.filter(({ selected }) => selected.checked).length;
+    levelSelect.disabled = !levelGroups.length;
+    levelSelect.checked = levelGroups.length > 0 && selectedLevelCount === levelGroups.length;
+    levelSelect.indeterminate = selectedLevelCount > 0 && selectedLevelCount < levelGroups.length;
+  }
   const occurrences = selected.reduce((count, group) => count + group.targetIndices.length, 0);
   $("#headingSelection").textContent = `${selected.length} selected · ${occurrences} heading${occurrences === 1 ? "" : "s"}`;
   $("#updateSelectedHeadings").disabled = !selected.length;
@@ -424,6 +434,15 @@ function updateHeadingControls() {
     title.value !== original.title && title.value.trim() !== original.title || Number(level.value) !== original.level);
 }
 
+function selectHeadingLevel(event) {
+  const control = event.target.closest(".heading-select-level");
+  if (!control) return;
+  const level = Number(control.closest(".heading-column").dataset.level);
+  for (const { row, original, selected } of headingDraft.groups) {
+    if (!row.hidden && original.level === level) selected.checked = control.checked;
+  }
+  updateHeadingControls();
+}
 function selectVisibleHeadings() {
   for (const { row, selected } of headingDraft.groups) {
     if (!row.hidden) selected.checked = $("#selectHeadings").checked;

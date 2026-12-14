@@ -230,6 +230,13 @@ async function smoke(width) {
       const allH1Filter = document.getElementById("headingH1Filter");
       allH1Filter.value = "all";
       allH1Filter.dispatchEvent(new Event("change", { bubbles: true }));
+      const h3SelectAll = document.querySelector('.heading-column[data-level="3"] .heading-select-level');
+      h3SelectAll.checked = true;
+      h3SelectAll.dispatchEvent(new Event("change", { bubbles: true }));
+      const h3SelectedCount = document.querySelectorAll('.heading-column[data-level="3"] .heading-row input[type="checkbox"]:checked').length;
+      const h4SelectedCount = document.querySelectorAll('.heading-column[data-level="4"] .heading-row input[type="checkbox"]:checked').length;
+      h3SelectAll.checked = false;
+      h3SelectAll.dispatchEvent(new Event("change", { bubbles: true }));
       const title = document.querySelector('input[aria-label="Title for H2 At the Harbor"]');
       title.value = "Lantern at the Harbor";
       title.dispatchEvent(new Event("input", { bubbles: true }));
@@ -252,6 +259,7 @@ async function smoke(width) {
       document.getElementById("applyHeadings").click();
       return {
         groups: groups.length, count, staged, lefts, scopedTitles, similarSampleCounts, partOneSampleCount,
+        h3SelectedCount, h4SelectedCount,
         similarDetailCounts, scopedSampleCount, scopedDetailCount,
         firstScopeCounts, secondScopeCounts,
         extras: [...document.querySelectorAll(".heading-grid-extra h3")].map((h) => h.textContent),
@@ -264,6 +272,8 @@ async function smoke(width) {
     assert.deepEqual(headings.scopedTitles, ["At the Harbor", "Sample"]);
     assert.deepEqual(headings.similarSampleCounts, [5]);
     assert.equal(headings.partOneSampleCount, 5);
+    assert.ok(headings.h3SelectedCount > 0);
+    assert.equal(headings.h4SelectedCount, 0);
     assert.deepEqual(headings.similarDetailCounts, [1]);
     assert.equal(headings.scopedSampleCount, 1);
     assert.deepEqual(headings.firstScopeCounts, { changed: 1, unchanged: 5 });
