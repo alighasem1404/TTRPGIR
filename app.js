@@ -40,6 +40,26 @@ document.addEventListener("DOMContentLoaded", () => {
     state.search = event.target.value.trim().toLowerCase();
     renderContents();
   });
+  $("#fieldSearchResults").addEventListener("click", (event) => {
+    const result = event.target.closest("[data-field-search-page][data-field-search-id]");
+    if (!result) return;
+    goToPage(Number(result.dataset.fieldSearchPage));
+    requestAnimationFrame(() => {
+      const rendered = [...document.querySelectorAll("#pageViewport [data-global-id]")]
+        .find((element) => element.dataset.globalId === result.dataset.fieldSearchId);
+      if (!rendered) return;
+      const target = rendered.matches(".book-edit-block") ? rendered : rendered.querySelector(".book-edit-block") || rendered.firstElementChild;
+      if (!target) return;
+      target.classList.add("field-search-focus");
+      target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(() => {
+        target.classList.remove("field-search-focus");
+        target.removeAttribute("tabindex");
+      }, 2400);
+    });
+  });
   $("#mdInput").addEventListener("change", loadSelectedMarkdown);
   $("#jsonInput").addEventListener("change", loadSelectedBook);
   $("#openMarkdownFile").addEventListener("click", () => $("#mdInput").click());
@@ -1275,6 +1295,41 @@ function renderPackageBlock(block, assets, entryIndex, blockIndex) {
 
 function renderContents() {
   renderBookContents(state.entries, state.currentPage, state.search, "data-page", goToPage, (block) => !block[sourceHidden], entryHeadingLevel(state.config));
+  renderFieldSearchResults();
+}
+
+function searchableFieldText(block) {
+  if (block.type === "heading" || block.type === "paragraph" || block.type === "link") return [block.text, block.title].filter(Boolean).join(" ");
+  if (block.type === "list") return (block.items || []).join(" ");
+  if (block.type === "table") return [...(block.columns || []), ...(block.rows || []).flat()].join(" ");
+  if (block.type === "image") return [block.caption, block.alt].filter(Boolean).join(" ");
+  if (block.type === "embed") return [block.title, ...(block.items || []).flatMap((item) => Object.values(item || {}).filter((value) => typeof value === "string"))].filter(Boolean).join(" ");
+  return "";
+}
+
+function renderFieldSearchResults() {
+  const panel = $("#fieldSearchPanel");
+  if (!panel) return;
+  const query = state.search;
+  if (!query || !state.bookPackage || !window.bookFieldIds) {
+    panel.hidden = true;
+    $("#fieldSearchResults").replaceChildren();
+    $("#fieldSearchSummary").textContent = "";
+    return;
+  }
+  const catalog = window.bookFieldIds.index(state.entries);
+  const matches = catalog.rows.filter(({ block }) => !block[sourceHidden] && searchableFieldText(block).toLowerCase().includes(query));
+  const shown = matches.slice(0, 60);
+  $("#fieldSearchSummary").textContent = matches.length
+    ? `${matches.length} matching field${matches.length === 1 ? "" : "s"}${matches.length > shown.length ? ` · showing first ${shown.length}` : ""}`
+    : "No matching fields.";
+  $("#fieldSearchResults").innerHTML = shown.map(({ global, entry, block, position }) => {
+    const fieldText = searchableFieldText(block).replace(/\s+/g, " ").trim();
+    const excerpt = fieldText.length > 115 ? `${fieldText.slice(0, 112)}…` : fieldText;
+    const type = block.type === "heading" ? `H${block.level}` : block.type;
+    return `<li><button type="button" class="field-search-result" data-field-search-page="${state.entries.indexOf(entry)}" data-field-search-id="${escapeAttribute(global)}" aria-label="Open field ${escapeAttribute(global)} in ${escapeAttribute(entry.title)}"><span class="field-search-result-top"><code>${escapeHtml(global)}</code><span>${escapeHtml(type)}</span><small>${position}</small></span><span class="field-search-result-entry">${escapeHtml(entry.title)}</span><span class="field-search-result-excerpt">${escapeHtml(excerpt)}</span></button></li>`;
+  }).join("");
+  panel.hidden = false;
 }
 
 function renderPage() {
@@ -1291,10 +1346,13 @@ function renderPage() {
     return;
   }
   const partMarker = groupOnlyPart(entry.blocks, entryHeadingLevel(state.config));
+  const fieldCatalog = window.bookFieldIds?.index(state.entries);
   const html = renderStatBlocks(entry.blocks, (block, blockIndex) => {
     if (block[sourceHidden] || block === partMarker) return "";
     const content = renderPackageBlock(block, state.bookPackage.assets, state.currentPage, blockIndex);
-    return window.bookEditing?.active ? window.bookEditing.wrapBlock(block, blockIndex, content) : content;
+    const editable = window.bookEditing?.active ? window.bookEditing.wrapBlock(block, blockIndex, content) : content;
+    const globalId = fieldCatalog?.byBlock.get(block)?.global;
+    return globalId ? `<div class="book-field-render" data-global-id="${escapeAttribute(globalId)}">${editable}</div>` : editable;
   });
   const addFirst = window.bookEditing?.active && !entry.blocks.some((block) => !block[sourceHidden])
     ? '<div class="book-block-actions"><button type="button" data-book-add="0">Add block</button></div>' : "";

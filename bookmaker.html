@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book Maker · Euphoria Content Lab</title>
     <meta name="description" content="Private Markdown to JSON book preparation tool." />
-    <link rel="stylesheet" href="styles.css?v=42" />
+    <link rel="stylesheet" href="styles.css?v=43" />
   </head>
   <body>
     <div class="app-shell maker-page">
@@ -69,8 +69,12 @@
             <div class="section-heading"><span>Entries</span><span class="section-count" id="contentsCount">—</span></div>
             <label class="search-box">
               <span>⌕</span>
-              <input id="searchInput" type="search" placeholder="Search entries" autocomplete="off" />
+              <input id="searchInput" type="search" placeholder="Search book fields" autocomplete="off" />
             </label>
+            <section id="fieldSearchPanel" class="field-search-panel" aria-label="Matching book fields" hidden>
+              <p id="fieldSearchSummary" class="field-search-summary" role="status" aria-live="polite"></p>
+              <ul id="fieldSearchResults" class="field-search-results"></ul>
+            </section>
             <button id="toggleContentsParts" class="contents-toggle-all" type="button" hidden>Collapse all parts</button>
             <nav id="contents" class="contents" aria-label="Book entries"></nav>
           </div>
@@ -517,7 +521,7 @@
     <script src="vendor/jszip-3.10.1/jszip.min.js"></script>
     <script src="book-archive.js?v=6"></script>
     <script src="book-contents.js?v=8"></script>
-    <script src="app.js?v=47"></script>
+    <script src="app.js?v=48"></script>
     <script src="book-instructions.js?v=3" defer></script>
     <script src="book-instruction-ui.js?v=4" defer></script>
     <script src="book-restore.js?v=4"></script>
