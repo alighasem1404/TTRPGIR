@@ -10,6 +10,7 @@
 
   const closeButton = dialog.querySelector(".image-lightbox-close");
   const preview = dialog.querySelector(".image-lightbox-image");
+  preview.referrerPolicy = "no-referrer";
   const caption = dialog.querySelector(".image-lightbox-caption");
   let invokingImage = null;
   let reloadRequest = 0;
